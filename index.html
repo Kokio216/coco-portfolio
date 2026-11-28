@@ -48,8 +48,8 @@
       --text-secondary: #52525b;
       --text-muted: #71717a;
 
-      /* Banner 左右梯形颜色：浅色模式为比底色 (#e8e8e5) 略深一点的浅灰色 */
-      --banner-trapezoid-bg: #ccccc6;
+      /* Banner 左右梯形颜色：浅色模式为偏深的半透明蓝绿点缀色（配合正片叠底） */
+      --banner-trapezoid-bg: rgba(95, 139, 132, 0.62);
     }
 
     * {
@@ -865,6 +865,21 @@
       transform: translateX(50%);
     }
 
+    /* 浅色模式下左右梯形蒙版启用正片叠底，透出底层作品纹理并呈现偏深的蓝绿点缀色 */
+    [data-theme="light-grey"] .banner-trapezoid {
+      mix-blend-mode: multiply;
+      opacity: 1;
+    }
+
+    [data-theme="light-grey"] .portfolio-banner:hover .banner-trapezoid {
+      opacity: 0;
+    }
+
+    /* 移动端精选展示区折叠条（桌面端隐藏，移动端默认收起展示区以不遮挡主功能） */
+    .mobile-banner-toggle {
+      display: none;
+    }
+
     /* 鼠标悬浮时显示对应的作品名与跳转提示 */
     .banner-caption-bar {
       position: absolute;
@@ -1013,6 +1028,94 @@
       gap: 8px;
     }
 
+    .toolbar-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .toolbar-search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .toolbar-search-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 7px 28px 7px 30px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-family: inherit;
+      width: 195px;
+      transition: border-color var(--transition), width var(--transition);
+    }
+
+    .toolbar-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .toolbar-search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      width: 225px;
+    }
+
+    .toolbar-search-clear {
+      position: absolute;
+      right: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 2px 4px;
+      display: none;
+    }
+
+    .toolbar-search-clear.show {
+      display: inline-flex;
+    }
+
+    .toolbar-search-clear:hover {
+      color: var(--accent);
+    }
+
+    .toolbar-tag-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 155px;
+      transition: all var(--transition);
+    }
+
+    .toolbar-tag-select:focus,
+    .toolbar-tag-select.has-value {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .empty-filter-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
     .sort-toggle-btn {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -1107,7 +1210,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
+      gap: 8px;
+      padding: 8px 10px 8px 12px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       font-size: 0.9rem;
@@ -1125,6 +1229,71 @@
       color: var(--text-primary);
       font-weight: 600;
       border-left: 3px solid var(--accent);
+    }
+
+    .tree-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-toggle-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .tree-toggle-btn:hover {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+
+    .tree-toggle-btn.expanded {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    /* 移动端左侧收纳目录抽屉开关与遮罩（桌面端隐藏） */
+    .mobile-drawer-tab {
+      display: none;
+    }
+
+    .sidebar-drawer-close {
+      display: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 11, 14, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 150;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
     }
 
     .tree-children {
@@ -1684,18 +1853,57 @@
         font-size: 0.73rem;
         margin-top: 18px;
       }
-      /* 作品集页面移动端适配 */
+      /* 作品集页面移动端适配：默认收起 Banner，仅保留一行精致切换条，不遮挡作品目录与搜索筛选 */
+      .mobile-banner-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 9px 14px;
+        margin-bottom: 14px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+      .mobile-banner-toggle:hover,
+      .mobile-banner-toggle.expanded {
+        border-color: var(--accent);
+        color: var(--text-primary);
+      }
+      .mobile-banner-toggle-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .mobile-banner-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
       .portfolio-banner {
-        margin-top: -24px;
-        margin-bottom: 20px;
+        display: none;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 0;
+        margin-bottom: 16px;
+        border-radius: var(--radius-md);
+        height: 20vh;
+        min-height: 145px;
+        max-height: 195px;
+      }
+      .portfolio-banner.mobile-expanded {
+        display: block;
+      }
+      .portfolio-banner:hover {
         height: 22vh;
         min-height: 155px;
         max-height: 210px;
-      }
-      .portfolio-banner:hover {
-        height: 25vh;
-        min-height: 175px;
-        max-height: 240px;
       }
       .banner-trapezoid.left {
         width: 13vw;
@@ -1730,17 +1938,74 @@
         font-size: 0.82rem;
       }
       .filter-chip,
-      .sort-toggle-btn {
+      .sort-toggle-btn,
+      .toolbar-tag-select {
         padding: 6px 10px;
         font-size: 0.76rem;
+      }
+      .toolbar-search-wrap {
+        flex: 1;
+        min-width: 145px;
+      }
+      .toolbar-search-input,
+      .toolbar-search-input:focus {
+        width: 100%;
+        font-size: 0.76rem;
+        padding: 6px 26px 6px 28px;
       }
       .explorer-layout {
         grid-template-columns: 1fr;
         gap: 16px;
       }
       .folder-sidebar {
-        position: static;
-        padding: 16px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(78vw, 290px);
+        z-index: 160;
+        border-radius: 0 18px 18px 0;
+        padding: 20px 16px 28px;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.38);
+      }
+      .folder-sidebar.drawer-open {
+        transform: translateX(0);
+      }
+      .sidebar-drawer-close {
+        display: inline-flex;
+      }
+      .mobile-drawer-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        position: fixed;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 120;
+        background: var(--bg-glass);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-left: none;
+        border-radius: 0 12px 12px 0;
+        padding: 10px 10px 10px 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        writing-mode: vertical-rl;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        box-shadow: 4px 6px 18px rgba(0, 0, 0, 0.28);
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .mobile-drawer-tab:hover,
+      .mobile-drawer-tab:active {
+        border-color: var(--accent);
+        color: var(--accent);
       }
       .explorer-stage {
         padding: 16px;
@@ -1941,6 +2206,15 @@
 
     <!-- ================= 视图 2：作品集界面 (PORTFOLIO VIEW) ================= -->
     <section id="view-portfolio" class="view-section">
+      <!-- 移动端精选展示区默认收起，点击可按需展开 -->
+      <button type="button" class="mobile-banner-toggle" id="mobile-banner-toggle" onclick="toggleMobileBanner()">
+        <span class="mobile-banner-toggle-left">
+          <span class="mobile-banner-dot"></span>
+          <span id="mobile-banner-label">精选作品预览</span>
+        </span>
+        <span id="mobile-banner-chevron">展开 ▾</span>
+      </button>
+
       <!-- 顶部横跨屏幕的精选作品循环轮播 Banner -->
       <div class="portfolio-banner" id="portfolio-banner"
            onmouseenter="pauseBannerAutoPlay()"
@@ -1973,12 +2247,24 @@
         <!-- 面包屑路径导航（无文件夹icon） -->
         <div class="breadcrumb-bar" id="breadcrumb-bar"></div>
 
-        <!-- 媒体类型筛选与时间排序 -->
+        <!-- 组合工具栏：浏览全部作品开关 + 标签筛选 + 搜索框 + 时间排序 -->
         <div class="media-filters">
-          <button class="filter-chip active" id="filter-all" onclick="setMediaFilter('all', this)">全部作品</button>
-          <button class="filter-chip" id="filter-video" onclick="setMediaFilter('video', this)">视频作品</button>
-          <button class="filter-chip" id="filter-image" onclick="setMediaFilter('image', this)">图片作品</button>
-          <button class="sort-toggle-btn" id="sort-toggle-btn" data-order="desc" onclick="toggleSortOrder()" title="切换时间排序">
+          <button type="button" class="filter-chip" id="browse-all-btn" onclick="toggleBrowseAll()">浏览全部作品</button>
+
+          <select id="tag-filter-select" class="toolbar-tag-select" onchange="setTagFilter(this.value)" aria-label="按标签筛选">
+            <option value="">全部标签</option>
+          </select>
+
+          <div class="toolbar-search-wrap">
+            <svg class="toolbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="work-search-input" class="toolbar-search-input" placeholder="搜索作品、年份或标签..." oninput="setSearchQuery(this.value)" />
+            <button type="button" id="work-search-clear" class="toolbar-search-clear" onclick="clearSearchQuery()" aria-label="清空搜索">✕</button>
+          </div>
+
+          <button type="button" class="sort-toggle-btn" id="sort-toggle-btn" data-order="desc" onclick="toggleSortOrder()" title="切换时间排序">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <g class="sort-arrow-up">
                 <path d="M8 19V5" />
@@ -1995,11 +2281,20 @@
       </div>
 
       <div class="explorer-layout">
-        <!-- 左侧目录导航（默认固定显示第1层与第2层，第3层仅在打开对应子文件夹时展开） -->
-        <aside class="folder-sidebar">
+        <!-- 移动端收纳在屏幕左侧的目录拉手与遮罩 -->
+        <button type="button" class="mobile-drawer-tab" id="mobile-drawer-tab" onclick="openMobileDrawer()" aria-label="展开作品目录">
+          <span id="mobile-drawer-tab-text">目录 ›</span>
+        </button>
+        <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileDrawer()"></div>
+
+        <!-- 左侧目录导航（支持自由折叠/展开子文件夹；移动端默认折叠并收纳于左侧抽屉） -->
+        <aside class="folder-sidebar" id="folder-sidebar">
           <div class="sidebar-title">
             <span id="sidebar-header-text">作品目录导航</span>
-            <span id="sidebar-reset-text" style="cursor:pointer;color:var(--accent);" onclick="navigateFolder('root')">返回根目录</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="sidebar-reset-text" style="cursor:pointer;color:var(--accent);" onclick="navigateFolder('root'); closeMobileDrawer();">返回根目录</span>
+              <button type="button" class="sidebar-drawer-close" onclick="closeMobileDrawer()" aria-label="收起目录">✕</button>
+            </div>
           </div>
           <ul class="tree-root" id="folder-tree"></ul>
         </aside>
@@ -2033,7 +2328,9 @@
   <script>
     let currentLang = 'zh';
     let currentFolderId = 'root';
-    let currentMediaFilter = 'all';
+    let showAllWorks = false;
+    let currentTagFilter = '';
+    let currentSearchQuery = '';
     let currentSortOrder = 'desc'; // 默认时间靠后（最新）的作品在上
     let toastTimer = null;
 
@@ -2142,13 +2439,19 @@
         card3FootLeft: '支持分层与工程文件交付',
         card3FootRight: '全流程制作',
         homeVibeFootnote: '<span class="vibe-dot">✦</span>本作品集网页亦由本人通过 Vibe Coding 设计构建',
-        filterAll: '全部作品',
-        filterVideo: '视频作品',
-        filterImage: '图片作品',
+        browseAllOff: '浏览全部作品',
+        browseAllOn: '正在浏览全部作品',
+        allTagsOption: '全部标签',
+        searchPlaceholder: '搜索作品、年份或标签...',
+        emptySearchMsg: '没有找到符合条件的作品，试试更换标签或清空搜索词。',
         sortNewest: '最新优先',
         sortOldest: '最早优先',
         sidebarHeader: '作品目录导航',
         sidebarReset: '返回根目录',
+        mobileDrawerTab: '目录 ›',
+        mobileBannerLabel: '精选作品预览',
+        mobileBannerExpand: '展开 ▾',
+        mobileBannerCollapse: '收起 ▴',
         videoBadge: (dur) => `视频 · ${dur}`,
         imageBadge: '图片',
         imageMultiBadge: (n) => `图片 · ${n}张`,
@@ -2256,13 +2559,19 @@
         card3FootLeft: 'Layered PSD & Project Delivery',
         card3FootRight: 'Full Pipeline',
         homeVibeFootnote: '<span class="vibe-dot">✦</span>This portfolio website was also designed & built by Coco via Vibe Coding',
-        filterAll: 'All Works',
-        filterVideo: 'Videos',
-        filterImage: 'Images',
+        browseAllOff: 'Browse All Works',
+        browseAllOn: 'Showing All Works',
+        allTagsOption: 'All Tags',
+        searchPlaceholder: 'Search title, year, or tag...',
+        emptySearchMsg: 'No matching works found. Try another tag or clear your search.',
         sortNewest: 'Newest',
         sortOldest: 'Oldest',
         sidebarHeader: 'Directory Tree',
         sidebarReset: 'Root Folder',
+        mobileDrawerTab: 'Menu ›',
+        mobileBannerLabel: 'Featured Works',
+        mobileBannerExpand: 'Expand ▾',
+        mobileBannerCollapse: 'Hide ▴',
         videoBadge: (dur) => `Video · ${dur}`,
         imageBadge: 'Image',
         imageMultiBadge: (n) => `Images · ${n}`,
@@ -2562,27 +2871,36 @@
       const c1 = '#2bc0a9';
       const c2 = '#4fd4be';
       if (index % 3 === 0) {
+        // 明亮浅色占位插画（方便在浅色模式下直观预览偏深蓝绿正片叠底蒙版效果）
         return `
           <svg viewBox="0 0 1600 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="bg-${item.id}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#1e242b"/>
-                <stop offset="50%" stop-color="#28333d"/>
-                <stop offset="100%" stop-color="#192026"/>
+                <stop offset="0%" stop-color="#f7f5ef"/>
+                <stop offset="52%" stop-color="#e9f2f0"/>
+                <stop offset="100%" stop-color="#f5e9dc"/>
               </linearGradient>
-              <radialGradient id="glow-${item.id}" cx="72%" cy="42%" r="45%">
-                <stop offset="0%" stop-color="${c1}" stop-opacity="0.72"/>
-                <stop offset="55%" stop-color="${c2}" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#1e242b" stop-opacity="0"/>
+              <radialGradient id="glow-${item.id}" cx="74%" cy="34%" r="42%">
+                <stop offset="0%" stop-color="#fff8e6" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#f9d8b5" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#f7f5ef" stop-opacity="0"/>
               </radialGradient>
             </defs>
             <rect width="1600" height="450" fill="url(#bg-${item.id})"/>
             <rect width="1600" height="450" fill="url(#glow-${item.id})"/>
-            <circle cx="1150" cy="190" r="150" fill="${c1}" opacity="0.28"/>
-            <circle cx="1150" cy="190" r="95" fill="none" stroke="${c1}" stroke-width="2.5" opacity="0.65"/>
-            <path d="M 0 340 Q 360 220 740 310 T 1600 260 L 1600 450 L 0 450 Z" fill="#1b2229" opacity="0.9"/>
-            <path d="M 220 450 L 420 140 L 620 450 Z" fill="${c2}" opacity="0.18"/>
-            <path d="M 480 450 L 720 95 L 960 450 Z" fill="${c1}" opacity="0.24"/>
+            <!-- 浅色天空与云朵 -->
+            <ellipse cx="320" cy="110" rx="180" ry="42" fill="#ffffff" opacity="0.88"/>
+            <ellipse cx="440" cy="128" rx="130" ry="34" fill="#ffffff" opacity="0.8"/>
+            <ellipse cx="1220" cy="105" rx="170" ry="38" fill="#ffffff" opacity="0.85"/>
+            <circle cx="1160" cy="155" r="78" fill="#fde3b8" opacity="0.85"/>
+            <!-- 远山与浅色建筑剪影 -->
+            <path d="M 0 330 Q 320 215 680 295 T 1600 250 L 1600 450 L 0 450 Z" fill="#d9e5e1"/>
+            <path d="M 0 370 Q 460 280 940 345 T 1600 315 L 1600 450 L 0 450 Z" fill="#c3d6d1"/>
+            <path d="M 180 450 L 340 165 L 500 450 Z" fill="#e5dcd0" opacity="0.92"/>
+            <path d="M 390 450 L 580 120 L 770 450 Z" fill="#efe9df" opacity="0.95"/>
+            <rect x="745" y="135" width="76" height="315" fill="#f3efe8" stroke="#c8d3cf" stroke-width="2"/>
+            <polygon points="735,135 783,68 831,135" fill="#d7c9b8"/>
+            <circle cx="783" cy="185" r="18" fill="${c1}" opacity="0.55"/>
           </svg>
         `;
       } else if (index % 3 === 1) {
@@ -2685,6 +3003,29 @@
       }
     }
 
+    let mobileBannerOpen = false;
+
+    function updateMobileBannerToggleUI() {
+      const t = i18n[currentLang];
+      const btn = document.getElementById('mobile-banner-toggle');
+      const label = document.getElementById('mobile-banner-label');
+      const chev = document.getElementById('mobile-banner-chevron');
+      const banner = document.getElementById('portfolio-banner');
+      if (label) label.textContent = t.mobileBannerLabel;
+      if (chev) chev.textContent = mobileBannerOpen ? t.mobileBannerCollapse : t.mobileBannerExpand;
+      if (btn) btn.classList.toggle('expanded', mobileBannerOpen);
+      if (banner) banner.classList.toggle('mobile-expanded', mobileBannerOpen);
+    }
+
+    function toggleMobileBanner() {
+      mobileBannerOpen = !mobileBannerOpen;
+      updateMobileBannerToggleUI();
+      if (mobileBannerOpen) {
+        renderBanner();
+        startBannerAutoPlay();
+      }
+    }
+
     // 点击 Banner 跳转至该作品所属目录并打开该作品详情
     function handleBannerClick() {
       const targetWorkId = featuredWorkIds[currentBannerIndex];
@@ -2692,10 +3033,10 @@
       if (!item) return;
 
       currentFolderId = item.folder;
-      currentMediaFilter = 'all';
-      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-      const allChip = document.getElementById('filter-all');
-      if (allChip) allChip.classList.add('active');
+      showAllWorks = false;
+      currentTagFilter = '';
+      currentSearchQuery = '';
+      syncToolbarUI();
 
       renderExplorer(targetWorkId);
       openModal(targetWorkId);
@@ -2704,10 +3045,10 @@
     // 从首页的“参与动画项目 2+ / 个人动画项目 4+ / 游戏项目 2+”直接跳转到对应文件夹
     function jumpToFolderFromHome(targetFolderId) {
       currentFolderId = targetFolderId;
-      currentMediaFilter = 'all';
-      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-      const allChip = document.getElementById('filter-all');
-      if (allChip) allChip.classList.add('active');
+      showAllWorks = false;
+      currentTagFilter = '';
+      currentSearchQuery = '';
+      syncToolbarUI();
 
       switchView('portfolio');
     }
@@ -2790,13 +3131,15 @@
 
       document.getElementById('home-vibe-footnote').innerHTML = t.homeVibeFootnote;
 
-      // 作品集筛选与导航文字
-      document.getElementById('filter-all').textContent = t.filterAll;
-      document.getElementById('filter-video').textContent = t.filterVideo;
-      document.getElementById('filter-image').textContent = t.filterImage;
+      // 作品集工具栏与导航文字
+      currentTagFilter = '';
+      syncToolbarUI();
       updateSortButtonUI();
       document.getElementById('sidebar-header-text').textContent = t.sidebarHeader;
       document.getElementById('sidebar-reset-text').textContent = t.sidebarReset;
+      const drawerTabText = document.getElementById('mobile-drawer-tab-text');
+      if (drawerTabText) drawerTabText.textContent = t.mobileDrawerTab;
+      updateMobileBannerToggleUI();
 
       renderBanner();
       renderExplorer();
@@ -2812,7 +3155,7 @@
     function syncUrlHash() {
       try {
         const hash = currentView === 'portfolio'
-          ? `#portfolio/${encodeURIComponent(currentFolderId)}${currentMediaFilter !== 'all' ? '?filter=' + currentMediaFilter : ''}`
+          ? `#portfolio/${encodeURIComponent(currentFolderId)}${showAllWorks ? '?all=1' : ''}`
           : '#home';
         if (window.location.hash !== hash) {
           history.replaceState(null, '', hash);
@@ -2831,7 +3174,16 @@
           currentLang = String(deviceLang).toLowerCase().startsWith('zh') ? 'zh' : 'en';
         }
         const savedTheme = localStorage.getItem('coco_theme');
-        if (savedTheme === 'light-grey') document.documentElement.setAttribute('data-theme', 'light-grey');
+        if (savedTheme === 'light-grey') {
+          document.documentElement.setAttribute('data-theme', 'light-grey');
+        } else if (savedTheme === 'dark-grey') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          // 首次访问自动跟随访客设备的深色 / 浅色系统主题
+          const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          if (prefersLight) document.documentElement.setAttribute('data-theme', 'light-grey');
+          else document.documentElement.removeAttribute('data-theme');
+        }
       } catch (e) {}
 
       const rawHash = (window.location.hash || '').replace(/^#/, '');
@@ -2847,10 +3199,7 @@
         }
         if (queryPart) {
           const params = new URLSearchParams(queryPart);
-          const f = params.get('filter');
-          if (f === 'all' || f === 'video' || f === 'image') {
-            currentMediaFilter = f;
-          }
+          showAllWorks = params.get('all') === '1';
         }
       } else {
         currentView = 'home';
@@ -2862,9 +3211,7 @@
       document.getElementById('view-portfolio').classList.toggle('active', currentView === 'portfolio');
       document.getElementById('tab-home').classList.toggle('active', currentView === 'home');
       document.getElementById('tab-portfolio').classList.toggle('active', currentView === 'portfolio');
-      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-      const activeChip = document.getElementById(`filter-${currentMediaFilter}`);
-      if (activeChip) activeChip.classList.add('active');
+      syncToolbarUI();
 
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
       if (currentView === 'portfolio') {
@@ -2885,15 +3232,74 @@
 
     function navigateFolder(folderId) {
       currentFolderId = folderId;
+      showAllWorks = false;
+      syncToolbarUI();
       syncUrlHash();
       renderExplorer();
     }
 
-    function setMediaFilter(filter, btnEl) {
-      currentMediaFilter = filter;
-      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
+    function populateTagFilterOptions() {
+      const sel = document.getElementById('tag-filter-select');
+      if (!sel) return;
+      const t = i18n[currentLang];
+      const tags = [];
+      portfolioItems.forEach(item => {
+        const list = (item.tags && item.tags[currentLang]) || [];
+        list.forEach(tag => {
+          const clean = String(tag || '').trim();
+          if (clean && !tags.includes(clean)) tags.push(clean);
+        });
+      });
+      sel.innerHTML = `<option value="">${t.allTagsOption}</option>` +
+        tags.map(tag => `<option value="${tag.replace(/"/g, '&quot;')}">${tag}</option>`).join('');
+      sel.value = tags.includes(currentTagFilter) ? currentTagFilter : '';
+      sel.classList.toggle('has-value', Boolean(sel.value));
+    }
+
+    function syncToolbarUI() {
+      const t = i18n[currentLang];
+      const allBtn = document.getElementById('browse-all-btn');
+      if (allBtn) {
+        allBtn.textContent = showAllWorks ? t.browseAllOn : t.browseAllOff;
+        allBtn.classList.toggle('active', showAllWorks);
+      }
+      const searchInput = document.getElementById('work-search-input');
+      if (searchInput) {
+        searchInput.placeholder = t.searchPlaceholder;
+        if (searchInput.value !== currentSearchQuery) searchInput.value = currentSearchQuery;
+      }
+      const clearBtn = document.getElementById('work-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('show', Boolean(currentSearchQuery));
+      populateTagFilterOptions();
+    }
+
+    function toggleBrowseAll() {
+      showAllWorks = !showAllWorks;
+      syncToolbarUI();
       syncUrlHash();
+      renderExplorer();
+    }
+
+    function setTagFilter(tagVal) {
+      currentTagFilter = tagVal || '';
+      const sel = document.getElementById('tag-filter-select');
+      if (sel) sel.classList.toggle('has-value', Boolean(currentTagFilter));
+      renderExplorer();
+    }
+
+    function setSearchQuery(val) {
+      currentSearchQuery = (val || '').trim();
+      const clearBtn = document.getElementById('work-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('show', Boolean(currentSearchQuery));
+      renderExplorer();
+    }
+
+    function clearSearchQuery() {
+      currentSearchQuery = '';
+      const searchInput = document.getElementById('work-search-input');
+      if (searchInput) searchInput.value = '';
+      const clearBtn = document.getElementById('work-search-clear');
+      if (clearBtn) clearBtn.classList.remove('show');
       renderExplorer();
     }
 
@@ -2976,26 +3382,78 @@
       }).join('');
     }
 
-    // 渲染左侧作品目录导航
+    // 记录用户手动展开/折叠的文件夹状态（key: folderId, value: true展开 / false折叠）
+    const manualFolderExpandState = {};
+
+    function isMobileViewport() {
+      return window.matchMedia && window.matchMedia('(max-width: 960px)').matches;
+    }
+
+    function openMobileDrawer() {
+      const sb = document.getElementById('folder-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb) sb.classList.add('drawer-open');
+      if (bd) bd.classList.add('open');
+    }
+
+    function closeMobileDrawer() {
+      const sb = document.getElementById('folder-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb) sb.classList.remove('drawer-open');
+      if (bd) bd.classList.remove('open');
+    }
+
+    function toggleSidebarFolder(folderId, event) {
+      if (event) event.stopPropagation();
+      const currentlyExpanded = isSidebarFolderExpanded(folderId);
+      manualFolderExpandState[folderId] = !currentlyExpanded;
+      renderSidebarTree();
+    }
+
+    function isSidebarFolderExpanded(folderId) {
+      const f = folderSystem[folderId];
+      if (!f || !f.children || f.children.length === 0) return false;
+      if (Object.prototype.hasOwnProperty.call(manualFolderExpandState, folderId)) {
+        return manualFolderExpandState[folderId];
+      }
+      // 移动端默认全部折叠（仅展示最外层文件夹）；桌面端默认展开第 1 层，第 2 层及以下在打开对应目录时展开
+      if (isMobileViewport()) {
+        return false;
+      }
+      return f.depth < 2 || isFolderOrDescendant(currentFolderId, f.id);
+    }
+
+    function selectSidebarFolder(folderId) {
+      navigateFolder(folderId);
+      if (isMobileViewport()) {
+        closeMobileDrawer();
+      }
+    }
+
+    // 渲染左侧作品目录导航（支持点击箭头折叠/展开任意子文件夹）
     function renderSidebarTree() {
       const treeEl = document.getElementById('folder-tree');
 
       function buildNodeHTML(folderId) {
         const f = folderSystem[folderId];
+        if (!f) return '';
         const isActive = currentFolderId === folderId;
+        const hasChildren = Array.isArray(f.children) && f.children.length > 0;
+        const isExpanded = hasChildren && isSidebarFolderExpanded(folderId);
 
-        const shouldShowChildren = f.children.length > 0 && (
-          f.depth < 2 || isFolderOrDescendant(currentFolderId, f.id)
-        );
+        const toggleBtnHTML = hasChildren
+          ? `<button type="button" class="tree-toggle-btn ${isExpanded ? 'expanded' : ''}" onclick="toggleSidebarFolder('${f.id}', event)" aria-label="展开或折叠子文件夹">▸</button>`
+          : '';
 
-        const childrenHTML = shouldShowChildren
+        const childrenHTML = isExpanded
           ? `<ul class="tree-children">${f.children.map(cid => buildNodeHTML(cid)).join('')}</ul>`
           : '';
 
         return `
           <li>
-            <div class="tree-node ${isActive ? 'active' : ''}" onclick="navigateFolder('${f.id}')">
-              <span>${f.name[currentLang]}</span>
+            <div class="tree-node ${isActive ? 'active' : ''}" onclick="selectSidebarFolder('${f.id}')">
+              <span class="tree-label">${f.name[currentLang]}</span>
+              ${toggleBtnHTML}
             </div>
             ${childrenHTML}
           </li>
@@ -3003,6 +3461,21 @@
       }
 
       treeEl.innerHTML = folderSystem.root.children.map(cid => buildNodeHTML(cid)).join('');
+    }
+
+    // 监听设备系统深浅主题切换（若用户未手动覆盖，则自动同步）
+    if (window.matchMedia) {
+      const lightMq = window.matchMedia('(prefers-color-scheme: light)');
+      if (lightMq.addEventListener) {
+        lightMq.addEventListener('change', (e) => {
+          try {
+            if (!localStorage.getItem('coco_theme')) {
+              if (e.matches) document.documentElement.setAttribute('data-theme', 'light-grey');
+              else document.documentElement.removeAttribute('data-theme');
+            }
+          } catch (err) {}
+        });
+      }
     }
 
     // 渲染右侧子文件夹与作品展示区
@@ -3015,7 +3488,10 @@
       const subContainer = document.getElementById('subfolders-container');
       const worksContainer = document.getElementById('works-container');
 
-      if (currentFolder.children.length > 0) {
+      const isFiltering = Boolean(currentTagFilter || currentSearchQuery);
+      const shouldHideSubfolders = showAllWorks || (currentFolderId === 'root' && isFiltering);
+
+      if (!shouldHideSubfolders && currentFolder.children.length > 0) {
         const cardsHTML = currentFolder.children.map(cid => {
           const child = folderSystem[cid];
           return `
@@ -3036,15 +3512,31 @@
         subContainer.innerHTML = '';
       }
 
-      const hideWorksAtRootAll = (currentFolderId === 'root' && currentMediaFilter === 'all');
+      const hideWorksAtRootDefault = (currentFolderId === 'root' && !showAllWorks && !isFiltering);
 
-      if (hideWorksAtRootAll) {
+      if (hideWorksAtRootDefault) {
         worksContainer.style.display = 'none';
         worksContainer.innerHTML = '';
       } else {
-        let items = getItemsInFolderTree(currentFolderId);
-        if (currentMediaFilter !== 'all') {
-          items = items.filter(i => i.type === currentMediaFilter);
+        let items = showAllWorks ? portfolioItems.slice() : getItemsInFolderTree(currentFolderId);
+        if (currentTagFilter) {
+          items = items.filter(i => ((i.tags && i.tags[currentLang]) || []).includes(currentTagFilter));
+        }
+        if (currentSearchQuery) {
+          const q = currentSearchQuery.toLowerCase();
+          items = items.filter(i => {
+            const folderNameZh = (folderSystem[i.folder]?.name?.zh || '').toLowerCase();
+            const folderNameEn = (folderSystem[i.folder]?.name?.en || '').toLowerCase();
+            const haystack = [
+              i.title?.zh || '', i.title?.en || '',
+              i.desc?.zh || '', i.desc?.en || '',
+              formatWorkDate(i),
+              folderNameZh, folderNameEn,
+              ...((i.tags?.zh) || []),
+              ...((i.tags?.en) || [])
+            ].join(' ').toLowerCase();
+            return haystack.includes(q);
+          });
         }
         items = items.slice().sort((a, b) => {
           const da = parseDateSortKey(a);
@@ -3096,6 +3588,9 @@
 
           worksContainer.style.display = 'block';
           worksContainer.innerHTML = `<div class="works-grid">${worksHTML}</div>`;
+        } else if (isFiltering || showAllWorks) {
+          worksContainer.style.display = 'block';
+          worksContainer.innerHTML = `<div class="empty-filter-state">${t.emptySearchMsg}</div>`;
         } else {
           worksContainer.style.display = 'none';
           worksContainer.innerHTML = '';
