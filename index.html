@@ -48,8 +48,8 @@
       --text-secondary: #52525b;
       --text-muted: #71717a;
 
-      /* Banner 左右梯形颜色：浅色模式为偏深的半透明蓝绿点缀色（配合正片叠底） */
-      --banner-trapezoid-bg: rgba(198, 218, 214, 0.72);
+      /* Banner 左右梯形颜色：浅色模式采用高遮盖度淡灰蓝绿 + 轻毛玻璃（深图浅图皆清晰统一） */
+      --banner-trapezoid-bg: rgba(212, 224, 221, 0.88);
     }
 
     * {
@@ -865,9 +865,11 @@
       transform: translateX(50%);
     }
 
-    /* 浅色模式下左右梯形蒙版启用正片叠底，透出底层作品纹理并呈现偏深的蓝绿点缀色 */
+    /* 浅色模式下左右梯形蒙版改用正常高不透明度 + 轻微毛玻璃虚化，避免正片叠底在深色图上遮盖不足 */
     [data-theme="light-grey"] .banner-trapezoid {
-      mix-blend-mode: multiply;
+      mix-blend-mode: normal;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       opacity: 1;
     }
 
