@@ -2,6 +2,7 @@
   "showreelUrl": "",
   "resumePdfUrl": "",
   "featuredWorkIds": [
+    "w_1795921763749",
     "w_1795684012983",
     "w_1795604292322",
     "w_1795603845523",
@@ -116,7 +117,8 @@
         "en": "Game art development, concept sheets, and interactive visual assets"
       },
       "children": [
-        "game-wishing-tower"
+        "game-wishing-tower",
+        "folder_1795921563214"
       ]
     },
     "game-wishing-tower": {
@@ -124,8 +126,8 @@
       "depth": 2,
       "parent": "game",
       "name": {
-        "zh": "“许愿塔”",
-        "en": "\"Wishing Tower\""
+        "zh": "许愿塔",
+        "en": "Wishing Tower"
       },
       "desc": {
         "zh": "核心游戏项目《许愿塔》—— 包含场景、角色及更多设定分类",
@@ -283,9 +285,56 @@
         "en": ""
       },
       "children": []
+    },
+    "folder_1795921563214": {
+      "id": "folder_1795921563214",
+      "depth": 2,
+      "parent": "game",
+      "name": {
+        "zh": "Empty Space",
+        "en": "Empty Space"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "children": []
     }
   },
   "items": [
+    {
+      "id": "w_1795921763749",
+      "folder": "folder_1795921563214",
+      "type": "game",
+      "year": "2026",
+      "month": "04",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1795921697807_empty_space.png",
+      "imageUrl": "",
+      "images": [],
+      "videoUrl": "",
+      "gameUrl": "./games/empty-space/index.html",
+      "bannerPosition": "51% 100%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "Empty Space",
+        "en": "Empty Space"
+      },
+      "desc": {
+        "zh": "我设计的并用vibe coding制作的pygame。",
+        "en": "A pygame designed by me and made with vibe coding."
+      },
+      "tags": {
+        "zh": [
+          "游戏",
+          "Vibe Coding"
+        ],
+        "en": [
+          "Game",
+          "Vibe Coding"
+        ]
+      }
+    },
     {
       "id": "w_1795853810162",
       "folder": "anim-practice",
