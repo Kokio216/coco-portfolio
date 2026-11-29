@@ -1779,6 +1779,32 @@
       color: var(--accent);
     }
 
+    .modal-media-stage.game-mode {
+      aspect-ratio: auto;
+      height: min(72vh, 660px);
+    }
+
+    .game-fullscreen-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      background: rgba(32, 34, 39, 0.88);
+      color: var(--text-primary);
+      border: 1px solid var(--accent);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .game-fullscreen-btn:hover {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
     .modal-content {
       padding: 24px 28px;
     }
@@ -2477,17 +2503,17 @@
           <div class="exp-metrics-grid">
             <button type="button" class="exp-metric-chip" onclick="jumpToFolderFromHome('anim-collab')" title="跳转至：参与的动画项目">
               <span>参与动画项目</span>
-              <span class="exp-metric-num">2+</span>
+              <span class="exp-metric-num" id="metric-anim-collab">0</span>
               <span class="exp-metric-arrow">→</span>
             </button>
             <button type="button" class="exp-metric-chip" onclick="jumpToFolderFromHome('anim-personal')" title="跳转至：个人动画项目">
               <span>个人动画项目</span>
-              <span class="exp-metric-num">4+</span>
+              <span class="exp-metric-num" id="metric-anim-personal">0</span>
               <span class="exp-metric-arrow">→</span>
             </button>
             <button type="button" class="exp-metric-chip" onclick="jumpToFolderFromHome('game')" title="跳转至：游戏项目">
               <span>游戏项目</span>
-              <span class="exp-metric-num">2+</span>
+              <span class="exp-metric-num" id="metric-game">0</span>
               <span class="exp-metric-arrow">→</span>
             </button>
           </div>
@@ -2569,6 +2595,8 @@
         videoBadge: (dur) => `视频 · ${dur}`,
         imageBadge: '图片',
         imageMultiBadge: (n) => `图片 · ${n}张`,
+        gameBadge: '可试玩 · 小游戏',
+        gameOpenFullscreen: '新窗口全屏试玩 ↗',
         modalCategoryPrefix: '归属目录：',
         modalVideoTitle: '视频播放器容器（支持本地视频或平台嵌入）',
         modalImageTitle: '高清大图画廊容器（支持多图切换与细节缩放）',
@@ -2598,17 +2626,17 @@
           <div class="exp-metrics-grid">
             <button type="button" class="exp-metric-chip" onclick="jumpToFolderFromHome('anim-collab')" title="Jump to: Collaborative Animation Projects">
               <span>Collab Animation</span>
-              <span class="exp-metric-num">2+</span>
+              <span class="exp-metric-num" id="metric-anim-collab">0</span>
               <span class="exp-metric-arrow">→</span>
             </button>
             <button type="button" class="exp-metric-chip" onclick="jumpToFolderFromHome('anim-personal')" title="Jump to: Personal Animation Projects">
               <span>Personal Animation</span>
-              <span class="exp-metric-num">4+</span>
+              <span class="exp-metric-num" id="metric-anim-personal">0</span>
               <span class="exp-metric-arrow">→</span>
             </button>
             <button type="button" class="exp-metric-chip" onclick="jumpToFolderFromHome('game')" title="Jump to: Game Projects">
               <span>Game Projects</span>
-              <span class="exp-metric-num">2+</span>
+              <span class="exp-metric-num" id="metric-game">0</span>
               <span class="exp-metric-arrow">→</span>
             </button>
           </div>
@@ -2690,6 +2718,8 @@
         videoBadge: (dur) => `Video · ${dur}`,
         imageBadge: 'Image',
         imageMultiBadge: (n) => `Images · ${n}`,
+        gameBadge: 'Playable · Game',
+        gameOpenFullscreen: 'Open Fullscreen ↗',
         modalCategoryPrefix: 'Directory: ',
         modalVideoTitle: 'Video Player Container (Local MP4/WebM or Embedded Stream)',
         modalImageTitle: 'High-Resolution Image Gallery (Multi-Image & Zoom Support)',
@@ -3232,6 +3262,7 @@
 
       document.getElementById('card1-title').textContent = t.card1Title;
       document.getElementById('card1-body').innerHTML = t.card1Body;
+      updateHomeMetricCounts();
       document.getElementById('card1-foot-left').textContent = t.card1FootLeft;
       document.getElementById('card1-foot-right').textContent = t.card1FootRight;
 
@@ -3490,11 +3521,22 @@
     // 递归获取文件夹下的作品列表
     function getItemsInFolderTree(folderId) {
       const folder = folderSystem[folderId];
+      if (!folder) return [];
       let results = portfolioItems.filter(item => item.folder === folderId);
-      folder.children.forEach(childId => {
+      (folder.children || []).forEach(childId => {
         results = results.concat(getItemsInFolderTree(childId));
       });
       return results;
+    }
+
+    // 动态统计首页三个项目胶囊中的实际作品数量
+    function updateHomeMetricCounts() {
+      const elCollab = document.getElementById('metric-anim-collab');
+      const elPersonal = document.getElementById('metric-anim-personal');
+      const elGame = document.getElementById('metric-game');
+      if (elCollab) elCollab.textContent = getItemsInFolderTree('anim-collab').length;
+      if (elPersonal) elPersonal.textContent = getItemsInFolderTree('anim-personal').length;
+      if (elGame) elGame.textContent = getItemsInFolderTree('game').length;
     }
 
     // 渲染面包屑路径（无文件夹icon，仅保留文字）
@@ -3683,12 +3725,13 @@
           const worksHTML = items.map(item => {
             const folderObj = folderSystem[item.folder];
             const isVideo = item.type === 'video';
+            const isGame = item.type === 'game';
             const isHighlighted = highlightWorkId === item.id;
             const galleryImgs = getItemGalleryImages(item);
             const cardThumbUrl = item.coverUrl || galleryImgs[0] || '';
-            const badgeText = isVideo
-              ? t.videoBadge(item.duration)
-              : (galleryImgs.length > 1 ? t.imageMultiBadge(galleryImgs.length) : t.imageBadge);
+            const badgeText = isGame
+              ? t.gameBadge
+              : (isVideo ? t.videoBadge(item.duration) : (galleryImgs.length > 1 ? t.imageMultiBadge(galleryImgs.length) : t.imageBadge));
             return `
               <article id="work-card-${item.id}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" onclick="openModal('${item.id}')">
                 <div class="work-thumb">
@@ -3701,10 +3744,10 @@
                     <rect x="28" y="34" width="64" height="4" fill="${item.color || '#2bc0a9'}"/>
                     <text x="28" y="64" fill="#9ca3af" font-size="12" font-family="sans-serif">${folderObj.name[currentLang]}</text>
                   </svg>`}
-                  <span class="media-type-badge ${isVideo ? 'video' : ''}">
+                  <span class="media-type-badge ${(isVideo || isGame) ? 'video' : ''}">
                     ${badgeText}
                   </span>
-                  ${isVideo ? '<div class="play-overlay">▶</div>' : ''}
+                  ${(isVideo || isGame) ? '<div class="play-overlay">▶</div>' : ''}
                 </div>
                 <div class="work-info">
                   <div class="work-meta-top">
@@ -3794,12 +3837,21 @@
       const stage = document.getElementById('modal-stage');
       const strip = document.getElementById('modal-thumb-strip');
       const isVideo = item.type === 'video';
+      const isGame = item.type === 'game';
 
       modalGalleryImages = [];
       modalGalleryIndex = 0;
       modalCurrentTitle = item.title[currentLang] || '';
+      stage.classList.toggle('game-mode', isGame && Boolean(item.gameUrl));
 
-      if (isVideo && item.videoUrl) {
+      if (isGame && item.gameUrl) {
+        if (strip) { strip.style.display = 'none'; strip.innerHTML = ''; }
+        stage.innerHTML = `
+          <a class="game-fullscreen-btn" href="${item.gameUrl}" target="_blank" rel="noopener noreferrer">${t.gameOpenFullscreen}</a>
+          <button class="modal-close" onclick="closeModal()" style="z-index:10;">✕</button>
+          <iframe src="${item.gameUrl}" allowfullscreen></iframe>
+        `;
+      } else if (isVideo && item.videoUrl) {
         if (strip) { strip.style.display = 'none'; strip.innerHTML = ''; }
         const embedUrl = toVideoEmbedUrl(item.videoUrl);
         const mediaHTML = embedUrl
@@ -3846,6 +3898,7 @@
         stage.querySelectorAll('video').forEach(v => {
           try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
         });
+        stage.classList.remove('game-mode');
         stage.innerHTML = '';
       }
       if (strip) { strip.style.display = 'none'; strip.innerHTML = ''; }

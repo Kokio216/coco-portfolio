@@ -410,6 +410,7 @@
               <select id="w-type" onchange="toggleMediaInputs()">
                 <option value="image">图片作品</option>
                 <option value="video">视频作品</option>
+                <option value="game">网页小游戏（可试玩）</option>
               </select>
             </div>
             <div class="field">
@@ -472,6 +473,10 @@
             <div class="field" id="video-url-field" style="display:none;">
               <label>视频链接（粘贴 Bilibili / YouTube / Vimeo 链接，或直链 MP4）</label>
               <input id="w-video" type="text" placeholder="https://www.bilibili.com/video/BV..." />
+            </div>
+            <div class="field" id="game-url-field" style="display:none;">
+              <label>小游戏试玩链接（例如 ./games/empty-space/index.html 或 itch.io 链接）</label>
+              <input id="w-game" type="text" placeholder="./games/empty-space/index.html" />
             </div>
           </div>
 
@@ -858,11 +863,15 @@
     let formGalleryImages = [];
 
     function toggleMediaInputs() {
-      const isVideo = document.getElementById('w-type').value === 'video';
+      const val = document.getElementById('w-type').value;
+      const isVideo = val === 'video';
+      const isGame = val === 'game';
       document.getElementById('video-url-field').style.display = isVideo ? 'flex' : 'none';
       document.getElementById('duration-field').style.display = isVideo ? 'flex' : 'none';
+      const gameField = document.getElementById('game-url-field');
+      if (gameField) gameField.style.display = isGame ? 'flex' : 'none';
       const gBox = document.getElementById('gallery-manager-box');
-      if (gBox) gBox.style.display = isVideo ? 'none' : 'block';
+      if (gBox) gBox.style.display = (isVideo || isGame) ? 'none' : 'block';
     }
 
     async function uploadMultipleImagesToGitHub(inputEl) {
@@ -1042,7 +1051,7 @@
                 <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">
                   <span class="badge">${folderName}</span>
                   ${isFeatured ? '<span class="badge">顶部 Banner</span>' : ''}
-                  ${item.year || ''}${item.month ? '.' + String(item.month).padStart(2, '0') : ''} · ${item.type === 'video' ? '视频' : (Array.isArray(item.images) && item.images.length > 1 ? `图片(${item.images.length}张)` : '图片')}
+                  ${item.year || ''}${item.month ? '.' + String(item.month).padStart(2, '0') : ''} · ${item.type === 'game' ? '可试玩小游戏' : (item.type === 'video' ? '视频' : (Array.isArray(item.images) && item.images.length > 1 ? `图片(${item.images.length}张)` : '图片'))}
                 </div>
               </div>
             </div>
@@ -1124,6 +1133,7 @@
         imageUrl: type === 'image' ? effectiveCover : '',
         images: finalImages,
         videoUrl: type === 'video' ? document.getElementById('w-video').value.trim() : '',
+        gameUrl: type === 'game' ? document.getElementById('w-game').value.trim() : '',
         bannerPosition: `${document.getElementById('w-banner-x').value}% ${document.getElementById('w-banner-y').value}%`,
         bannerZoom: Number((Number(document.getElementById('w-banner-zoom').value) / 100).toFixed(2)),
         title: {
@@ -1174,6 +1184,7 @@
       document.getElementById('w-desc-en').value = item.desc.en || '';
       document.getElementById('w-cover').value = item.coverUrl || item.imageUrl || '';
       document.getElementById('w-video').value = item.videoUrl || '';
+      document.getElementById('w-game').value = item.gameUrl || '';
       document.getElementById('w-duration').value = item.duration || '';
       document.getElementById('w-tags-zh').value = (item.tags?.zh || []).join(', ');
       document.getElementById('w-tags-en').value = (item.tags?.en || []).join(', ');
@@ -1197,7 +1208,7 @@
     }
 
     function resetWorkForm() {
-      ['w-edit-id','w-year','w-title-zh','w-title-en','w-desc-zh','w-desc-en','w-cover','w-video','w-duration','w-tags-zh','w-tags-en']
+      ['w-edit-id','w-year','w-title-zh','w-title-en','w-desc-zh','w-desc-en','w-cover','w-video','w-game','w-duration','w-tags-zh','w-tags-en']
         .forEach(id => document.getElementById(id).value = '');
       document.getElementById('w-month').value = '';
       formGalleryImages = [];

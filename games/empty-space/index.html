@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Empty Space · Coco Chen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #101014;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stage-wrap {
+      position: relative;
+      width: min(100vw, 100vh);
+      height: min(100vw, 100vh);
+      max-width: 888px;
+      max-height: 888px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="game" width="888" height="888"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    const WIDTH = 888;
+    const HEIGHT = 888;
+
+    const START = 'START';
+    const PLAYING = 'PLAYING';
+    const PAUSED = 'PAUSED';
+    const RESULT = 'RESULT';
+
+    let state = START;
+
+    // ---------- Real Original Assets (Sounds & Image) ----------
+    const soundSources = {
+      error: './pop_error.mp3',
+      spawn1: './pop_1.mp3',
+      spawn2: './pop_2.mp3',
+      spawn3: './pop_3.mp3',
+      result: './tada.mp3'
+    };
+
+    // Preload base Audio objects for instant low-latency playback
+    const baseAudios = {};
+    Object.keys(soundSources).forEach((k) => {
+      const a = new Audio(soundSources[k]);
+      a.preload = 'auto';
+      baseAudios[k] = a;
+    });
+
+    function playSound(key) {
+      const src = soundSources[key];
+      if (!src) return;
+      try {
+        const a = new Audio(src);
+        a.volume = 0.9;
+        a.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    const memeImg = new Image();
+    let memeLoaded = false;
+    memeImg.onload = () => { memeLoaded = true; };
+    memeImg.src = "./cat_meme.jpg";
+
+    // ---------- Text ----------
+    const introText = `Welcome to Empty Space. In this small interactive experiment, your goal is simple: somewhere inside the text there is a phrase representing the place of peacefulness and calmness, you must FIND and CLICK it to end the experience. The only thing required is careful reading, the correct answer already exists as part of the paragraph itself. As time passes, fragments of unrelated thoughts will begin to appear across the page, some distractions can be clicked to remove. HOWEVER, random clicks will cause more distractions, click only if certain.`;
+
+    const mainText = `Where can we truly have a place for ourselves? How can we ignore the noises around us? In such a busy environment, with so many things going on around us, having so many thoughts and anxieties inside us... what's a way to fight against it? Find that place. We should find the place that keeps the noises out. There, everything will fade away, letting us face our inner selves. How can we stay determined? How can we stay focused with so many distractions from the outside world? Have you found it yet? Have you found the place? Be mindful of time, we don't have much of it to waste. But don't rush either, it only creates more anxiety. Look carefully. Read again if you need. If you are unsure, why not start from the beginning? To find the place, we should first calm down. But there are so many things more interesting than reading, why doing this? Why giving ourselves more pressure? Most of the times, it is not up to us, but life still goes on. We go to school, then go to work, not many people are happy. Eventually, we go home. But is home the place to be? Can 'home' keep everything out? What if 'home' is creating noises too? There is no exact answer; everyone is different. All I can do is, wish you all can find that place.`;
+
+    const introWords = introText.trim().split(/\s+/);
+    const mainWords = mainText.trim().split(/\s+/);
+
+    const margin = 50;
+    let bodyFontSize = 19.5;
+    let bodyLineHeight = 31;
+
+    let introRects = [];
+    let mainRects = [];
+    let keyRects = [];
+
+    let startRect = { x: 0, y: 0, w: 0, h: 0 };
+    let restartRect = { x: 0, y: 0, w: 0, h: 0 };
+    let continueRect = { x: 0, y: 0, w: 0, h: 0 };
+    let pauseRestartRect = { x: 0, y: 0, w: 0, h: 0 };
+    const pauseRect = { x: WIDTH - 60, y: 20, w: 40, h: 30 };
+
+    function cleanToken(w) {
+      return w.toLowerCase().replace(/^[.,!?]+|[.,!?]+$/g, '');
+    }
+
+    function rectHit(r, px, py) {
+      return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+    }
+
+    function rectsCollide(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    // 自适应排版：精确匹配 Pygame SysFont("Arial", 24) 的视觉字号，并保证两段完整显示绝不截断
+    function layoutText() {
+      let fontSize = 20;
+      while (fontSize >= 15) {
+        const lineHeight = Math.round(fontSize * 1.56);
+        const wordGap = Math.max(5, Math.round(fontSize * 0.34));
+        const wordH = Math.round(fontSize * 1.15);
+
+        const tmpIntro = [];
+        const tmpMain = [];
+        const tmpKeys = [];
+
+        ctx.font = `${fontSize}px Arial`;
+        let x = margin;
+        let y = 66;
+
+        introWords.forEach((word, i) => {
+          let color = 'rgb(170,170,170)';
+          if ((i >= 17 && i <= 37) || (i >= 70 && i <= 76) || (i >= introWords.length - 4)) {
+            color = 'rgb(255,60,60)';
+          }
+          const w = Math.ceil(ctx.measureText(word).width);
+          if (x + w > WIDTH - margin) {
+            x = margin;
+            y += lineHeight;
+          }
+          const rect = { x, y, w, h: wordH };
+          tmpIntro.push({ word, rect, color });
+          const clean = cleanToken(word);
+          if (clean === 'empty' || clean === 'space') tmpKeys.push(rect);
+          x += w + wordGap;
+        });
+
+        x = margin;
+        y += Math.round(lineHeight * 1.5);
+
+        mainWords.forEach((word) => {
+          const color = 'rgb(255,255,255)';
+          const w = Math.ceil(ctx.measureText(word).width);
+          if (x + w > WIDTH - margin) {
+            x = margin;
+            y += lineHeight;
+          }
+          const rect = { x, y, w, h: wordH };
+          tmpMain.push({ word, rect, color });
+          const clean = cleanToken(word);
+          if (clean === 'empty' || clean === 'space') tmpKeys.push(rect);
+          x += w + wordGap;
+        });
+
+        if (y + lineHeight <= HEIGHT - 36 || fontSize <= 15) {
+          bodyFontSize = fontSize;
+          bodyLineHeight = lineHeight;
+          introRects = tmpIntro;
+          mainRects = tmpMain;
+          keyRects = tmpKeys;
+          break;
+        }
+        fontSize -= 0.5;
+      }
+    }
+
+    layoutText();
+
+    // ---------- Distractions ----------
+    let temporary = [];
+    let permanent = [];
+
+    const distractionTexts = [
+      "I want to sleep",
+      "what should I eat for dinner",
+      "check your phone",
+      "did I reply that message",
+      "was that my fav youtuber starting stream",
+      "why am I reading this",
+      "what did I just read",
+      "ughhhhh",
+      "this is boring",
+      "maybe later",
+      "open instagram",
+      "I wanna play video games",
+      "so much homework",
+      "how can I even finish this",
+      "what time is it"
+    ];
+
+    let spawnTimer = 0;
+    let spawnDelay = 4000;
+    let totalDistractions = 0;
+    let removedDistractions = 0;
+    let startTime = 0;
+    let endTime = 0;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function spawnDistraction(forceTemporary = false) {
+      const text = distractionTexts[Math.floor(Math.random() * distractionTexts.length)];
+      const size = randInt(20, 30);
+      ctx.font = `${size}px Arial`;
+      const w = Math.ceil(ctx.measureText(text).width);
+      const h = Math.ceil(size * 1.15);
+
+      const isTemporary = forceTemporary ? true : (Math.random() < 0.6);
+      let rx = 0, ry = 0, valid = false, tries = 0;
+
+      while (!valid && tries < 200) {
+        tries++;
+        rx = randInt(0, Math.max(0, WIDTH - w));
+        ry = randInt(0, Math.max(0, HEIGHT - h));
+        valid = true;
+        if (!isTemporary) {
+          const cand = { x: rx, y: ry, w, h };
+          for (const k of keyRects) {
+            if (rectsCollide(cand, k)) {
+              valid = false;
+              break;
+            }
+          }
+        }
+      }
+
+      const obj = {
+        text,
+        size,
+        x: rx,
+        y: ry,
+        w,
+        h,
+        vx: (Math.random() * 0.6) - 0.3,
+        vy: (Math.random() * 0.6) - 0.3,
+        alpha: 40,
+        spawnTime: performance.now()
+      };
+
+      if (isTemporary) temporary.push(obj);
+      else permanent.push(obj);
+
+      totalDistractions++;
+      const spawnSounds = ['spawn1', 'spawn2', 'spawn3'];
+      playSound(spawnSounds[Math.floor(Math.random() * spawnSounds.length)]);
+    }
+
+    function resetGame() {
+      state = START;
+      temporary = [];
+      permanent = [];
+      totalDistractions = 0;
+      removedDistractions = 0;
+      spawnTimer = 0;
+      spawnDelay = 4000;
+    }
+
+    function updateDistractions(dtScale) {
+      for (const d of temporary.concat(permanent)) {
+        d.x += d.vx * dtScale;
+        d.y += d.vy * dtScale;
+        d.alpha = Math.min(255, d.alpha + 1 * dtScale);
+      }
+    }
+
+    function drawCenteredText(str, cx, cy, font, color) {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(str, cx, cy);
+      const w = Math.ceil(ctx.measureText(str).width);
+      const h = parseInt(font, 10) + 10;
+      return { x: cx - w / 2, y: cy - h / 2, w, h };
+    }
+
+    function drawStart() {
+      ctx.fillStyle = 'rgb(0,0,0)';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      drawCenteredText('Empty Space', WIDTH / 2, HEIGHT / 2 - 80, '58px Arial', 'rgb(255,255,255)');
+      startRect = drawCenteredText('Start', WIDTH / 2, HEIGHT / 2 + 40, '34px Arial', 'rgb(200,200,200)');
+    }
+
+    function drawText() {
+      ctx.font = `${bodyFontSize}px Arial`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      for (const item of introRects) {
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.word, item.rect.x, item.rect.y);
+      }
+      for (const item of mainRects) {
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.word, item.rect.x, item.rect.y);
+      }
+    }
+
+    function drawDistractions(now) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      for (const d of permanent) {
+        ctx.save();
+        ctx.globalAlpha = d.alpha / 255;
+        ctx.font = `${d.size}px Arial`;
+        ctx.fillStyle = 'rgb(220,220,220)';
+        ctx.fillText(d.text, d.x, d.y);
+        ctx.restore();
+      }
+      for (const d of temporary) {
+        ctx.save();
+        ctx.globalAlpha = d.alpha / 255;
+        ctx.font = `${d.size}px Arial`;
+        ctx.fillStyle = 'rgb(220,220,220)';
+        let sx = 0, sy = 0;
+        if (now - d.spawnTime > 2000) {
+          sx = randInt(-1, 1);
+          sy = randInt(-1, 1);
+        }
+        ctx.fillText(d.text, d.x + sx, d.y + sy);
+        ctx.restore();
+      }
+    }
+
+    function drawPause() {
+      ctx.fillStyle = 'rgba(0,0,0,0.63)';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      continueRect = drawCenteredText('Continue', WIDTH / 2, HEIGHT / 2 - 40, '34px Arial', 'rgb(255,255,255)');
+      pauseRestartRect = drawCenteredText('Restart', WIDTH / 2, HEIGHT / 2 + 40, '34px Arial', 'rgb(255,60,60)');
+    }
+
+    function drawResult() {
+      ctx.fillStyle = 'rgb(20,20,25)';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      const timeUsed = ((endTime - startTime) / 1000).toFixed(2);
+      const engagement = (removedDistractions / Math.max(totalDistractions, 1)).toFixed(2);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '36px Arial';
+      ctx.fillStyle = 'rgb(255,255,255)';
+      ctx.fillText('Reading Complete!', WIDTH / 2 - 180, 180);
+
+      ctx.font = '23px Arial';
+      ctx.fillStyle = 'rgb(200,200,200)';
+      ctx.fillText(`Time used: ${timeUsed}s`, WIDTH / 2 - 180, 260);
+      ctx.fillText(`Distractions appeared: ${totalDistractions}`, WIDTH / 2 - 180, 300);
+      ctx.fillText(`Distractions removed: ${removedDistractions}`, WIDTH / 2 - 180, 340);
+      ctx.fillText(`Distraction Engagement*: ${engagement}`, WIDTH / 2 - 180, 380);
+
+      drawCenteredText('*Distraction Engagement = Distractions removed / Total distractions appeared.', WIDTH / 2, 470, '19px Arial', 'rgb(150,150,150)');
+      drawCenteredText('*A higher rate means you spent more time fighting distractions than reading.', WIDTH / 2, 500, '19px Arial', 'rgb(150,150,150)');
+
+      restartRect = drawCenteredText('Restart', WIDTH / 2, 580, '34px Arial', 'rgb(255,60,60)');
+
+      if (memeLoaded) {
+        ctx.drawImage(memeImg, WIDTH / 2 - 75, 720 - 75, 150, 150);
+      }
+    }
+
+    // ---------- Input ----------
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (WIDTH / rect.width);
+      const my = (e.clientY - rect.top) * (HEIGHT / rect.height);
+
+      if (state === START) {
+        if (rectHit(startRect, mx, my)) {
+          state = PLAYING;
+          startTime = performance.now();
+        }
+      } else if (state === PLAYING) {
+        let handled = false;
+
+        if (rectHit(pauseRect, mx, my)) {
+          state = PAUSED;
+          handled = true;
+        }
+
+        if (!handled) {
+          for (const item of introRects.concat(mainRects)) {
+            if (rectHit(item.rect, mx, my)) {
+              const clean = cleanToken(item.word);
+              if (clean === 'empty' || clean === 'space') {
+                state = RESULT;
+                playSound('result');
+                endTime = performance.now();
+                handled = true;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!handled) {
+          for (let i = temporary.length - 1; i >= 0; i--) {
+            const d = temporary[i];
+            if (rectHit({ x: d.x, y: d.y, w: d.w, h: d.h }, mx, my)) {
+              temporary.splice(i, 1);
+              removedDistractions++;
+              handled = true;
+              break;
+            }
+          }
+        }
+
+        if (!handled) {
+          playSound('error');
+          spawnDistraction(true);
+          spawnDistraction(true);
+        }
+      } else if (state === PAUSED) {
+        if (rectHit(continueRect, mx, my)) {
+          state = PLAYING;
+        } else if (rectHit(pauseRestartRect, mx, my)) {
+          resetGame();
+        }
+      } else if (state === RESULT) {
+        if (rectHit(restartRect, mx, my)) {
+          resetGame();
+        }
+      }
+    });
+
+    // ---------- Main Loop ----------
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(50, now - lastTime);
+      lastTime = now;
+
+      if (state === PLAYING) {
+        spawnTimer += dt;
+        if (spawnTimer > spawnDelay) {
+          spawnTimer = 0;
+          spawnDistraction();
+          spawnDelay = Math.max(200, spawnDelay - 2);
+        }
+        updateDistractions(dt / (1000 / 60));
+      }
+
+      ctx.fillStyle = 'rgb(25,25,30)';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      if (state === START) {
+        drawStart();
+      } else if (state === PLAYING) {
+        drawText();
+        ctx.fillStyle = 'rgb(200,200,200)';
+        ctx.fillRect(pauseRect.x, pauseRect.y, pauseRect.w, pauseRect.h);
+        ctx.strokeStyle = 'rgb(0,0,0)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pauseRect.x + 10, pauseRect.y + 5);
+        ctx.lineTo(pauseRect.x + 10, pauseRect.y + 25);
+        ctx.moveTo(pauseRect.x + 25, pauseRect.y + 5);
+        ctx.lineTo(pauseRect.x + 25, pauseRect.y + 25);
+        ctx.stroke();
+        drawDistractions(now);
+      } else if (state === PAUSED) {
+        drawText();
+        drawDistractions(now);
+        drawPause();
+      } else if (state === RESULT) {
+        drawResult();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
