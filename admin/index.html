@@ -295,6 +295,56 @@
       border-color: var(--accent);
     }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .avatar-cropper-panel {
+      display: none;
+      margin-top: 16px;
+      padding: 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .avatar-cropper-panel.show { display: block; }
+    .avatar-crop-stage-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .avatar-crop-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d0e11;
+      border: 1px solid var(--border);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .avatar-crop-stage:active { cursor: grabbing; }
+    .avatar-crop-stage canvas {
+      width: 240px;
+      height: 240px;
+      display: block;
+    }
+    .avatar-crop-ring {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      box-shadow: 0 0 0 999px rgba(10, 11, 14, 0.58);
+      border: 2px solid var(--accent);
+    }
+    .avatar-crop-controls {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     @media (max-width: 760px) {
       .topbar { position: static; padding: 12px 16px; }
       .wrap { padding: 18px 14px 60px; }
@@ -553,19 +603,41 @@
       <!-- Tab 3: 首页头像、作品集合集 & 简历 PDF -->
       <section id="panel-links" class="panel">
         <div class="card">
-          <h2>首页头像 / 个人照片</h2>
-          <p class="hint">上传后将显示在首页「Coco Chen」左侧的圆形头像框内（自动居中裁剪），上传或修改后记得点右上角「保存到线上网站」。</p>
-          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2>首页头像 / 个人照片（支持拖拽裁剪与放大缩小）</h2>
+          <p class="hint">选择任意照片后，可像微信/小红书一样在圆形画框里拖动位置、滑块或滚轮放大缩小，裁剪后会生成高清头像并自动上传。</p>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:10px;">
             <div id="admin-avatar-preview" style="width:84px;height:84px;border-radius:50%;overflow:hidden;border:2px solid var(--accent);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.78rem;flex-shrink:0;">未上传</div>
             <div style="flex:1;min-width:220px;">
               <div class="upload-inline" style="margin-bottom:8px;">
                 <input id="link-avatar" type="text" placeholder="./uploads/avatar.jpg 或外部图片链接" oninput="updateAdminAvatarInput(this.value)" />
                 <label class="btn btn-primary" style="margin:0;cursor:pointer;">
-                  上传头像
-                  <input type="file" accept="image/*" style="display:none;" onchange="uploadFileToGitHub(this, 'link-avatar', false, true)" />
+                  选择照片并裁剪
+                  <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="openAvatarCropper(this)" />
                 </label>
               </div>
               <button type="button" class="btn btn-mini btn-danger" onclick="clearAdminAvatar()">移除头像（恢复默认占位）</button>
+            </div>
+          </div>
+
+          <!-- 交互式圆形头像裁剪器 -->
+          <div id="avatar-cropper-panel" class="avatar-cropper-panel">
+            <div style="font-size:0.88rem;font-weight:700;">调整头像裁剪区域（按住图片拖动，或滑动下方比例条 / 滚动鼠标滚轮放大缩小）</div>
+            <div class="avatar-crop-stage-wrap">
+              <div id="avatar-crop-stage" class="avatar-crop-stage">
+                <canvas id="avatar-crop-canvas" width="480" height="480"></canvas>
+                <div class="avatar-crop-ring"></div>
+              </div>
+              <div class="avatar-crop-controls">
+                <div class="crop-slider-item">
+                  <label><span>放大比例</span><span id="avatar-zoom-val">100%</span></label>
+                  <input id="avatar-zoom-slider" type="range" min="100" max="300" value="100" oninput="onAvatarZoomChange(this.value)" />
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                  <button type="button" class="btn btn-primary" onclick="confirmCropAndUploadAvatar()">确认裁剪并上传头像</button>
+                  <button type="button" class="btn" onclick="resetAvatarCropTransform()">重置居中</button>
+                  <button type="button" class="btn" onclick="closeAvatarCropper()">取消</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1410,6 +1482,179 @@
         box.innerHTML = `<img src="${resolvePreviewUrl(url)}" alt="avatar" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
       } else {
         box.textContent = '未上传';
+      }
+    }
+
+    // ================= 交互式圆形头像裁剪器（支持拖拽 + 放大缩小 + 导出 512x512 高清头像上传） =================
+    const AVATAR_STAGE_SIZE = 240;
+    let cropImg = null;
+    let cropZoom = 1;
+    let cropOffsetX = 0;
+    let cropOffsetY = 0;
+
+    function openAvatarCropper(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          cropImg = img;
+          cropZoom = 1;
+          cropOffsetX = 0;
+          cropOffsetY = 0;
+          document.getElementById('avatar-zoom-slider').value = 100;
+          document.getElementById('avatar-zoom-val').textContent = '100%';
+          document.getElementById('avatar-cropper-panel').classList.add('show');
+          drawAvatarCropCanvas();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function closeAvatarCropper() {
+      document.getElementById('avatar-cropper-panel').classList.remove('show');
+      const fi = document.getElementById('avatar-file-input');
+      if (fi) fi.value = '';
+      cropImg = null;
+    }
+
+    function resetAvatarCropTransform() {
+      cropZoom = 1;
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+      document.getElementById('avatar-zoom-slider').value = 100;
+      document.getElementById('avatar-zoom-val').textContent = '100%';
+      drawAvatarCropCanvas();
+    }
+
+    function onAvatarZoomChange(val) {
+      cropZoom = Math.max(1, Math.min(3, Number(val) / 100));
+      document.getElementById('avatar-zoom-val').textContent = Math.round(cropZoom * 100) + '%';
+      clampAvatarCropOffsets();
+      drawAvatarCropCanvas();
+    }
+
+    function getAvatarDrawMetrics(targetSize) {
+      const baseScale = Math.max(AVATAR_STAGE_SIZE / cropImg.naturalWidth, AVATAR_STAGE_SIZE / cropImg.naturalHeight);
+      const dispW = cropImg.naturalWidth * baseScale * cropZoom;
+      const dispH = cropImg.naturalHeight * baseScale * cropZoom;
+      const drawX = (AVATAR_STAGE_SIZE - dispW) / 2 + cropOffsetX;
+      const drawY = (AVATAR_STAGE_SIZE - dispH) / 2 + cropOffsetY;
+      const ratio = targetSize / AVATAR_STAGE_SIZE;
+      return {
+        x: drawX * ratio,
+        y: drawY * ratio,
+        w: dispW * ratio,
+        h: dispH * ratio,
+        dispW,
+        dispH
+      };
+    }
+
+    function clampAvatarCropOffsets() {
+      if (!cropImg) return;
+      const baseScale = Math.max(AVATAR_STAGE_SIZE / cropImg.naturalWidth, AVATAR_STAGE_SIZE / cropImg.naturalHeight);
+      const dispW = cropImg.naturalWidth * baseScale * cropZoom;
+      const dispH = cropImg.naturalHeight * baseScale * cropZoom;
+      const maxX = Math.max(0, (dispW - AVATAR_STAGE_SIZE) / 2);
+      const maxY = Math.max(0, (dispH - AVATAR_STAGE_SIZE) / 2);
+      cropOffsetX = Math.max(-maxX, Math.min(maxX, cropOffsetX));
+      cropOffsetY = Math.max(-maxY, Math.min(maxY, cropOffsetY));
+    }
+
+    function drawAvatarCropCanvas() {
+      if (!cropImg) return;
+      const canvas = document.getElementById('avatar-crop-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const m = getAvatarDrawMetrics(canvas.width);
+      ctx.drawImage(cropImg, m.x, m.y, m.w, m.h);
+    }
+
+    (function initAvatarCropDrag() {
+      const stage = document.getElementById('avatar-crop-stage');
+      if (!stage) return;
+      let dragging = false, sx = 0, sy = 0, initOx = 0, initOy = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (!cropImg) return;
+        dragging = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        initOx = cropOffsetX;
+        initOy = cropOffsetY;
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging || !cropImg) return;
+        cropOffsetX = initOx + (e.clientX - sx);
+        cropOffsetY = initOy + (e.clientY - sy);
+        clampAvatarCropOffsets();
+        drawAvatarCropCanvas();
+      });
+      stage.addEventListener('pointerup', () => { dragging = false; });
+      stage.addEventListener('pointercancel', () => { dragging = false; });
+
+      stage.addEventListener('wheel', (e) => {
+        if (!cropImg) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        cropZoom = Math.max(1, Math.min(3, Number((cropZoom + delta).toFixed(2))));
+        const pct = Math.round(cropZoom * 100);
+        document.getElementById('avatar-zoom-slider').value = pct;
+        document.getElementById('avatar-zoom-val').textContent = pct + '%';
+        clampAvatarCropOffsets();
+        drawAvatarCropCanvas();
+      }, { passive: false });
+    })();
+
+    async function confirmCropAndUploadAvatar() {
+      if (!cropImg) return;
+      const { owner, repo, token } = getAuth();
+      if (!owner || !repo || !token) {
+        showStatus('请先连接 GitHub 仓库再上传头像');
+        return;
+      }
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 512;
+      exportCanvas.height = 512;
+      const ectx = exportCanvas.getContext('2d');
+      ectx.fillStyle = '#16171a';
+      ectx.fillRect(0, 0, 512, 512);
+      const m = getAvatarDrawMetrics(512);
+      ectx.drawImage(cropImg, m.x, m.y, m.w, m.h);
+
+      const dataUrl = exportCanvas.toDataURL('image/jpeg', 0.92);
+      const base64Data = dataUrl.split(',')[1];
+      const safeName = `avatar_${Date.now()}.jpg`;
+      const path = `uploads/${safeName}`;
+
+      showStatus('正在上传裁剪后的高清头像...', 15000);
+      try {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Upload cropped avatar ${safeName}`,
+            content: base64Data
+          })
+        });
+        if (!res.ok) throw new Error('上传失败，请检查密钥权限');
+        const rel = `./${path}`;
+        document.getElementById('link-avatar').value = rel;
+        if (siteData) siteData.avatarUrl = rel;
+        renderAdminAvatarPreview();
+        closeAvatarCropper();
+        showStatus('头像裁剪上传成功！记得点右上角「保存到线上网站」生效。', 4500);
+      } catch (err) {
+        showStatus('上传出错：' + err.message, 5000);
       }
     }
 
