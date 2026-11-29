@@ -739,6 +739,8 @@
       "imageUrl": "",
       "images": [],
       "videoUrl": "【【Live2D展示】芮雯Reven】 https://www.bilibili.com/video/BV1L6bG6vEjC/?share_source=copy_web&vd_source=81e8cd9734249f387776dd8eec11d383",
+      "backupVideoUrl": "",
+      "gameUrl": "",
       "bannerPosition": "83% 24%",
       "bannerZoom": 1,
       "title": {
@@ -753,12 +755,12 @@
         "zh": [
           "Live2D",
           "模型制作",
-          "全流程"
+          "角色设计"
         ],
         "en": [
           "Live2D",
-          "design",
-          "modelling"
+          "Character Design",
+          "Modelling"
         ]
       }
     }
