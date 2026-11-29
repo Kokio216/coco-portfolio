@@ -342,7 +342,7 @@
       <div class="tabs">
         <button class="tab-btn active" id="tab-btn-works" onclick="switchTab('works', this)">作品管理</button>
         <button class="tab-btn" id="tab-btn-folders" onclick="switchTab('folders', this)">文件夹管理</button>
-        <button class="tab-btn" id="tab-btn-links" onclick="switchTab('links', this)">作品集合集 & 简历 PDF</button>
+        <button class="tab-btn" id="tab-btn-links" onclick="switchTab('links', this)">首页头像与快捷链接</button>
       </div>
 
       <!-- Tab 1: 作品管理 -->
@@ -550,8 +550,26 @@
         </div>
       </section>
 
-      <!-- Tab 3: 作品集合集 & 简历 PDF -->
+      <!-- Tab 3: 首页头像、作品集合集 & 简历 PDF -->
       <section id="panel-links" class="panel">
+        <div class="card">
+          <h2>首页头像 / 个人照片</h2>
+          <p class="hint">上传后将显示在首页「Coco Chen」左侧的圆形头像框内（自动居中裁剪），上传或修改后记得点右上角「保存到线上网站」。</p>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px;">
+            <div id="admin-avatar-preview" style="width:84px;height:84px;border-radius:50%;overflow:hidden;border:2px solid var(--accent);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.78rem;flex-shrink:0;">未上传</div>
+            <div style="flex:1;min-width:220px;">
+              <div class="upload-inline" style="margin-bottom:8px;">
+                <input id="link-avatar" type="text" placeholder="./uploads/avatar.jpg 或外部图片链接" oninput="updateAdminAvatarInput(this.value)" />
+                <label class="btn btn-primary" style="margin:0;cursor:pointer;">
+                  上传头像
+                  <input type="file" accept="image/*" style="display:none;" onchange="uploadFileToGitHub(this, 'link-avatar', false, true)" />
+                </label>
+              </div>
+              <button type="button" class="btn btn-mini btn-danger" onclick="clearAdminAvatar()">移除头像（恢复默认占位）</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <h2>首页快捷按钮链接（作品集合集 & 简历 PDF）</h2>
           <p class="hint">填入链接或直接上传简历 PDF 后，点击右上角「保存到线上网站」，首页对应的两个按钮就会自动生效。</p>
@@ -686,7 +704,7 @@
       }
     }
 
-    async function uploadFileToGitHub(inputEl, targetInputId, isResume = false) {
+    async function uploadFileToGitHub(inputEl, targetInputId, isResume = false, isAvatar = false) {
       const file = inputEl.files[0];
       if (!file) return;
       const { owner, repo, token } = getAuth();
@@ -718,6 +736,10 @@
           const relativePath = `./${path}`;
           document.getElementById(targetInputId).value = relativePath;
           if (isResume && siteData) siteData.resumePdfUrl = relativePath;
+          if (isAvatar && siteData) {
+            siteData.avatarUrl = relativePath;
+            renderAdminAvatarPreview();
+          }
           if (targetInputId === 'w-cover') updateBannerCropPreview();
           showStatus(`上传成功！路径已填入：${relativePath}`, 4000);
         } catch (err) {
@@ -996,7 +1018,9 @@
           `;
         }).join('');
 
-      // 填充首页快捷链接 & 刷新已有标签选择池
+      // 填充首页头像、快捷链接 & 刷新已有标签选择池
+      document.getElementById('link-avatar').value = siteData.avatarUrl || '';
+      renderAdminAvatarPreview();
       document.getElementById('link-showreel').value = siteData.showreelUrl || '';
       document.getElementById('link-resume').value = siteData.resumePdfUrl || '';
       renderTagBanks();
@@ -1362,6 +1386,31 @@
       recomputeFolderDepths();
       renderAll();
       showStatus('已移除文件夹，点右上角「保存到线上网站」生效。');
+    }
+
+    function updateAdminAvatarInput(val) {
+      if (!siteData) return;
+      siteData.avatarUrl = (val || '').trim();
+      renderAdminAvatarPreview();
+    }
+
+    function clearAdminAvatar() {
+      if (!siteData) return;
+      siteData.avatarUrl = '';
+      document.getElementById('link-avatar').value = '';
+      renderAdminAvatarPreview();
+      showStatus('已移除头像，记得点右上角「保存到线上网站」！');
+    }
+
+    function renderAdminAvatarPreview() {
+      const box = document.getElementById('admin-avatar-preview');
+      if (!box) return;
+      const url = (siteData && siteData.avatarUrl) ? siteData.avatarUrl.trim() : '';
+      if (url) {
+        box.innerHTML = `<img src="${resolvePreviewUrl(url)}" alt="avatar" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      } else {
+        box.textContent = '未上传';
+      }
     }
 
     loadAuthLocal();

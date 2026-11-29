@@ -289,12 +289,85 @@
     /* ================= 首页视图 (HOME VIEW) ================= */
     .hero-banner {
       display: grid;
-      grid-template-columns: 1.32fr 0.68fr;
+      grid-template-columns: 1.35fr 0.65fr;
       gap: 32px;
       align-items: end;
       padding-bottom: 42px;
       border-bottom: 1px solid var(--border-subtle);
       margin-bottom: 40px;
+    }
+
+    .hero-title-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title-row .hero-title {
+      margin-bottom: 0;
+    }
+
+    .hero-avatar-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--accent), var(--border-strong));
+      box-shadow: none;
+      transition: transform var(--transition);
+    }
+
+    .hero-avatar-wrap:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 2px solid var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at 30% 25%, var(--accent-soft), var(--bg-elevated) 72%);
+    }
+
+    .hero-avatar-placeholder svg {
+      width: 26px;
+      height: 26px;
+      stroke: var(--accent);
+      opacity: 0.85;
+    }
+
+    .hero-avatar-placeholder span {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
     }
 
     .hero-eyebrow {
@@ -1776,10 +1849,26 @@
         padding-bottom: 28px;
         margin-bottom: 24px;
       }
+      .hero-title-row {
+        gap: 14px;
+        margin-bottom: 10px;
+      }
+      .hero-avatar-wrap {
+        width: 54px;
+        height: 54px;
+        padding: 2px;
+      }
+      .hero-avatar-placeholder svg {
+        width: 20px;
+        height: 20px;
+      }
+      .hero-avatar-placeholder span {
+        display: none;
+      }
       .hero-eyebrow {
         font-size: 0.72rem;
         padding: 4px 10px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
       .hero-title {
         font-size: clamp(2.5rem, 11vw, 3.2rem);
@@ -2087,6 +2176,13 @@
             <text x="24" y="29" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="800" font-family="'Noto Sans SC', sans-serif" letter-spacing="-0.5">小红书</text>
           </svg>
         </a>
+        <a class="nav-social-btn" href="https://www.instagram.com/kokio_0216?utm_source=ig_web_button_share_sheet&amp;dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
       </div>
 
       <!-- 语言切换按键：长条椭圆 + 斜线切割 + 当前语言高亮显示 -->
@@ -2107,7 +2203,12 @@
       <div class="hero-banner">
         <div>
           <div class="hero-eyebrow" id="hero-eyebrow">二维动画 · 骨骼动画 · 游戏美术</div>
-          <h1 class="hero-title" id="hero-title">Coco <span class="highlight">Chen</span></h1>
+          <div class="hero-title-row">
+            <h1 class="hero-title" id="hero-title">Coco <span class="highlight">Chen</span></h1>
+            <div class="hero-avatar-wrap" aria-label="个人头像">
+              <div class="hero-avatar-inner" id="hero-avatar-inner"></div>
+            </div>
+          </div>
           <p class="hero-subtitle" id="hero-subtitle">
             艾米丽卡尔艺术与设计学院（Emily Carr University of Art + Design）2028届二维动画专业在读。专注于手绘二维原画与骨骼动画，以及独立游戏视觉开发。
           </p>
@@ -2200,6 +2301,15 @@
               <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;">
                 <text x="24" y="29" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="800" font-family="'Noto Sans SC', sans-serif" letter-spacing="-0.5">小红书</text>
               </svg>
+            </a>
+
+            <!-- Instagram 圆形 App Logo -->
+            <a class="social-logo-link" href="https://www.instagram.com/kokio_0216?utm_source=ig_web_button_share_sheet&amp;dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"></circle>
+          </svg>
             </a>
           </div>
         </aside>
@@ -2337,6 +2447,7 @@
     let toastTimer = null;
 
     // 预留配置：待您的作品集合集链接或简历 PDF 准备好后，直接填入下方引号即可生效
+    let AVATAR_URL = '';
     let SHOWREEL_URL = '';
     let RESUME_PDF_URL = '';
 
@@ -2357,6 +2468,7 @@
         btnShowreelText: '作品集合集',
         btnResumeText: '简历 PDF',
         tagPendingStatus: '待上传',
+        avatarPlaceholderText: '头像占位',
         placeholderToastShowreel: '作品集合集正在整理中，准备好后将直接绑定播放链接。',
         placeholderToastResume: '简历 PDF 正在更新中，准备好后将开放下载。',
         card1Title: '个人简介',
@@ -2477,6 +2589,7 @@
         btnShowreelText: 'Showreel',
         btnResumeText: 'Resume PDF',
         tagPendingStatus: 'Pending',
+        avatarPlaceholderText: 'Avatar',
         placeholderToastShowreel: 'Showreel is being finalized and will be linked here soon.',
         placeholderToastResume: 'Resume PDF is being updated and will be available soon.',
         card1Title: 'About Me',
@@ -3103,6 +3216,7 @@
       document.getElementById('lang-opt-en').classList.toggle('active', currentLang === 'en');
 
       // 首页内容
+      renderHomeAvatar();
       document.getElementById('hero-eyebrow').textContent = t.heroEyebrow;
       document.getElementById('hero-title').innerHTML = t.heroTitle;
       document.getElementById('hero-subtitle').textContent = t.heroSubtitle;
@@ -3145,6 +3259,25 @@
 
       renderBanner();
       renderExplorer();
+    }
+
+    function renderHomeAvatar() {
+      const container = document.getElementById('hero-avatar-inner');
+      if (!container) return;
+      if (AVATAR_URL) {
+        container.innerHTML = `<img src="${AVATAR_URL}" alt="Coco Chen" />`;
+      } else {
+        const label = i18n[currentLang].avatarPlaceholderText || '';
+        container.innerHTML = `
+          <div class="hero-avatar-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8.5" r="3.6"></circle>
+              <path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5"></path>
+            </svg>
+            <span>${label}</span>
+          </div>
+        `;
+      }
     }
 
     function toggleLanguage() {
@@ -3768,6 +3901,7 @@
         const res = await fetch('./data/portfolio.json', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
+        if (data.avatarUrl !== undefined) AVATAR_URL = data.avatarUrl;
         if (data.showreelUrl !== undefined) SHOWREEL_URL = data.showreelUrl;
         if (data.resumePdfUrl !== undefined) RESUME_PDF_URL = data.resumePdfUrl;
         if (data.folders && Object.keys(data.folders).length > 0) folderSystem = data.folders;
