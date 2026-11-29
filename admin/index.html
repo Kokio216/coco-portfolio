@@ -471,8 +471,12 @@
               </div>
             </div>
             <div class="field" id="video-url-field" style="display:none;">
-              <label>视频链接（粘贴 Bilibili / YouTube / Vimeo 链接，或直链 MP4）</label>
+              <label>主视频链接（默认线路，如 Bilibili 链接或直链 MP4）</label>
               <input id="w-video" type="text" placeholder="https://www.bilibili.com/video/BV..." />
+            </div>
+            <div class="field" id="video-backup-field" style="display:none;">
+              <label>备用视频链接（可选，如 YouTube / Vimeo 海外线路；不填则默认统一用主链接）</label>
+              <input id="w-video-backup" type="text" placeholder="https://youtu.be/... 或 https://vimeo.com/..." />
             </div>
             <div class="field" id="game-url-field" style="display:none;">
               <label>小游戏试玩链接（例如 ./games/empty-space/index.html 或 itch.io 链接）</label>
@@ -867,6 +871,8 @@
       const isVideo = val === 'video';
       const isGame = val === 'game';
       document.getElementById('video-url-field').style.display = isVideo ? 'flex' : 'none';
+      const vbField = document.getElementById('video-backup-field');
+      if (vbField) vbField.style.display = isVideo ? 'flex' : 'none';
       document.getElementById('duration-field').style.display = isVideo ? 'flex' : 'none';
       const gameField = document.getElementById('game-url-field');
       if (gameField) gameField.style.display = isGame ? 'flex' : 'none';
@@ -1133,6 +1139,7 @@
         imageUrl: type === 'image' ? effectiveCover : '',
         images: finalImages,
         videoUrl: type === 'video' ? document.getElementById('w-video').value.trim() : '',
+        backupVideoUrl: type === 'video' ? document.getElementById('w-video-backup').value.trim() : '',
         gameUrl: type === 'game' ? document.getElementById('w-game').value.trim() : '',
         bannerPosition: `${document.getElementById('w-banner-x').value}% ${document.getElementById('w-banner-y').value}%`,
         bannerZoom: Number((Number(document.getElementById('w-banner-zoom').value) / 100).toFixed(2)),
@@ -1184,6 +1191,7 @@
       document.getElementById('w-desc-en').value = item.desc.en || '';
       document.getElementById('w-cover').value = item.coverUrl || item.imageUrl || '';
       document.getElementById('w-video').value = item.videoUrl || '';
+      document.getElementById('w-video-backup').value = item.backupVideoUrl || '';
       document.getElementById('w-game').value = item.gameUrl || '';
       document.getElementById('w-duration').value = item.duration || '';
       document.getElementById('w-tags-zh').value = (item.tags?.zh || []).join(', ');
@@ -1208,7 +1216,7 @@
     }
 
     function resetWorkForm() {
-      ['w-edit-id','w-year','w-title-zh','w-title-en','w-desc-zh','w-desc-en','w-cover','w-video','w-game','w-duration','w-tags-zh','w-tags-en']
+      ['w-edit-id','w-year','w-title-zh','w-title-en','w-desc-zh','w-desc-en','w-cover','w-video','w-video-backup','w-game','w-duration','w-tags-zh','w-tags-en']
         .forEach(id => document.getElementById(id).value = '');
       document.getElementById('w-month').value = '';
       formGalleryImages = [];
