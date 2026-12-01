@@ -697,10 +697,12 @@
       },
       "tags": {
         "zh": [
-          "场景"
+          "场景",
+          "精选作品"
         ],
         "en": [
-          "Layout"
+          "Layout",
+          "Featured"
         ]
       }
     },
@@ -1158,11 +1160,13 @@
       "tags": {
         "zh": [
           "游戏",
-          "Vibe Coding"
+          "Vibe Coding",
+          "精选作品"
         ],
         "en": [
           "Game",
-          "Vibe Coding"
+          "Vibe Coding",
+          "Featured"
         ]
       }
     },
@@ -1290,11 +1294,13 @@
       "tags": {
         "zh": [
           "动画",
-          "逐帧"
+          "逐帧",
+          "精选作品"
         ],
         "en": [
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "Featured"
         ]
       }
     },
@@ -1323,11 +1329,13 @@
       "tags": {
         "zh": [
           "动画",
-          "逐帧"
+          "逐帧",
+          "精选作品"
         ],
         "en": [
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "Featured"
         ]
       }
     },
@@ -1457,11 +1465,13 @@
       "tags": {
         "zh": [
           "动画",
-          "逐帧"
+          "逐帧",
+          "精选作品"
         ],
         "en": [
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "Featured"
         ]
       }
     },
@@ -1491,12 +1501,14 @@
         "zh": [
           "绑定",
           "动画",
-          "逐帧"
+          "逐帧",
+          "精选作品"
         ],
         "en": [
           "Rigging",
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "Featured"
         ]
       }
     },
@@ -1526,12 +1538,14 @@
         "zh": [
           "Spine",
           "骨骼绑定",
-          "动画"
+          "动画",
+          "精选作品"
         ],
         "en": [
           "Spine",
           "Rigging",
-          "Animation"
+          "Animation",
+          "Featured"
         ]
       }
     },
@@ -1564,13 +1578,15 @@
           "Live2D",
           "角色设计",
           "动画",
-          "绑定"
+          "绑定",
+          "精选作品"
         ],
         "en": [
           "Live2D",
           "Character Design",
           "Animation",
-          "Rigging"
+          "Rigging",
+          "Featured"
         ]
       }
     }
