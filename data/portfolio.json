@@ -717,42 +717,6 @@
       }
     },
     {
-      "id": "w_1796083499680",
-      "folder": "folder_1795684458825",
-      "type": "image",
-      "year": "2025",
-      "month": "07",
-      "color": "#2bc0a9",
-      "coverUrl": "./uploads/1796083364902______.png",
-      "imageUrl": "./uploads/1796083364902______.png",
-      "images": [],
-      "videoUrl": "",
-      "backupVideoUrl": "",
-      "gameUrl": "",
-      "bannerPosition": "50% 50%",
-      "bannerZoom": 1,
-      "title": {
-        "zh": "柚叶爱丽丝",
-        "en": "Ukinami Yuzuha & Alice"
-      },
-      "desc": {
-        "zh": "",
-        "en": ""
-      },
-      "tags": {
-        "zh": [
-          "手绘",
-          "同人",
-          "Procreate"
-        ],
-        "en": [
-          "Hand-drawn",
-          "Fanart",
-          "Procreate"
-        ]
-      }
-    },
-    {
       "id": "w_1796083360859",
       "folder": "folder_1795684458825",
       "type": "image",
