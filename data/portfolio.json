@@ -325,9 +325,11 @@
       "year": "2024",
       "month": "05",
       "color": "#2bc0a9",
-      "coverUrl": "./uploads/1796087827556_0_coco-chen-coco-1-visions.jpg",
-      "imageUrl": "./uploads/1796087827556_0_coco-chen-coco-1-visions.jpg",
+      "coverUrl": "./uploads/1796087863591_20_coco-chen-coco-exhibition-1.jpg",
+      "imageUrl": "./uploads/1796087863591_20_coco-chen-coco-exhibition-1.jpg",
       "images": [
+        "./uploads/1796087863591_20_coco-chen-coco-exhibition-1.jpg",
+        "./uploads/1796087864997_21_coco-chen-coco-exhibition-2.jpg",
         "./uploads/1796087827556_0_coco-chen-coco-1-visions.jpg",
         "./uploads/1796087829891_1_coco-chen-coco-2-control-supporting-1.jpg",
         "./uploads/1796087832193_2_coco-chen-coco-2-control-supporting-2.jpg",
@@ -347,9 +349,7 @@
         "./uploads/1796087856723_16_coco-chen-coco-8-delusion-supporting-1.jpg",
         "./uploads/1796087858423_17_coco-chen-coco-8-delusion-supporting-2.jpg",
         "./uploads/1796087860047_18_coco-chen-coco-9-numbness.jpg",
-        "./uploads/1796087862020_19_coco-chen-coco-9-numbness-supporting.jpg",
-        "./uploads/1796087863591_20_coco-chen-coco-exhibition-1.jpg",
-        "./uploads/1796087864997_21_coco-chen-coco-exhibition-2.jpg"
+        "./uploads/1796087862020_19_coco-chen-coco-9-numbness-supporting.jpg"
       ],
       "videoUrl": "",
       "backupVideoUrl": "",
