@@ -558,15 +558,36 @@
       justify-content: space-between;
       gap: 10px;
     }
+    .btn-save-dirty {
+      position: relative;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55);
+    }
+    .dirty-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .dirty-pill.show { display: inline-flex; }
+    .work-editor-card { display: none; border-color: rgba(43, 192, 169, 0.45); }
+    .work-editor-card.open { display: block; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="dot"></span>Coco's Portfolio · 在线作品管理后台</div>
     <div class="top-actions">
+      <span id="unsaved-pill" class="dirty-pill">● 有未保存修改</span>
       <a class="btn" href="../index.html" target="_blank">查看前台网页 ↗</a>
       <button class="btn" onclick="loadFromGitHub()">重新读取线上数据</button>
-      <button class="btn btn-primary" onclick="saveToGitHub()">保存到线上网站</button>
+      <button class="btn btn-primary" id="btn-save-github" onclick="saveToGitHub()">保存到线上网站</button>
     </div>
   </header>
 
@@ -606,13 +627,17 @@
         <button class="tab-btn active" id="tab-btn-works" onclick="switchTab('works', this)">作品管理</button>
         <button class="tab-btn" id="tab-btn-folders" onclick="switchTab('folders', this)">文件夹管理</button>
         <button class="tab-btn" id="tab-btn-tags" onclick="switchTab('tags', this)">标签管理</button>
-        <button class="tab-btn" id="tab-btn-links" onclick="switchTab('links', this)">首页头像与快捷链接</button>
+        <button class="tab-btn" id="tab-btn-showcase" onclick="switchTab('showcase', this)">精选与 Banner</button>
+        <button class="tab-btn" id="tab-btn-links" onclick="switchTab('links', this)">头像与快捷链接</button>
       </div>
 
       <!-- Tab 1: 作品管理 -->
       <section id="panel-works" class="panel active">
-        <div class="card">
-          <h2 id="work-form-title">新增 / 编辑作品</h2>
+        <div class="card work-editor-card" id="work-editor-card">
+          <h2 style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <span id="work-form-title">新增作品</span>
+            <button type="button" class="btn btn-mini" onclick="closeWorkEditor()">收起编辑器 ✕</button>
+          </h2>
           <input type="hidden" id="w-edit-id" />
           <div class="grid-4">
             <div class="field">
@@ -820,15 +845,19 @@
             </div>
           </div>
 
-          <div style="display:flex;gap:10px;margin-top:14px;">
-            <button class="btn btn-primary" onclick="submitWorkForm()">添加到作品列表</button>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-submit-work" onclick="submitWorkForm()">添加到作品列表</button>
             <button class="btn" onclick="resetWorkForm()">清空表单</button>
+            <button class="btn" onclick="closeWorkEditor()">取消 / 收起</button>
           </div>
         </div>
 
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <h2 style="margin:0;">已有作品列表</h2>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <h2 style="margin:0;">已有作品列表</h2>
+              <button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.82rem;" onclick="openNewWorkEditor()">+ 新增作品</button>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="admin-work-folder-filter" style="width:auto;padding:5px 10px;font-size:0.8rem;" onchange="renderWorksListOnly()">
                 <option value="">全部目录</option>
@@ -905,6 +934,10 @@
           <div id="tag-groups-manager" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
 
+      </section>
+
+      <!-- Tab 4: 精选与 Banner 独立管理 -->
+      <section id="panel-showcase" class="panel">
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
             <h2 style="margin:0;">首页「精选作品」独立排序（仅包含打了「精选作品 / Featured」标签的作品）</h2>
@@ -971,12 +1004,12 @@
           <p class="hint">填入链接或直接上传简历 PDF 后，点击右上角「保存到线上网站」，首页对应的两个按钮就会自动生效。</p>
           <div class="field">
             <label>作品集合集链接（Bilibili / YouTube / Vimeo 网址）</label>
-            <input id="link-showreel" type="text" placeholder="https://b23.tv/..." oninput="siteData.showreelUrl = this.value.trim()" />
+            <input id="link-showreel" type="text" placeholder="https://b23.tv/..." oninput="siteData.showreelUrl = this.value.trim(); syncDirtyState();" />
           </div>
           <div class="field">
             <label>简历 PDF（可以直接上传 PDF 文件，或填网盘直链）</label>
             <div class="upload-inline">
-              <input id="link-resume" type="text" placeholder="./uploads/Coco_Resume.pdf" oninput="siteData.resumePdfUrl = this.value.trim()" />
+              <input id="link-resume" type="text" placeholder="./uploads/Coco_Resume.pdf" oninput="siteData.resumePdfUrl = this.value.trim(); syncDirtyState();" />
               <label class="btn" style="margin:0;cursor:pointer;">
                 上传简历 PDF
                 <input type="file" accept="application/pdf" style="display:none;" onchange="uploadFileToGitHub(this, 'link-resume', true)" />
@@ -1085,7 +1118,38 @@
       await loadFromGitHub();
     }
 
+    let lastSavedSnapshot = '';
+    let hasUnsavedChanges = false;
+
+    function updateDirtyUI() {
+      const pill = document.getElementById('unsaved-pill');
+      const btn = document.getElementById('btn-save-github');
+      if (pill) pill.classList.toggle('show', hasUnsavedChanges);
+      if (btn) btn.classList.toggle('btn-save-dirty', hasUnsavedChanges);
+    }
+
+    function markSavedSnapshot() {
+      lastSavedSnapshot = siteData ? JSON.stringify(siteData) : '';
+      hasUnsavedChanges = false;
+      updateDirtyUI();
+    }
+
+    function syncDirtyState() {
+      if (!siteData || !lastSavedSnapshot) return;
+      hasUnsavedChanges = (JSON.stringify(siteData) !== lastSavedSnapshot);
+      updateDirtyUI();
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!hasUnsavedChanges) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
     async function loadFromGitHub() {
+      if (hasUnsavedChanges && !confirm('当前有尚未保存到线上的修改，重新读取将会覆盖这些修改，确定继续吗？')) {
+        return;
+      }
       const { owner, repo, token } = getAuth();
       if (!owner || !repo || !token) {
         showStatus('请先填好 GitHub 用户名、仓库名和密钥');
@@ -1097,7 +1161,11 @@
           headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
           cache: 'no-store'
         });
-        if (!res.ok) throw new Error('读取失败，请检查用户名、仓库名或密钥权限');
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) throw new Error(`密钥无效或权限不足（HTTP ${res.status}），请检查 Token 是否过期`);
+          if (res.status === 404) throw new Error('找不到仓库或 data/portfolio.json（HTTP 404），请检查用户名与仓库名');
+          throw new Error(`读取失败（HTTP ${res.status}），请稍后重试`);
+        }
         const json = await res.json();
         currentJsonSha = json.sha;
         siteData = JSON.parse(base64ToUtf8(json.content));
@@ -1106,10 +1174,11 @@
         document.getElementById('manager-area').style.display = 'block';
         collapseAuthCard(true);
         renderAll();
+        markSavedSnapshot();
         restoreAdminPosition();
         showStatus('已成功加载线上作品数据！');
       } catch (err) {
-        showStatus('连接出错：' + err.message, 5000);
+        showStatus('连接出错：' + err.message, 5500);
       }
     }
 
@@ -1135,12 +1204,26 @@
             sha: currentJsonSha
           })
         });
-        if (!res.ok) throw new Error('保存失败，请确认密钥具有 Contents 读写权限');
+        if (!res.ok) {
+          let apiMsg = '';
+          try { const errJson = await res.json(); apiMsg = errJson.message || ''; } catch (e) {}
+          if (res.status === 409) {
+            throw new Error('版本冲突（409）：线上数据已在其他设备或窗口更新，请先点「重新读取线上数据」后再保存');
+          }
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(`密钥无效或缺少 Contents 读写权限（HTTP ${res.status}）`);
+          }
+          if (res.status === 404) {
+            throw new Error('找不到目标仓库或文件路径（HTTP 404），请检查仓库配置');
+          }
+          throw new Error(`保存失败（HTTP ${res.status}${apiMsg ? ': ' + apiMsg : ''}）`);
+        }
         const result = await res.json();
         currentJsonSha = result.content.sha;
+        markSavedSnapshot();
         showStatus('保存成功！约 30 秒后前台网页将自动同步更新。', 5000);
       } catch (err) {
-        showStatus('保存出错：' + err.message, 5000);
+        showStatus('保存出错：' + err.message, 6500);
       }
     }
 
@@ -1241,10 +1324,11 @@
         if (!res.ok) throw new Error('上传失败，请检查密钥权限或文件大小');
         const relativePath = `./${path}`;
         document.getElementById(targetInputId).value = relativePath;
-        if (isResume && siteData) siteData.resumePdfUrl = relativePath;
+        if (isResume && siteData) { siteData.resumePdfUrl = relativePath; syncDirtyState(); }
         if (isAvatar && siteData) {
           siteData.avatarUrl = relativePath;
           renderAdminAvatarPreview();
+          syncDirtyState();
         }
         if (targetInputId === 'w-cover') { updateCoverCropPreview(); updateBannerCropPreview(); }
         showStatus(prepared.compressed
@@ -1258,7 +1342,7 @@
     }
 
     function switchTab(name, btn, updateHash = true) {
-      const valid = ['works', 'folders', 'tags', 'links'].includes(name) ? name : 'works';
+      const valid = ['works', 'folders', 'tags', 'showcase', 'links'].includes(name) ? name : 'works';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       const targetBtn = btn || document.getElementById(`tab-btn-${valid}`);
@@ -1266,6 +1350,10 @@
       const targetPanel = document.getElementById(`panel-${valid}`);
       if (targetPanel) targetPanel.classList.add('active');
       if (valid === 'tags' && typeof renderTagGroupsManager === 'function') renderTagGroupsManager();
+      if (valid === 'showcase') {
+        if (typeof renderFeaturedOrderManager === 'function') renderFeaturedOrderManager();
+        if (typeof renderBannerWorksManager === 'function') renderBannerWorksManager();
+      }
       try {
         sessionStorage.setItem('coco_admin_tab', valid);
         if (updateHash && window.location.hash !== `#${valid}`) {
@@ -1276,7 +1364,7 @@
 
     function restoreAdminPosition() {
       let targetTab = (window.location.hash || '').replace(/^#/, '');
-      if (!['works', 'folders', 'tags', 'links'].includes(targetTab)) {
+      if (!['works', 'folders', 'tags', 'showcase', 'links'].includes(targetTab)) {
         try { targetTab = sessionStorage.getItem('coco_admin_tab') || 'works'; } catch (e) { targetTab = 'works'; }
       }
       switchTab(targetTab, null, false);
@@ -1684,19 +1772,6 @@
       const target = tIdx + dir;
       if (target < 0 || target >= g.tags.length) return;
       [g.tags[tIdx], g.tags[target]] = [g.tags[target], g.tags[tIdx]];
-      renderTagGroupsManager();
-      renderTagBanks();
-    }
-
-    function moveTagToAnotherGroup(fromGIdx, tIdx, toGIdxStr) {
-      const toGIdx = Number(toGIdxStr);
-      if (Number.isNaN(toGIdx) || toGIdx === fromGIdx) return;
-      const fromG = siteData.tagGroups[fromGIdx];
-      const toG = siteData.tagGroups[toGIdx];
-      if (!fromG || !toG) return;
-      const [tagObj] = fromG.tags.splice(tIdx, 1);
-      if (!Array.isArray(toG.tags)) toG.tags = [];
-      toG.tags.push(tagObj);
       renderTagGroupsManager();
       renderTagBanks();
     }
@@ -2153,6 +2228,7 @@
     }
 
     function renderBannerWorksManager() {
+      syncDirtyState();
       const el = document.getElementById('banner-works-manager');
       const btn = document.getElementById('btn-batch-banner');
       if (!el || !siteData) return;
@@ -2233,6 +2309,7 @@
 
     function renderTagGroupsManager() {
       renderFeaturedOrderManager();
+      syncDirtyState();
       const container = document.getElementById('tag-groups-manager');
       if (!container || !siteData) return;
       ensureTagGroupsInitialized();
@@ -2298,17 +2375,6 @@
       }).join('');
     }
 
-    function toggleExistingTag(lang, tag) {
-      const inputEl = document.getElementById(`w-tags-${lang}`);
-      if (!inputEl) return;
-      const list = parseTagList(inputEl.value);
-      const idx = list.indexOf(tag);
-      if (idx >= 0) list.splice(idx, 1);
-      else list.push(tag);
-      inputEl.value = list.join(', ');
-      renderTagBanks();
-    }
-
     function renderAll() {
       if (!siteData) return;
       // 按真实树状层级（递归遍历 children）排序并修正所有 depth，彻底杜绝子文件夹显示错位
@@ -2342,35 +2408,6 @@
         wfFilter.value = prevF;
       }
       renderWorksListOnly();
-      if (false) {
-      const worksEl = document.getElementById('works-list');
-      worksEl.innerHTML = siteData.items.map(item => {
-        const folderName = siteData.folders[item.folder]?.name?.zh || item.folder;
-        const isFeatured = (siteData.featuredWorkIds || []).includes(item.id);
-        const thumb = item.coverUrl || item.imageUrl;
-        return `
-          <div class="item-row">
-            <div class="item-meta">
-              <div class="thumb-mini">${thumb ? `<img src="../${thumb.replace(/^\.\//, '')}" />` : (item.type === 'video' ? '视频' : '图片')}</div>
-              <div>
-                <div style="font-weight:700;font-size:0.95rem;">${item.title.zh}</div>
-                <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">
-                  <span class="badge">${folderName}</span>
-                  ${isFeatured ? '<span class="badge">顶部 Banner</span>' : ''}
-                  ${item.watermark ? `<span class="badge">水印·${item.watermarkColor === 'black' ? '黑' : '白'}</span>` : ''}
-                  ${item.year || ''}${item.month ? '.' + String(item.month).padStart(2, '0') : ''} · ${item.type === 'game' ? '可试玩小游戏' : (item.type === 'video' ? '视频' : (Array.isArray(item.images) && item.images.length > 1 ? `图片(${item.images.length}张)` : '图片'))}
-                </div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn" onclick="editWork('${item.id}')">编辑</button>
-              <button class="btn btn-danger" onclick="deleteWork('${item.id}')">删除</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-      }
-
       // 填充树状可拖拽文件夹列表（按真实层级缩进排列）
       const foldersEl = document.getElementById('folders-list');
       foldersEl.innerHTML = orderedFolders
@@ -2414,6 +2451,7 @@
       document.getElementById('link-resume').value = siteData.resumePdfUrl || '';
       renderTagGroupsManager();
       renderTagBanks();
+      syncDirtyState();
     }
 
     function submitWorkForm() {
@@ -2478,13 +2516,38 @@
       }
 
       resetWorkForm();
+      closeWorkEditor();
       renderAll();
       showStatus('已暂存到列表，别忘了点击右上角「保存到线上网站」！');
+    }
+
+    function openNewWorkEditor() {
+      resetWorkForm();
+      const card = document.getElementById('work-editor-card');
+      const titleEl = document.getElementById('work-form-title');
+      const submitBtn = document.getElementById('btn-submit-work');
+      if (titleEl) titleEl.textContent = '新增作品';
+      if (submitBtn) submitBtn.textContent = '添加到作品列表';
+      if (card) {
+        card.classList.add('open');
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function closeWorkEditor() {
+      const card = document.getElementById('work-editor-card');
+      if (card) card.classList.remove('open');
     }
 
     function editWork(id) {
       const item = siteData.items.find(i => i.id === id);
       if (!item) return;
+      const card = document.getElementById('work-editor-card');
+      const titleEl = document.getElementById('work-form-title');
+      const submitBtn = document.getElementById('btn-submit-work');
+      if (titleEl) titleEl.textContent = `正在编辑：${item.title?.zh || item.title?.en || item.id}`;
+      if (submitBtn) submitBtn.textContent = '保存修改到列表';
+      if (card) card.classList.add('open');
       document.getElementById('w-edit-id').value = item.id;
       document.getElementById('w-folder').value = item.folder;
       document.getElementById('w-type').value = item.type;
@@ -2528,6 +2591,11 @@
       if (!confirm('确定要删除这件作品吗？')) return;
       siteData.items = siteData.items.filter(i => i.id !== id);
       siteData.featuredWorkIds = (siteData.featuredWorkIds || []).filter(fid => fid !== id);
+      siteData.featuredShowcaseOrder = (siteData.featuredShowcaseOrder || []).filter(fid => fid !== id);
+      if (document.getElementById('w-edit-id').value === id) {
+        resetWorkForm();
+        closeWorkEditor();
+      }
       renderAll();
       showStatus('已从列表移除，点右上角「保存到线上网站」生效。');
     }
@@ -2852,21 +2920,49 @@
     }
 
     function deleteFolder(id) {
-      if (!confirm('确定删除这个文件夹吗？（不会删除里面的作品文件，但建议先转移作品）')) return;
       const f = siteData.folders[id];
-      if (f && f.parent && siteData.folders[f.parent]) {
-        siteData.folders[f.parent].children = siteData.folders[f.parent].children.filter(c => c !== id);
+      if (!f || id === 'root') return;
+      const parentId = (f.parent && siteData.folders[f.parent]) ? f.parent : 'root';
+      const parentFolder = siteData.folders[parentId];
+      const directChildren = (Array.isArray(f.children) ? f.children : []).filter(cid => siteData.folders[cid]);
+      const directWorks = (siteData.items || []).filter(i => i.folder === id);
+
+      const notes = [];
+      if (directChildren.length > 0) notes.push(`${directChildren.length} 个子文件夹将自动移入「${parentFolder.name.zh}」`);
+      if (directWorks.length > 0) notes.push(`该目录下的 ${directWorks.length} 件作品将自动转移至上级或其它可用目录`);
+      const msg = notes.length > 0
+        ? `确定删除文件夹「${f.name.zh}」吗？\n${notes.join('；')}。`
+        : `确定删除文件夹「${f.name.zh}」吗？`;
+      if (!confirm(msg)) return;
+
+      if (parentFolder) {
+        parentFolder.children = (parentFolder.children || []).filter(c => c !== id);
+        directChildren.forEach(cid => {
+          siteData.folders[cid].parent = parentId;
+          if (!parentFolder.children.includes(cid)) parentFolder.children.push(cid);
+        });
       }
+
       delete siteData.folders[id];
+
+      if (directWorks.length > 0) {
+        const remainingIds = Object.keys(siteData.folders).filter(k => k !== 'root');
+        const targetFolderId = (parentId !== 'root' && siteData.folders[parentId])
+          ? parentId
+          : (remainingIds[0] || 'root');
+        directWorks.forEach(item => { item.folder = targetFolderId; });
+      }
+
       recomputeFolderDepths();
       renderAll();
-      showStatus('已移除文件夹，点右上角「保存到线上网站」生效。');
+      showStatus('已安全移除文件夹并自动整理关联内容，点右上角「保存到线上网站」生效。');
     }
 
     function updateAdminAvatarInput(val) {
       if (!siteData) return;
       siteData.avatarUrl = (val || '').trim();
       renderAdminAvatarPreview();
+      syncDirtyState();
     }
 
     function clearAdminAvatar() {
@@ -2874,6 +2970,7 @@
       siteData.avatarUrl = '';
       document.getElementById('link-avatar').value = '';
       renderAdminAvatarPreview();
+      syncDirtyState();
       showStatus('已移除头像，记得点右上角「保存到线上网站」！');
     }
 
