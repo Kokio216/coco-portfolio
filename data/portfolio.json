@@ -228,7 +228,8 @@
         "folder_1795686300540",
         "folder_1795686333483",
         "folder_1795686366101",
-        "folder_1795686284233"
+        "folder_1795686284233",
+        "folder_1796087335996"
       ]
     },
     "folder_1795686284233": {
@@ -300,9 +301,149 @@
         "en": ""
       },
       "children": []
+    },
+    "folder_1796087335996": {
+      "id": "folder_1796087335996",
+      "depth": 3,
+      "parent": "folder_1795684499643",
+      "name": {
+        "zh": "展览作品",
+        "en": "Exhibition Works"
+      },
+      "desc": {
+        "zh": "雕塑、丙烯画，等等。",
+        "en": "Sculptures, Paintings, etc"
+      },
+      "children": []
     }
   },
   "items": [
+    {
+      "id": "w_1796087925743",
+      "folder": "folder_1796087335996",
+      "type": "image",
+      "year": "2024",
+      "month": "05",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796087827556_0_coco-chen-coco-1-visions.jpg",
+      "imageUrl": "./uploads/1796087827556_0_coco-chen-coco-1-visions.jpg",
+      "images": [
+        "./uploads/1796087827556_0_coco-chen-coco-1-visions.jpg",
+        "./uploads/1796087829891_1_coco-chen-coco-2-control-supporting-1.jpg",
+        "./uploads/1796087832193_2_coco-chen-coco-2-control-supporting-2.jpg",
+        "./uploads/1796087834177_3_coco-chen-coco-3-rumors.jpg",
+        "./uploads/1796087836024_4_coco-chen-coco-3-rumors-supporting-1.jpg",
+        "./uploads/1796087837744_5_coco-chen-coco-4-isolation.jpg",
+        "./uploads/1796087839621_6_coco-chen-coco-5-anxiety.jpg",
+        "./uploads/1796087841226_7_coco-chen-coco-5-anxiety-supporting-1.jpg",
+        "./uploads/1796087842755_8_coco-chen-coco-5-anxiety-supporting-2.jpg",
+        "./uploads/1796087844629_9_coco-chen-coco-6-burnout.jpg",
+        "./uploads/1796087846446_10_coco-chen-coco-6-burnout-supporting-1.jpg",
+        "./uploads/1796087847799_11_coco-chen-coco-6-burnout-supporting-2.jpg",
+        "./uploads/1796087849348_12_coco-chen-coco-7-well-being.jpg",
+        "./uploads/1796087851086_13_coco-chen-coco-7-well-being-supporting-1.jpg",
+        "./uploads/1796087853249_14_coco-chen-coco-7-well-being-supporting-2.jpg",
+        "./uploads/1796087854926_15_coco-chen-coco-8-delusion.jpg",
+        "./uploads/1796087856723_16_coco-chen-coco-8-delusion-supporting-1.jpg",
+        "./uploads/1796087858423_17_coco-chen-coco-8-delusion-supporting-2.jpg",
+        "./uploads/1796087860047_18_coco-chen-coco-9-numbness.jpg",
+        "./uploads/1796087862020_19_coco-chen-coco-9-numbness-supporting.jpg",
+        "./uploads/1796087863591_20_coco-chen-coco-exhibition-1.jpg",
+        "./uploads/1796087864997_21_coco-chen-coco-exhibition-2.jpg"
+      ],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "IB DP 视觉艺术毕业展览",
+        "en": "IB DP Visual Arts Exhibition"
+      },
+      "desc": {
+        "zh": "详细介绍：https://www.artstation.com/artwork/Bkwz16",
+        "en": "For more information: https://www.artstation.com/artwork/Bkwz16"
+      },
+      "tags": {
+        "zh": [
+          "雕塑",
+          "手绘",
+          "绘画"
+        ],
+        "en": [
+          "Sculpture",
+          "Hand-drawn",
+          "Paintings"
+        ]
+      }
+    },
+    {
+      "id": "w_1796087602892",
+      "folder": "folder_1796087335996",
+      "type": "image",
+      "year": "2024",
+      "month": "11",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796087547265_observe_with_your_heart.jpg",
+      "imageUrl": "./uploads/1796087547265_observe_with_your_heart.jpg",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "用心观察",
+        "en": "Observe With Your Heart"
+      },
+      "desc": {
+        "zh": "The concept of “informed criticism”: informed criticism is the proper criticism that comes from those who have a certain degree of knowledge of the artwork (or any other content), and it is all that matters.  However, in the digital era, people are giving too much of the opposite, uninformed criticism, which is useless and harmful. More specifically, people browse through the internet, quickly look at something then turn to another thing almost immediately. As a result, we are not paying full attention to the content that we look at, and some of us would make comments on what we see without truly understanding it. These kinds of superficial judgements are harmful and should be eliminated.  This project is my response to the psychological impact of societal norms on personal identity, and the resulted societal pressures that shape our perceptions and behaviors. Then, I want this sculpture to voice our concerns, and possibly erase the concerns. I hope that I can proudly present myself to anyone with no fear, and I hope every individual can do it too.  I want to create this sculpture to remind the audience that we should observe the world using our heart instead of just the eyes, so we can appreciate the niceness deep inside. So, I name this sculpture \"Observe with your heart\". It is worded “observe” rather than “observing”, because it gives a sense of command, directly asking the audience to engage with the sculpture and observe closely with their heart.  There is a list of questions regarding the sculpture, encouraging the audience to interact and reflect.",
+        "en": "The concept of “informed criticism”: informed criticism is the proper criticism that comes from those who have a certain degree of knowledge of the artwork (or any other content), and it is all that matters.  However, in the digital era, people are giving too much of the opposite, uninformed criticism, which is useless and harmful. More specifically, people browse through the internet, quickly look at something then turn to another thing almost immediately. As a result, we are not paying full attention to the content that we look at, and some of us would make comments on what we see without truly understanding it. These kinds of superficial judgements are harmful and should be eliminated.  This project is my response to the psychological impact of societal norms on personal identity, and the resulted societal pressures that shape our perceptions and behaviors. Then, I want this sculpture to voice our concerns, and possibly erase the concerns. I hope that I can proudly present myself to anyone with no fear, and I hope every individual can do it too.  I want to create this sculpture to remind the audience that we should observe the world using our heart instead of just the eyes, so we can appreciate the niceness deep inside. So, I name this sculpture \"Observe with your heart\". It is worded “observe” rather than “observing”, because it gives a sense of command, directly asking the audience to engage with the sculpture and observe closely with their heart.  There is a list of questions regarding the sculpture, encouraging the audience to interact and reflect."
+      },
+      "tags": {
+        "zh": [
+          "雕塑"
+        ],
+        "en": [
+          "Sculpture"
+        ]
+      }
+    },
+    {
+      "id": "w_1796087406207",
+      "folder": "folder_1796087335996",
+      "type": "image",
+      "year": "2024",
+      "month": "04",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796087357384_0_Cactus1.jpg",
+      "imageUrl": "./uploads/1796087357384_0_Cactus1.jpg",
+      "images": [
+        "./uploads/1796087357384_0_Cactus1.jpg",
+        "./uploads/1796087359350_1_Cactus2.jpg"
+      ],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "仙人掌1，仙人掌2",
+        "en": "Cactus1, Cactus2"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "雕塑"
+        ],
+        "en": [
+          "Sculpture"
+        ]
+      }
+    },
     {
       "id": "w_1796086977042",
       "folder": "folder_1795686300540",
