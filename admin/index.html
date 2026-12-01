@@ -1503,11 +1503,18 @@
           },
           {
             id: 'tg_imported',
-            name: { zh: '已有标签（可重命名或移入新分组）', en: 'Existing Tags' },
+            name: { zh: '作品分类', en: 'Category' },
             tags: []
           }
         ];
         syncExistingWorkTagsIntoGroup('tg_imported');
+      } else {
+        siteData.tagGroups.forEach(g => {
+          if (g && g.name && (g.name.zh === '已有标签（可重命名或移入新分组）' || g.name.en === 'Existing Tags')) {
+            g.name.zh = '作品分类';
+            g.name.en = 'Category';
+          }
+        });
       }
     }
 

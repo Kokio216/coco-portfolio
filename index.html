@@ -2612,7 +2612,7 @@
       <button type="button" class="mobile-banner-toggle" id="mobile-banner-toggle" onclick="toggleMobileBanner()">
         <span class="mobile-banner-toggle-left">
           <span class="mobile-banner-dot"></span>
-          <span id="mobile-banner-label">精选作品预览</span>
+          <span id="mobile-banner-label">顶部画廊横幅</span>
         </span>
         <span id="mobile-banner-chevron">展开 ▾</span>
       </button>
@@ -2843,7 +2843,7 @@
         sidebarHeader: '作品目录导航',
         sidebarReset: '返回根目录',
         mobileDrawerTab: '目录 ›',
-        mobileBannerLabel: '精选作品预览',
+        mobileBannerLabel: '顶部画廊横幅',
         mobileBannerExpand: '展开 ▾',
         mobileBannerCollapse: '收起 ▴',
         videoBadge: (dur) => `视频 · ${dur}`,
@@ -2976,7 +2976,7 @@
         sidebarHeader: 'Directory Tree',
         sidebarReset: 'Root Folder',
         mobileDrawerTab: 'Menu ›',
-        mobileBannerLabel: 'Featured Works',
+        mobileBannerLabel: 'Gallery Banner',
         mobileBannerExpand: 'Expand ▾',
         mobileBannerCollapse: 'Hide ▴',
         videoBadge: (dur) => `Video · ${dur}`,
@@ -3510,7 +3510,10 @@
       if (Array.isArray(tagGroups) && tagGroups.length > 0) {
         let html = `<option value="">${t.allTagsOption}</option>`;
         tagGroups.forEach(g => {
-          const gLabel = (g.name && (g.name[currentLang] || g.name.zh || g.name.en)) || '';
+          let gLabel = (g.name && (g.name[currentLang] || g.name.zh || g.name.en)) || '';
+          if (gLabel === '已有标签（可重命名或移入新分组）' || gLabel === 'Existing Tags') {
+            gLabel = currentLang === 'zh' ? '作品分类' : 'Category';
+          }
           const gTags = Array.isArray(g.tags) ? g.tags : [];
           const opts = gTags.map(tagObj => {
             const label = typeof tagObj === 'string'
