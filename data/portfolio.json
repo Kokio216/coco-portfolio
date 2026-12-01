@@ -2,6 +2,7 @@
   "showreelUrl": "",
   "resumePdfUrl": "",
   "featuredWorkIds": [
+    "w_1796085098658",
     "w_1795921763749",
     "w_1795684012983",
     "w_1795604292322",
@@ -302,6 +303,599 @@
     }
   },
   "items": [
+    {
+      "id": "w_1796085136349",
+      "folder": "folder_1795686333483",
+      "type": "image",
+      "year": "2025",
+      "month": "04",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796085111550____.png",
+      "imageUrl": "./uploads/1796085111550____.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "OC Annie 头像",
+        "en": "OC Annie Profile"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "Procreate",
+          "OC"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Procreate",
+          "OC"
+        ]
+      }
+    },
+    {
+      "id": "w_1796085098658",
+      "folder": "folder_1795686366101",
+      "type": "image",
+      "year": "2025",
+      "month": "11",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084955318_0___1.png",
+      "imageUrl": "./uploads/1796084955318_0___1.png",
+      "images": [
+        "./uploads/1796084955318_0___1.png",
+        "./uploads/1796084958042_1___2.png",
+        "./uploads/1796084960690_2___3.png",
+        "./uploads/1796084963464_3___4.png"
+      ],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "风格化动画场景概念图",
+        "en": "Stylized Animation BG Concept"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "Procreate",
+          "设计",
+          "场景"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Procreate",
+          "Design",
+          "Layout"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084933791",
+      "folder": "folder_1795686333483",
+      "type": "image",
+      "year": "2024",
+      "month": "10",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084865111_kokio_stickers.png",
+      "imageUrl": "./uploads/1796084865111_kokio_stickers.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "自设表情包",
+        "en": "OC emojis"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084832462",
+      "folder": "folder_1795686333483",
+      "type": "image",
+      "year": "2024",
+      "month": "10",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084807576_alex_profile.png",
+      "imageUrl": "./uploads/1796084807576_alex_profile.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "Alex头像",
+        "en": "Alex Profile"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084798880",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2024",
+      "month": "02",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084682761______design.jpg",
+      "imageUrl": "./uploads/1796084682761______design.jpg",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "OC 摆渡猫猫 Loranie",
+        "en": "OC Loranie"
+      },
+      "desc": {
+        "zh": "旗袍服设",
+        "en": "旗袍服设"
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Design",
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084673868",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2023",
+      "month": "",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084631110_maze_the_void.png",
+      "imageUrl": "./uploads/1796084631110_maze_the_void.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "Maze: The Void",
+        "en": "Maze: The Void"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "OC",
+          "PS"
+        ],
+        "en": [
+          "Design",
+          "Hand-drawn",
+          "OC",
+          "Photoshop"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084617218",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2024",
+      "month": "11",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084593286_Alex_Pomela.png",
+      "imageUrl": "./uploads/1796084593286_Alex_Pomela.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "Alex and Pomela",
+        "en": "Alex and Pomela"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Design",
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084377009",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2024",
+      "month": "02",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084487258_alex_design.jpg",
+      "imageUrl": "./uploads/1796084487258_alex_design.jpg",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "OC Alexander",
+        "en": "OC Alexander"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Design",
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796084451461",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2024",
+      "month": "02",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796084397080_maria_design.jpg",
+      "imageUrl": "./uploads/1796084397080_maria_design.jpg",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "OC Maria",
+        "en": "OC Maria"
+      },
+      "desc": {
+        "zh": "旗袍服设",
+        "en": "旗袍服设"
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Design",
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083757746",
+      "folder": "folder_1795686284233",
+      "type": "image",
+      "year": "2022",
+      "month": "11",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083644974_house.png",
+      "imageUrl": "./uploads/1796083644974_house.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "建筑设计_猫猫屋",
+        "en": "Architectural Design_ Cat House"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "PS",
+          "手绘",
+          "设计"
+        ],
+        "en": [
+          "Photoshop",
+          "Design",
+          "Hand-drawn"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083632322",
+      "folder": "folder_1795686333483",
+      "type": "image",
+      "year": "2025",
+      "month": "09",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083522994_______.png",
+      "imageUrl": "./uploads/1796083522994_______.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "OC浮生",
+        "en": "OC Fusheng"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "OC",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "OC",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083499680",
+      "folder": "folder_1795684458825",
+      "type": "image",
+      "year": "2025",
+      "month": "07",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083364902______.png",
+      "imageUrl": "./uploads/1796083364902______.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "柚叶爱丽丝",
+        "en": "Ukinami Yuzuha & Alice"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "同人",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Fanart",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083360859",
+      "folder": "folder_1795684458825",
+      "type": "image",
+      "year": "2025",
+      "month": "02",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083293184_____.png",
+      "imageUrl": "./uploads/1796083293184_____.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "悠真猫猫",
+        "en": "Haruniko"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "同人",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Fanart",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083287107",
+      "folder": "folder_1795684458825",
+      "type": "image",
+      "year": "2025",
+      "month": "09",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083156469____.png",
+      "imageUrl": "./uploads/1796083156469____.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "奥菲丝",
+        "en": "Orphie"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "同人",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Fanart",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083152936",
+      "folder": "folder_1795684458825",
+      "type": "image",
+      "year": "2026",
+      "month": "02",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083101172_____.png",
+      "imageUrl": "./uploads/1796083101172_____.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "支持妄想天使出道",
+        "en": "Angels of Delusion"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "同人",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Fanart",
+          "Procreate"
+        ]
+      }
+    },
+    {
+      "id": "w_1796083096391",
+      "folder": "folder_1795684458825",
+      "type": "image",
+      "year": "2025",
+      "month": "12",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796083009307___.png",
+      "imageUrl": "./uploads/1796083009307___.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "萌萌小照",
+        "en": "Zhao"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "同人",
+          "Procreate"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Fanart",
+          "Procreate"
+        ]
+      }
+    },
     {
       "id": "w_1795921763749",
       "folder": "folder_1795921563214",
