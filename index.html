@@ -253,6 +253,32 @@
       pointer-events: none;
     }
 
+    .theme-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      padding: 0;
+    }
+    .theme-icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .theme-icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .theme-icon-btn .icon-moon { display: none; }
+    [data-theme="light-grey"] .theme-icon-btn .icon-sun { display: none; }
+    [data-theme="light-grey"] .theme-icon-btn .icon-moon { display: block; }
+
     .control-btn {
       background: var(--bg-elevated);
       color: var(--text-primary);
@@ -402,7 +428,6 @@
       letter-spacing: 0.015em;
       margin-bottom: 14px;
       color: var(--text-primary);
-      text-shadow: 0 4px 22px var(--accent-glow);
     }
 
     .hero-title .highlight {
@@ -460,6 +485,53 @@
     }
 
     /* 作品集合集 & 简历 PDF 占位入口按钮组 */
+    .hero-primary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .hero-secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .hero-secondary-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .hero-tag-light {
+      background: rgba(0, 0, 0, 0.16) !important;
+      color: var(--accent-contrast) !important;
+      border-color: transparent !important;
+    }
+    .hero-portfolio-link {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 4px;
+      transition: color var(--transition);
+    }
+    .hero-portfolio-link:hover {
+      color: var(--accent);
+    }
+
     .hero-placeholder-actions {
       display: flex;
       flex-wrap: wrap;
@@ -521,13 +593,9 @@
     }
 
     .home-featured-frame {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      max-height: 540px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      background: transparent;
+      border: none;
+      padding: 0;
     }
 
     .home-featured-frame::-webkit-scrollbar {
@@ -915,7 +983,8 @@
     }
 
     /* ================= 作品集顶部横跨屏幕轮播 BANNER ================= */
-    .portfolio-banner {
+    /* 方案 B：外层占位锁死，防止悬浮展开把下方分类按钮推下去 */
+    .portfolio-banner-slot {
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-top: -48px;
@@ -924,19 +993,38 @@
       min-height: 180px;
       max-height: 250px;
       position: relative;
+      z-index: 25;
+    }
+
+    .portfolio-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 24vh;
+      min-height: 180px;
+      max-height: 250px;
       overflow: hidden;
       cursor: pointer;
       border-bottom: 1px solid var(--border-subtle);
       background: #101114;
-      transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1), min-height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+      /* 移开鼠标时 0s 立即收回 */
+      transition:
+        height 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+        max-height 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+        min-height 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+        box-shadow 0.35s ease 0s;
       user-select: none;
     }
 
-    /* 鼠标悬浮时拉长至约屏幕三分之一高度 */
+    /* 鼠标停留 0.25s 后才浮层向下展开，快速划过去点分类按钮不会误触发 */
     .portfolio-banner:hover {
       height: 34vh;
       min-height: 260px;
       max-height: 360px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+      transition-delay: 0.25s;
     }
 
     .banner-slides {
@@ -2245,24 +2333,35 @@
         border-radius: 50%;
         background: var(--accent);
       }
-      .portfolio-banner {
-        display: none;
+      .portfolio-banner-slot {
         width: 100%;
         margin-left: 0;
         margin-top: 0;
+        margin-bottom: 0;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        z-index: 1;
+      }
+      .portfolio-banner {
+        position: relative;
+        display: none;
+        width: 100%;
         margin-bottom: 16px;
         border-radius: var(--radius-md);
         height: 20vh;
         min-height: 145px;
         max-height: 195px;
+        transition-delay: 0s !important;
       }
       .portfolio-banner.mobile-expanded {
         display: block;
       }
       .portfolio-banner:hover {
-        height: 22vh;
-        min-height: 155px;
-        max-height: 210px;
+        height: 20vh;
+        min-height: 145px;
+        max-height: 195px;
+        box-shadow: none;
       }
       .banner-trapezoid.left {
         width: 13vw;
@@ -2424,11 +2523,7 @@
         <span>Coco's Portfolio</span>
       </div>
       <span class="brand-email">
-        <span id="brand-email-prefix">个人邮箱：</span>
-        <span class="brand-email-list">
-          <a href="mailto:cocochen0216@163.com">cocochen0216@163.com</a>
-          <a href="mailto:cyxcocochen@gmail.com">cyxcocochen@gmail.com</a>
-        </span>
+        <span id="brand-email-prefix">个人邮箱：</span><a id="brand-email-link" href="mailto:cocochen0216@163.com">cocochen0216@163.com</a>
       </span>
     </div>
 
@@ -2477,7 +2572,10 @@
       </button>
 
       <!-- 深浅灰切换 -->
-      <button class="control-btn" onclick="toggleGreyTone()" id="grey-toggle-btn">切换浅灰/深灰</button>
+      <button class="theme-icon-btn" onclick="toggleGreyTone()" id="grey-toggle-btn" title="切换深浅主题" aria-label="切换深浅主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.98" y2="5.98"/><line x1="18.02" y1="18.02" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.98" y2="18.02"/><line x1="18.02" y1="5.98" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -2498,25 +2596,23 @@
           </p>
         </div>
         <div class="hero-cta-box">
-          <button class="cta-jump-btn" onclick="switchView('portfolio')">
-            <span id="cta-btn-text">进入作品集</span>
-            <span class="arrow">→</span>
-          </button>
-          <span class="cta-hint" id="cta-hint-text">包含：动画作品 · 游戏项目 · 个人作品</span>
-
-          <!-- 作品集合集 & 简历 PDF 占位入口（待准备好后可直接填入链接） -->
-          <div class="hero-placeholder-actions">
-            <button type="button" class="placeholder-pill-btn" onclick="handlePlaceholderClick('showreel')">
+          <div class="hero-primary-actions">
+            <button type="button" class="cta-jump-btn" onclick="handlePlaceholderClick('showreel')">
               <span>▶</span>
               <span id="btn-showreel-text">作品集合集</span>
-              <span class="placeholder-status-tag" id="tag-showreel-status">待上传</span>
+              <span class="placeholder-status-tag hero-tag-light" id="tag-showreel-status">待上传</span>
             </button>
-            <button type="button" class="placeholder-pill-btn" onclick="handlePlaceholderClick('resume')">
+            <button type="button" class="hero-secondary-btn" onclick="handlePlaceholderClick('resume')">
               <span>📄</span>
               <span id="btn-resume-text">简历 PDF</span>
               <span class="placeholder-status-tag" id="tag-resume-status">待上传</span>
             </button>
           </div>
+          <button type="button" class="hero-portfolio-link" onclick="switchView('portfolio')">
+            <span id="cta-btn-text">进入作品集</span>
+            <span class="arrow">→</span>
+          </button>
+          <span class="cta-hint" id="cta-hint-text" style="display:none;"></span>
           <div id="placeholder-toast" class="placeholder-toast" aria-live="polite"></div>
         </div>
       </div>
@@ -2529,7 +2625,6 @@
             <h2 class="home-section-title" id="home-featured-title">精选作品</h2>
           </div>
           <div class="home-featured-actions">
-            <button type="button" class="home-section-more" id="home-featured-sort-btn" onclick="cycleHomeFeaturedSort()">排序：默认精选序</button>
             <button type="button" class="home-section-more" id="home-featured-more" onclick="switchView('portfolio')">查看全部作品 →</button>
           </div>
         </div>
@@ -2617,7 +2712,8 @@
         <span id="mobile-banner-chevron">展开 ▾</span>
       </button>
 
-      <!-- 顶部横跨屏幕的精选作品循环轮播 Banner -->
+      <!-- 顶部横跨屏幕的装饰画廊轮播 Banner（外层占位锁死，悬浮浮层展开） -->
+      <div class="portfolio-banner-slot" id="portfolio-banner-slot">
       <div class="portfolio-banner" id="portfolio-banner"
            onmouseenter="pauseBannerAutoPlay()"
            onmouseleave="startBannerAutoPlay()"
@@ -2643,6 +2739,7 @@
           </div>
           <span class="banner-jump-hint" id="banner-jump-hint">点击跳转至该作品 →</span>
         </div>
+      </div>
       </div>
 
       <div class="flat-nav-wrap">
@@ -3187,6 +3284,18 @@
         .map(id => portfolioItems.find(item => item.id === id))
         .filter(Boolean);
 
+      const bannerSlot = document.getElementById('portfolio-banner-slot');
+      const mobileToggle = document.getElementById('mobile-banner-toggle');
+      if (featuredItems.length === 0) {
+        if (bannerSlot) bannerSlot.style.display = 'none';
+        if (mobileToggle) mobileToggle.style.display = 'none';
+        slidesContainer.innerHTML = '';
+        updateBannerCaption();
+        return;
+      }
+      if (bannerSlot) bannerSlot.style.display = '';
+      if (mobileToggle) mobileToggle.style.display = '';
+
       slidesContainer.innerHTML = featuredItems.map((item, idx) => {
         const mediaSrc = item.coverUrl || item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '';
         const pos = item.bannerPosition || '50% 50%';
@@ -3197,7 +3306,6 @@
         return `
         <div class="banner-slide ${idx === currentBannerIndex ? 'active' : ''}" data-work-id="${item.id}">
           ${visualHTML}
-          ${buildWatermarkOverlayHTML(item, 'banner')}
         </div>
       `;
       }).join('');
@@ -3335,9 +3443,16 @@
       document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
 
       document.getElementById('brand-email-prefix').textContent = t.brandEmailPrefix;
+      const emailLinkEl = document.getElementById('brand-email-link');
+      if (emailLinkEl) {
+        const activeEmail = currentLang === 'en' ? 'cyxcocochen@gmail.com' : 'cocochen0216@163.com';
+        emailLinkEl.href = `mailto:${activeEmail}`;
+        emailLinkEl.textContent = activeEmail;
+      }
       document.getElementById('nav-home-text').textContent = t.navHome;
       document.getElementById('nav-portfolio-text').textContent = t.navPortfolio;
-      document.getElementById('grey-toggle-btn').textContent = t.greyBtn;
+      const greyBtn = document.getElementById('grey-toggle-btn');
+      if (greyBtn) { greyBtn.title = t.greyBtn; greyBtn.setAttribute('aria-label', t.greyBtn); }
       document.getElementById('social-col-title').textContent = t.socialColTitle;
 
       // 更新斜线切割胶囊内的高亮状态（显示当前正在使用的语言）
@@ -3354,8 +3469,10 @@
 
       document.getElementById('btn-showreel-text').textContent = t.btnShowreelText;
       document.getElementById('btn-resume-text').textContent = t.btnResumeText;
-      document.getElementById('tag-showreel-status').textContent = t.tagPendingStatus;
-      document.getElementById('tag-resume-status').textContent = t.tagPendingStatus;
+      const srTag = document.getElementById('tag-showreel-status');
+      const rsTag = document.getElementById('tag-resume-status');
+      if (srTag) { srTag.textContent = t.tagPendingStatus; srTag.style.display = SHOWREEL_URL ? 'none' : 'inline-flex'; }
+      if (rsTag) { rsTag.textContent = t.tagPendingStatus; rsTag.style.display = RESUME_PDF_URL ? 'none' : 'inline-flex'; }
       const toastEl = document.getElementById('placeholder-toast');
       if (toastEl) toastEl.classList.remove('show');
 
@@ -3658,12 +3775,23 @@
 
     // 动态统计首页三个项目胶囊中的实际作品数量
     function updateHomeMetricCounts() {
-      const elCollab = document.getElementById('metric-anim-collab');
-      const elPersonal = document.getElementById('metric-anim-personal');
-      const elGame = document.getElementById('metric-game');
-      if (elCollab) elCollab.textContent = getItemsInFolderTree('anim-collab').length;
-      if (elPersonal) elPersonal.textContent = getItemsInFolderTree('anim-personal').length;
-      if (elGame) elGame.textContent = getItemsInFolderTree('game').length;
+      const pairs = [
+        ['metric-anim-collab', 'anim-collab'],
+        ['metric-anim-personal', 'anim-personal'],
+        ['metric-game', 'game']
+      ];
+      let visibleCount = 0;
+      pairs.forEach(([elId, folderId]) => {
+        const numEl = document.getElementById(elId);
+        if (!numEl) return;
+        const cnt = getItemsInFolderTree(folderId).length;
+        numEl.textContent = cnt;
+        const chip = numEl.closest('.exp-metric-chip');
+        if (chip) chip.style.display = cnt > 0 ? '' : 'none';
+        if (cnt > 0) visibleCount++;
+      });
+      const grid = document.querySelector('.exp-metrics-grid');
+      if (grid) grid.style.display = visibleCount > 0 ? '' : 'none';
     }
 
     // 渲染面包屑路径（无文件夹icon，仅保留文字）
@@ -3824,7 +3952,7 @@
         <article id="work-card-${item.id}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" onclick="openModal('${item.id}')">
           <div class="work-thumb">
             ${cardThumbUrl
-              ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" style="object-position:${item.coverPosition || '50% 50%'};--cover-origin:${item.coverPosition || '50% 50%'};--cover-scale:${Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1};" />${buildWatermarkOverlayHTML(item, 'card')}`
+              ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" style="object-position:${item.coverPosition || '50% 50%'};--cover-origin:${item.coverPosition || '50% 50%'};--cover-scale:${Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1};" />`
               : `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
                   <rect width="400" height="250" fill="#181a1f"/>
                   <circle cx="310" cy="70" r="85" fill="${item.color || '#2bc0a9'}" opacity="0.18"/>
@@ -3832,7 +3960,10 @@
                   <rect x="28" y="34" width="64" height="4" fill="${item.color || '#2bc0a9'}"/>
                   <text x="28" y="64" fill="#9ca3af" font-size="12" font-family="sans-serif">${folderObj ? folderObj.name[currentLang] : ''}</text>
                 </svg>`}
-            <span class="media-type-badge">${badgeText}</span>
+            <span class="media-type-badge ${(isVideo || isGame) ? 'video' : ''}">
+              ${badgeText}
+            </span>
+            ${(isVideo || isGame) ? '<div class="video-play-icon"></div>' : ''}
           </div>
           <div class="work-info">
             <div class="work-meta-top">
@@ -3926,7 +4057,7 @@
         <button type="button" class="flat-cat-tab ${activeTopId === 'root' ? 'active' : ''}" onclick="selectFlatCategory('root')">${t.flatAllTab}</button>
         ${topIds.map(id => {
           const f = folderSystem[id];
-          if (!f) return '';
+          if (!f || getItemsInFolderTree(id).length === 0) return '';
           return `<button type="button" class="flat-cat-tab ${activeTopId === id ? 'active' : ''}" onclick="selectFlatCategory('${id}')">${f.name[currentLang] || f.name.zh}</button>`;
         }).join('')}
       `;
@@ -3937,7 +4068,8 @@
         const parentId = activePath[depth];
         const parentFolder = folderSystem[parentId];
         const childIds = (parentFolder && Array.isArray(parentFolder.children)) ? parentFolder.children : [];
-        if (childIds.length === 0) break;
+        const nonEmptyChildIds = childIds.filter(cid => folderSystem[cid] && getItemsInFolderTree(cid).length > 0);
+        if (nonEmptyChildIds.length === 0) break;
 
         const nextActiveId = activePath[depth + 1] || null;
         rowsHTML.push(`
@@ -3945,10 +4077,10 @@
             <button type="button" class="flat-subcat-pill ${currentFolderId === parentId ? 'active' : ''}" onclick="selectFlatCategory('${parentId}')">${t.flatSubAll}</button>
             ${childIds.map(cid => {
               const cf = folderSystem[cid];
-              if (!cf) return '';
+              if (!cf || getItemsInFolderTree(cid).length === 0) return '';
               const isActiveSub = (currentFolderId === cid) || (nextActiveId === cid);
-              const hasGrandChildren = Array.isArray(cf.children) && cf.children.length > 0;
-              return `<button type="button" class="flat-subcat-pill ${isActiveSub ? 'active' : ''}" onclick="selectFlatCategory('${cid}')">${cf.name[currentLang] || cf.name.zh}${hasGrandChildren ? ' ▾' : ''}</button>`;
+              const hasNonEmptyGrandChildren = Array.isArray(cf.children) && cf.children.some(gc => getItemsInFolderTree(gc).length > 0);
+              return `<button type="button" class="flat-subcat-pill ${isActiveSub ? 'active' : ''}" onclick="selectFlatCategory('${cid}')">${cf.name[currentLang] || cf.name.zh}${hasNonEmptyGrandChildren ? ' ▾' : ''}</button>`;
             }).join('')}
           </div>
         `);
@@ -4005,47 +4137,7 @@
         });
 
         if (items.length > 0) {
-          const worksHTML = items.map(item => {
-            const folderObj = folderSystem[item.folder];
-            const isVideo = item.type === 'video';
-            const isGame = item.type === 'game';
-            const isHighlighted = highlightWorkId === item.id;
-            const galleryImgs = getItemGalleryImages(item);
-            const cardThumbUrl = item.coverUrl || galleryImgs[0] || '';
-            const badgeText = isGame
-              ? t.gameBadge
-              : (isVideo ? t.videoBadge(item.duration) : (galleryImgs.length > 1 ? t.imageMultiBadge(galleryImgs.length) : t.imageBadge));
-            return `
-              <article id="work-card-${item.id}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" onclick="openModal('${item.id}')">
-                <div class="work-thumb">
-                  ${cardThumbUrl
-                    ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" style="object-position:${item.coverPosition || '50% 50%'};--cover-origin:${item.coverPosition || '50% 50%'};--cover-scale:${Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1};" />${buildWatermarkOverlayHTML(item, 'card')}`
-                    : `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="400" height="250" fill="#181a1f"/>
-                    <circle cx="310" cy="70" r="85" fill="${item.color || '#2bc0a9'}" opacity="0.18"/>
-                    <path d="M 0 190 Q 140 120 260 180 T 400 150 L 400 250 L 0 250 Z" fill="#23262e"/>
-                    <rect x="28" y="34" width="64" height="4" fill="${item.color || '#2bc0a9'}"/>
-                    <text x="28" y="64" fill="#9ca3af" font-size="12" font-family="sans-serif">${folderObj.name[currentLang]}</text>
-                  </svg>`}
-                  <span class="media-type-badge ${(isVideo || isGame) ? 'video' : ''}">
-                    ${badgeText}
-                  </span>
-                  ${(isVideo || isGame) ? '<div class="play-overlay">▶</div>' : ''}
-                </div>
-                <div class="work-info">
-                  <div class="work-meta-top">
-                    <span class="work-category-path">${folderObj.name[currentLang]}</span>
-                    <span class="work-year">${formatWorkDate(item)}</span>
-                  </div>
-                  <h4 class="work-title">${item.title[currentLang]}</h4>
-                  <p class="work-desc">${item.desc[currentLang]}</p>
-                  <div class="work-tags">
-                    ${item.tags[currentLang].map(tag => `<span class="work-tag">${tag}</span>`).join('')}
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join('');
+          const worksHTML = items.map(item => buildSingleWorkCardHTML(item, highlightWorkId)).join('');
 
           worksContainer.style.display = 'block';
           worksContainer.innerHTML = `<div class="works-grid">${worksHTML}</div>`;
