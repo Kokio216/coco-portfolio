@@ -304,6 +304,78 @@
   },
   "items": [
     {
+      "id": "w_1796086720645",
+      "folder": "folder_1795684458825",
+      "type": "image",
+      "year": "2025",
+      "month": "07",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796086688641______.jpg",
+      "imageUrl": "./uploads/1796086688641______.jpg",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "柚叶和爱丽丝",
+        "en": "Ukinami Yuzuha & Alice"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "Procreate",
+          "同人"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Procreate",
+          "Fanart"
+        ]
+      }
+    },
+    {
+      "id": "w_1796086680236",
+      "folder": "folder_1795686333483",
+      "type": "image",
+      "year": "2025",
+      "month": "09",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796086641755_______.jpg",
+      "imageUrl": "./uploads/1796086641755_______.jpg",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "OC 浮生",
+        "en": "OC Fusheng"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "Procreate",
+          "OC"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Procreate",
+          "OC"
+        ]
+      }
+    },
+    {
       "id": "w_1796085136349",
       "folder": "folder_1795686333483",
       "type": "image",
