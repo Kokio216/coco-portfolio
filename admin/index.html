@@ -430,6 +430,7 @@
       <div class="tabs">
         <button class="tab-btn active" id="tab-btn-works" onclick="switchTab('works', this)">作品管理</button>
         <button class="tab-btn" id="tab-btn-folders" onclick="switchTab('folders', this)">文件夹管理</button>
+        <button class="tab-btn" id="tab-btn-tags" onclick="switchTab('tags', this)">标签管理</button>
         <button class="tab-btn" id="tab-btn-links" onclick="switchTab('links', this)">首页头像与快捷链接</button>
       </div>
 
@@ -705,6 +706,34 @@
       </section>
 
       <!-- Tab 3: 首页头像、作品集合集 & 简历 PDF -->
+      <!-- Tab: 标签管理（独立分组、自定义排序、全局改名与彻底清理） -->
+      <section id="panel-tags" class="panel">
+        <div class="card">
+          <h2>新建标签分组（例如：精选、作品类型、使用软件）</h2>
+          <p class="hint">在这里统一创建标签分组、调整显示顺序、重命名或彻底删除旧标签（修改会自动同步到所有已上传作品；删掉的标签不会再残留在筛选栏）。</p>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label>分组名称（中文）</label>
+              <input id="tg-name-zh" type="text" placeholder="例如：作品类型 / 使用软件 / 精选" />
+            </div>
+            <div class="field">
+              <label>分组名称（英文）</label>
+              <input id="tg-name-en" type="text" placeholder="e.g. Category / Software / Featured" />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn btn-primary" onclick="addTagGroup()">+ 新建标签分组</button>
+            <button type="button" class="btn" onclick="importTagsFromWorks()">从现有作品导入未归类标签</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>标签分组与排序（前台筛选栏将严格按这里的分组与顺序展示）</h2>
+          <p class="hint">提示：给任意作品打上「精选作品 / Featured」标签后，该作品会自动出现在首页的「精选作品」板块中。</p>
+          <div id="tag-groups-manager" style="margin-top:12px;display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+      </section>
+
       <section id="panel-links" class="panel">
         <div class="card">
           <h2>首页头像 / 个人照片（支持拖拽裁剪与放大缩小）</h2>
@@ -994,7 +1023,7 @@
     }
 
     function switchTab(name, btn, updateHash = true) {
-      const valid = ['works', 'folders', 'links'].includes(name) ? name : 'works';
+      const valid = ['works', 'folders', 'tags', 'links'].includes(name) ? name : 'works';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       const targetBtn = btn || document.getElementById(`tab-btn-${valid}`);
@@ -1011,7 +1040,7 @@
 
     function restoreAdminPosition() {
       let targetTab = (window.location.hash || '').replace(/^#/, '');
-      if (!['works', 'folders', 'links'].includes(targetTab)) {
+      if (!['works', 'folders', 'tags', 'links'].includes(targetTab)) {
         try { targetTab = sessionStorage.getItem('coco_admin_tab') || 'works'; } catch (e) { targetTab = 'works'; }
       }
       switchTab(targetTab, null, false);
@@ -1227,32 +1256,321 @@
       return String(str || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
     }
 
+    function ensureTagGroupsInitialized() {
+      if (!siteData) return;
+      if (!Array.isArray(siteData.tagGroups)) {
+        siteData.tagGroups = [
+          {
+            id: 'tg_featured',
+            name: { zh: '精选展示', en: 'Featured' },
+            tags: [{ zh: '精选作品', en: 'Featured' }]
+          },
+          {
+            id: 'tg_imported',
+            name: { zh: '已有标签（可重命名或移入新分组）', en: 'Existing Tags' },
+            tags: []
+          }
+        ];
+        syncExistingWorkTagsIntoGroup('tg_imported');
+      }
+    }
+
+    function syncExistingWorkTagsIntoGroup(targetGroupId) {
+      if (!siteData || !Array.isArray(siteData.tagGroups)) return 0;
+      const existingZh = new Set();
+      const existingEn = new Set();
+      siteData.tagGroups.forEach(g => {
+        (g.tags || []).forEach(t => {
+          if (t.zh) existingZh.add(t.zh.trim());
+          if (t.en) existingEn.add(t.en.trim());
+        });
+      });
+      let targetGroup = siteData.tagGroups.find(g => g.id === targetGroupId) || siteData.tagGroups[siteData.tagGroups.length - 1];
+      if (!targetGroup) {
+        targetGroup = { id: 'tg_' + Date.now(), name: { zh: '未分组标签', en: 'Other Tags' }, tags: [] };
+        siteData.tagGroups.push(targetGroup);
+      }
+      let added = 0;
+      (siteData.items || []).forEach(item => {
+        const zhs = (item.tags && item.tags.zh) || [];
+        const ens = (item.tags && item.tags.en) || [];
+        const maxLen = Math.max(zhs.length, ens.length);
+        for (let i = 0; i < maxLen; i++) {
+          const z = String(zhs[i] || '').trim();
+          const e = String(ens[i] || z || '').trim();
+          const finalZ = z || e;
+          if (!finalZ) continue;
+          if (!existingZh.has(finalZ) && !existingEn.has(e)) {
+            targetGroup.tags.push({ zh: finalZ, en: e || finalZ });
+            existingZh.add(finalZ);
+            existingEn.add(e || finalZ);
+            added++;
+          }
+        }
+      });
+      return added;
+    }
+
+    function importTagsFromWorks() {
+      ensureTagGroupsInitialized();
+      const added = syncExistingWorkTagsIntoGroup('tg_imported');
+      renderTagGroupsManager();
+      renderTagGroupsManager();
+      renderTagBanks();
+      showStatus(added > 0 ? `已导入 ${added} 个未归类标签，记得点击右上角「保存到线上网站」` : '当前作品里的标签已全部在分组中');
+    }
+
+    function togglePairedTag(zhTag, enTag) {
+      const zhInput = document.getElementById('w-tags-zh');
+      const enInput = document.getElementById('w-tags-en');
+      if (!zhInput || !enInput) return;
+      const zhList = parseTagList(zhInput.value);
+      const enList = parseTagList(enInput.value);
+      const hasIt = zhList.includes(zhTag) || enList.includes(enTag);
+      if (hasIt) {
+        zhInput.value = zhList.filter(t => t !== zhTag).join(', ');
+        enInput.value = enList.filter(t => t !== enTag).join(', ');
+      } else {
+        if (zhTag && !zhList.includes(zhTag)) zhList.push(zhTag);
+        if (enTag && !enList.includes(enTag)) enList.push(enTag);
+        zhInput.value = zhList.join(', ');
+        enInput.value = enList.join(', ');
+      }
+      renderTagBanks();
+    }
+
     function renderTagBanks() {
       if (!siteData) return;
-      ['zh', 'en'].forEach(lang => {
-        const container = document.getElementById(`tag-bank-${lang}`);
-        const inputEl = document.getElementById(`w-tags-${lang}`);
-        if (!container || !inputEl) return;
+      ensureTagGroupsInitialized();
+      const zhContainer = document.getElementById('tag-bank-zh');
+      const enContainer = document.getElementById('tag-bank-en');
+      const zhInput = document.getElementById('w-tags-zh');
+      const enInput = document.getElementById('w-tags-en');
+      if (!zhContainer || !enContainer || !zhInput || !enInput) return;
 
-        const allTags = [];
-        (siteData.items || []).forEach(item => {
-          (item.tags?.[lang] || []).forEach(t => {
-            const clean = String(t).trim();
-            if (clean && !allTags.includes(clean)) allTags.push(clean);
-          });
-        });
+      const selectedZh = parseTagList(zhInput.value);
+      const selectedEn = parseTagList(enInput.value);
 
-        if (allTags.length === 0) {
-          container.innerHTML = '';
-          return;
-        }
-        const selected = parseTagList(inputEl.value);
-        container.innerHTML = `<span class="tag-bank-label">已有标签（点击添加/取消）：</span>` + allTags.map(tag => {
-          const isSel = selected.includes(tag);
-          const encoded = encodeURIComponent(tag);
-          return `<button type="button" class="tag-pill-choice ${isSel ? 'selected' : ''}" onclick="toggleExistingTag('${lang}', decodeURIComponent('${encoded}'))">${isSel ? '✓ ' : '+ '}${tag}</button>`;
+      const groupsHTML = (siteData.tagGroups || []).map(g => {
+        const gTags = Array.isArray(g.tags) ? g.tags : [];
+        if (gTags.length === 0) return '';
+        const pills = gTags.map(t => {
+          const z = String(t.zh || '').trim();
+          const e = String(t.en || z).trim();
+          const isSel = selectedZh.includes(z) || selectedEn.includes(e);
+          const ez = encodeURIComponent(z);
+          const ee = encodeURIComponent(e);
+          return `<button type="button" class="tag-pill-choice ${isSel ? 'selected' : ''}" onclick="togglePairedTag(decodeURIComponent('${ez}'), decodeURIComponent('${ee}'))">${isSel ? '✓ ' : '+ '}${z}${e && e !== z ? ' / ' + e : ''}</button>`;
         }).join('');
+        return `<div style="width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span class="tag-bank-label" style="font-weight:700;color:var(--accent);">${g.name?.zh || '分组'}：</span>${pills}</div>`;
+      }).filter(Boolean).join('');
+
+      zhContainer.innerHTML = groupsHTML
+        ? `<div style="width:100%;font-size:0.75rem;color:var(--muted);margin-bottom:2px;">点击下方标签可同时勾选/取消中英文标签（如需增删改排序请前往「标签管理」）：</div>` + groupsHTML
+        : '<span class="tag-bank-label">暂无标签，可前往「标签管理」创建分组与标签</span>';
+      enContainer.innerHTML = '<span class="tag-bank-label">已在左侧点选时自动同步对应英文标签</span>';
+    }
+
+    function addTagGroup() {
+      ensureTagGroupsInitialized();
+      const zh = document.getElementById('tg-name-zh').value.trim();
+      const en = document.getElementById('tg-name-en').value.trim() || zh;
+      if (!zh) { showStatus('请填写分组中文名'); return; }
+      siteData.tagGroups.push({
+        id: 'tg_' + Date.now(),
+        name: { zh, en },
+        tags: []
       });
+      document.getElementById('tg-name-zh').value = '';
+      document.getElementById('tg-name-en').value = '';
+      renderTagGroupsManager();
+      renderTagBanks();
+      showStatus(`已新建标签分组「${zh}」`);
+    }
+
+    function moveTagGroup(gIdx, dir) {
+      const target = gIdx + dir;
+      if (target < 0 || target >= siteData.tagGroups.length) return;
+      const arr = siteData.tagGroups;
+      [arr[gIdx], arr[target]] = [arr[target], arr[gIdx]];
+      renderTagGroupsManager();
+      renderTagBanks();
+    }
+
+    function renameTagGroup(gIdx) {
+      const g = siteData.tagGroups[gIdx];
+      if (!g) return;
+      const newZh = prompt('修改分组中文名：', g.name?.zh || '');
+      if (newZh === null || !newZh.trim()) return;
+      const newEn = prompt('修改分组英文名：', g.name?.en || newZh.trim());
+      if (newEn === null) return;
+      g.name = { zh: newZh.trim(), en: newEn.trim() || newZh.trim() };
+      renderTagGroupsManager();
+      renderTagBanks();
+    }
+
+    function deleteTagGroup(gIdx) {
+      const g = siteData.tagGroups[gIdx];
+      if (!g) return;
+      if (!confirm(`确定删除分组「${g.name?.zh || ''}」吗？（不会自动删除作品本身，但分组内标签会从筛选栏移除）`)) return;
+      siteData.tagGroups.splice(gIdx, 1);
+      renderTagGroupsManager();
+      renderTagBanks();
+    }
+
+    function addTagToGroup(gIdx) {
+      const g = siteData.tagGroups[gIdx];
+      if (!g) return;
+      const zhEl = document.getElementById(`tg-add-zh-${gIdx}`);
+      const enEl = document.getElementById(`tg-add-en-${gIdx}`);
+      const zh = zhEl ? zhEl.value.trim() : '';
+      const en = (enEl ? enEl.value.trim() : '') || zh;
+      if (!zh) { showStatus('请填写标签中文名'); return; }
+      if (!Array.isArray(g.tags)) g.tags = [];
+      if (g.tags.some(t => t.zh === zh)) { showStatus('该分组中已存在同名标签'); return; }
+      g.tags.push({ zh, en });
+      if (zhEl) zhEl.value = '';
+      if (enEl) enEl.value = '';
+      renderTagGroupsManager();
+      renderTagBanks();
+      showStatus(`已添加标签「${zh} / ${en}」`);
+    }
+
+    function moveTagInGroup(gIdx, tIdx, dir) {
+      const g = siteData.tagGroups[gIdx];
+      if (!g || !Array.isArray(g.tags)) return;
+      const target = tIdx + dir;
+      if (target < 0 || target >= g.tags.length) return;
+      [g.tags[tIdx], g.tags[target]] = [g.tags[target], g.tags[tIdx]];
+      renderTagGroupsManager();
+      renderTagBanks();
+    }
+
+    function moveTagToAnotherGroup(fromGIdx, tIdx, toGIdxStr) {
+      const toGIdx = Number(toGIdxStr);
+      if (Number.isNaN(toGIdx) || toGIdx === fromGIdx) return;
+      const fromG = siteData.tagGroups[fromGIdx];
+      const toG = siteData.tagGroups[toGIdx];
+      if (!fromG || !toG) return;
+      const [tagObj] = fromG.tags.splice(tIdx, 1);
+      if (!Array.isArray(toG.tags)) toG.tags = [];
+      toG.tags.push(tagObj);
+      renderTagGroupsManager();
+      renderTagBanks();
+    }
+
+    function renameTagGlobally(gIdx, tIdx) {
+      const g = siteData.tagGroups[gIdx];
+      const tagObj = g && g.tags && g.tags[tIdx];
+      if (!tagObj) return;
+      const oldZh = tagObj.zh;
+      const oldEn = tagObj.en;
+      const newZh = prompt('修改标签中文名（将同步更新所有作品）：', oldZh);
+      if (newZh === null || !newZh.trim()) return;
+      const newEn = prompt('修改标签英文名（将同步更新所有作品）：', oldEn || newZh.trim());
+      if (newEn === null) return;
+      const fZh = newZh.trim();
+      const fEn = newEn.trim() || fZh;
+      tagObj.zh = fZh;
+      tagObj.en = fEn;
+      let count = 0;
+      (siteData.items || []).forEach(item => {
+        let touched = false;
+        if (item.tags && Array.isArray(item.tags.zh)) {
+          item.tags.zh = item.tags.zh.map(x => { if (x === oldZh) { touched = true; return fZh; } return x; });
+        }
+        if (item.tags && Array.isArray(item.tags.en)) {
+          item.tags.en = item.tags.en.map(x => { if (x === oldEn) { touched = true; return fEn; } return x; });
+        }
+        if (touched) count++;
+      });
+      renderTagGroupsManager();
+      renderTagBanks();
+      renderAll();
+      showStatus(`已将标签改为「${fZh} / ${fEn}」，同步更新了 ${count} 个作品`);
+    }
+
+    function deleteTagGlobally(gIdx, tIdx) {
+      const g = siteData.tagGroups[gIdx];
+      const tagObj = g && g.tags && g.tags[tIdx];
+      if (!tagObj) return;
+      if (!confirm(`确定彻底删除标签「${tagObj.zh} / ${tagObj.en}」吗？
+这会同时把它从所有已上传作品中清理掉，不再残留在筛选栏。`)) return;
+      g.tags.splice(tIdx, 1);
+      let count = 0;
+      (siteData.items || []).forEach(item => {
+        let touched = false;
+        if (item.tags && Array.isArray(item.tags.zh)) {
+          const before = item.tags.zh.length;
+          item.tags.zh = item.tags.zh.filter(x => x !== tagObj.zh && x !== tagObj.en);
+          if (item.tags.zh.length !== before) touched = true;
+        }
+        if (item.tags && Array.isArray(item.tags.en)) {
+          const before = item.tags.en.length;
+          item.tags.en = item.tags.en.filter(x => x !== tagObj.en && x !== tagObj.zh);
+          if (item.tags.en.length !== before) touched = true;
+        }
+        if (touched) count++;
+      });
+      renderTagGroupsManager();
+      renderTagBanks();
+      renderAll();
+      showStatus(`已彻底删除标签「${tagObj.zh}」，并从 ${count} 个作品中清理完毕`);
+    }
+
+    function renderTagGroupsManager() {
+      const container = document.getElementById('tag-groups-manager');
+      if (!container || !siteData) return;
+      ensureTagGroupsInitialized();
+      const groups = siteData.tagGroups || [];
+      if (groups.length === 0) {
+        container.innerHTML = '<p class="hint">暂无标签分组，请在上方新建分组。</p>';
+        return;
+      }
+      container.innerHTML = groups.map((g, gIdx) => {
+        const gTags = Array.isArray(g.tags) ? g.tags : [];
+        const groupMoveOpts = groups.map((og, oIdx) =>
+          `<option value="${oIdx}" ${oIdx === gIdx ? 'selected' : ''}>移至：${og.name?.zh || '分组'}</option>`
+        ).join('');
+        const tagsRows = gTags.length === 0
+          ? '<div style="font-size:0.8rem;color:var(--muted);padding:6px 0;">该分组下暂无标签</div>'
+          : gTags.map((t, tIdx) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);flex-wrap:wrap;">
+                <div style="font-size:0.86rem;font-weight:600;">
+                  ${t.zh} <span style="color:var(--muted);font-weight:400;">/ ${t.en || t.zh}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn" style="padding:3px 8px;font-size:0.76rem;" onclick="moveTagInGroup(${gIdx}, ${tIdx}, -1)" ${tIdx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="btn" style="padding:3px 8px;font-size:0.76rem;" onclick="moveTagInGroup(${gIdx}, ${tIdx}, 1)" ${tIdx === gTags.length - 1 ? 'disabled' : ''}>↓</button>
+                  <select style="width:auto;padding:3px 8px;font-size:0.76rem;" onchange="moveTagToAnotherGroup(${gIdx}, ${tIdx}, this.value)">${groupMoveOpts}</select>
+                  <button type="button" class="btn" style="padding:3px 9px;font-size:0.76rem;" onclick="renameTagGlobally(${gIdx}, ${tIdx})">改名</button>
+                  <button type="button" class="btn btn-danger" style="padding:3px 9px;font-size:0.76rem;" onclick="deleteTagGlobally(${gIdx}, ${tIdx})">彻底删除</button>
+                </div>
+              </div>
+            `).join('');
+
+        return `
+          <div style="border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:rgba(255,255,255,0.02);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div style="font-weight:700;font-size:0.96rem;color:var(--accent);">
+                ${g.name?.zh || '未命名分组'} <span style="color:var(--muted);font-weight:400;font-size:0.82rem;">(${g.name?.en || ''}) · ${gTags.length} 个标签</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn" style="padding:4px 9px;font-size:0.76rem;" onclick="moveTagGroup(${gIdx}, -1)" ${gIdx === 0 ? 'disabled' : ''}>分组上移 ↑</button>
+                <button type="button" class="btn" style="padding:4px 9px;font-size:0.76rem;" onclick="moveTagGroup(${gIdx}, 1)" ${gIdx === groups.length - 1 ? 'disabled' : ''}>分组下移 ↓</button>
+                <button type="button" class="btn" style="padding:4px 9px;font-size:0.76rem;" onclick="renameTagGroup(${gIdx})">重命名分组</button>
+                <button type="button" class="btn btn-danger" style="padding:4px 9px;font-size:0.76rem;" onclick="deleteTagGroup(${gIdx})">删除分组</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">${tagsRows}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="tg-add-zh-${gIdx}" type="text" placeholder="新标签中文名" style="flex:1;min-width:130px;padding:6px 10px;font-size:0.82rem;" />
+              <input id="tg-add-en-${gIdx}" type="text" placeholder="English tag name" style="flex:1;min-width:130px;padding:6px 10px;font-size:0.82rem;" />
+              <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:0.8rem;" onclick="addTagToGroup(${gIdx})">+ 添加到此分组</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function toggleExistingTag(lang, tag) {
