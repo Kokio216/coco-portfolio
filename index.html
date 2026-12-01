@@ -1522,6 +1522,25 @@
       transform-origin: var(--cover-origin, 50% 50%);
     }
 
+    .work-thumb img,
+    .modal-media-stage img,
+    .modal-thumb-item img,
+    .banner-slide img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-repeat: repeat;
+      user-select: none;
+    }
+
     .work-card:hover .work-thumb svg {
       transform: scale(1.05);
     }
@@ -3002,6 +3021,7 @@
         return `
         <div class="banner-slide ${idx === currentBannerIndex ? 'active' : ''}" data-work-id="${item.id}">
           ${visualHTML}
+          ${buildWatermarkOverlayHTML(item, 'banner')}
         </div>
       `;
       }).join('');
@@ -3622,7 +3642,7 @@
               <article id="work-card-${item.id}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" onclick="openModal('${item.id}')">
                 <div class="work-thumb">
                   ${cardThumbUrl
-                    ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" style="object-position:${item.coverPosition || '50% 50%'};--cover-origin:${item.coverPosition || '50% 50%'};--cover-scale:${Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1};" />`
+                    ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" style="object-position:${item.coverPosition || '50% 50%'};--cover-origin:${item.coverPosition || '50% 50%'};--cover-scale:${Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1};" />${buildWatermarkOverlayHTML(item, 'card')}`
                     : `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
                     <rect width="400" height="250" fill="#181a1f"/>
                     <circle cx="310" cy="70" r="85" fill="${item.color || '#2bc0a9'}" opacity="0.18"/>
@@ -3665,6 +3685,25 @@
     let modalGalleryImages = [];
     let modalGalleryIndex = 0;
     let modalCurrentTitle = '';
+    let modalCurrentItem = null;
+
+    function buildWatermarkOverlayHTML(item, mode = 'modal') {
+      if (!item || !item.watermark) return '';
+      const rawText = (item.watermarkText && item.watermarkText.trim()) || '© Coco Chen';
+      const safeText = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      const isBlack = item.watermarkColor === 'black';
+      const fill = isBlack ? 'rgba(15,17,20,0.14)' : 'rgba(255,255,255,0.16)';
+      const w = mode === 'modal' ? 230 : 155;
+      const h = mode === 'modal' ? 145 : 98;
+      const fs = mode === 'modal' ? 15 : 11;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${fill}" font-family="Inter,Noto Sans SC,sans-serif" font-size="${fs}" font-weight="600" letter-spacing="0.06em" transform="rotate(-24 ${w/2} ${h/2})">${safeText}</text></svg>`;
+      const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      return `<div class="watermark-overlay" style="background-image:url('${uri}');" aria-hidden="true"></div>`;
+    }
     let modalVideoItem = null;
     let modalVideoUseBackup = false;
 
@@ -3730,6 +3769,7 @@
         <button class="modal-close" onclick="closeModal()" style="z-index:10;">✕</button>
         ${navHTML}
         <img src="${curSrc}" alt="${modalCurrentTitle}" />
+        ${buildWatermarkOverlayHTML(modalCurrentItem, 'modal')}
       `;
 
       if (strip) {
@@ -3773,6 +3813,7 @@
       modalGalleryImages = [];
       modalGalleryIndex = 0;
       modalCurrentTitle = item.title[currentLang] || '';
+      modalCurrentItem = item;
       stage.classList.toggle('game-mode', isGame && Boolean(item.gameUrl));
 
       if (isGame && item.gameUrl) {
@@ -3839,9 +3880,22 @@
       if (strip) { strip.style.display = 'none'; strip.innerHTML = ''; }
       modalGalleryImages = [];
       modalVideoItem = null;
+      modalCurrentItem = null;
       if (modal) modal.classList.remove('open');
       document.body.style.overflow = '';
     }
+
+    // 轻度防盗：禁止作品图片右键另存与拖拽保存（不影响文字复制与页面正常交互）
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.work-thumb, .modal-media-stage, .modal-thumb-item, .banner-slide')) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('dragstart', (e) => {
+      if (e.target && e.target.tagName === 'IMG' && e.target.closest && e.target.closest('.work-thumb, .modal-media-stage, .modal-thumb-item, .banner-slide')) {
+        e.preventDefault();
+      }
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();
