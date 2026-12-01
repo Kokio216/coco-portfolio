@@ -110,6 +110,43 @@
       display: none;
     }
     .banner-crop-box.show { display: block; }
+    .cover-crop-box {
+      margin: 4px 0 14px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: none;
+    }
+    .cover-crop-box.show { display: block; }
+    .cover-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cover-preview-frame {
+      position: relative;
+      width: 240px;
+      aspect-ratio: 16 / 10;
+      background: #0d0e11;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--accent);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .cover-preview-frame:active { cursor: grabbing; }
+    .cover-preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
     .banner-preview-frame {
       position: relative;
       width: 100%;
@@ -464,7 +501,7 @@
             <div class="field">
               <label>图片 / 封面图（可直接点击右侧按钮从电脑上传）</label>
               <div class="upload-inline">
-                <input id="w-cover" type="text" placeholder="./uploads/xxx.jpg 或外部图片链接" oninput="updateBannerCropPreview()" />
+                <input id="w-cover" type="text" placeholder="./uploads/xxx.jpg 或外部图片链接" oninput="updateCoverCropPreview(); updateBannerCropPreview()" />
                 <label class="btn" style="margin:0;cursor:pointer;">
                   上传图片
                   <input type="file" accept="image/*" style="display:none;" onchange="uploadFileToGitHub(this, 'w-cover')" />
@@ -482,6 +519,35 @@
             <div class="field" id="game-url-field" style="display:none;">
               <label>小游戏试玩链接（例如 ./games/empty-space/index.html 或 itch.io 链接）</label>
               <input id="w-game" type="text" placeholder="./games/empty-space/index.html" />
+            </div>
+          </div>
+
+          <!-- 作品封面位置与大小调节（按前台卡片 16:10 比例实时预览） -->
+          <div id="cover-crop-box" class="cover-crop-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div style="font-size:0.85rem;font-weight:700;">调整作品封面构图（拖动左侧卡片预览，或滑块调节位置与缩放）</div>
+              <button type="button" class="btn btn-mini" onclick="resetCoverCrop()">重置封面居中</button>
+            </div>
+            <div class="cover-preview-wrap">
+              <div id="cover-preview-frame" class="cover-preview-frame">
+                <img id="cover-preview-img" src="" alt="" />
+                <div class="banner-guide-line banner-guide-h"></div>
+                <div class="banner-guide-line banner-guide-v"></div>
+              </div>
+              <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px;">
+                <div class="crop-slider-item">
+                  <label><span>封面左右位置 (X)</span><span id="cover-x-val">50%</span></label>
+                  <input id="w-cover-x" type="range" min="0" max="100" value="50" oninput="updateCoverCropPreview()" />
+                </div>
+                <div class="crop-slider-item">
+                  <label><span>封面上下位置 (Y)</span><span id="cover-y-val">50%</span></label>
+                  <input id="w-cover-y" type="range" min="0" max="100" value="50" oninput="updateCoverCropPreview()" />
+                </div>
+                <div class="crop-slider-item">
+                  <label><span>封面缩放比例</span><span id="cover-zoom-val">100%</span></label>
+                  <input id="w-cover-zoom" type="range" min="100" max="250" value="100" oninput="updateCoverCropPreview()" />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -543,15 +609,15 @@
             <div class="crop-sliders">
               <div class="crop-slider-item">
                 <label><span>左右位置 (X)</span><span id="crop-x-val">50%</span></label>
-                <input id="w-banner-x" type="range" min="0" max="100" value="50" oninput="updateBannerCropPreview()" />
+                <input id="w-banner-x" type="range" min="0" max="100" value="50" oninput="updateCoverCropPreview(); updateBannerCropPreview()" />
               </div>
               <div class="crop-slider-item">
                 <label><span>上下位置 (Y)</span><span id="crop-y-val">50%</span></label>
-                <input id="w-banner-y" type="range" min="0" max="100" value="50" oninput="updateBannerCropPreview()" />
+                <input id="w-banner-y" type="range" min="0" max="100" value="50" oninput="updateCoverCropPreview(); updateBannerCropPreview()" />
               </div>
               <div class="crop-slider-item">
                 <label><span>画面缩放</span><span id="crop-zoom-val">100%</span></label>
-                <input id="w-banner-zoom" type="range" min="100" max="200" value="100" oninput="updateBannerCropPreview()" />
+                <input id="w-banner-zoom" type="range" min="100" max="200" value="100" oninput="updateCoverCropPreview(); updateBannerCropPreview()" />
               </div>
             </div>
           </div>
@@ -894,7 +960,7 @@
           siteData.avatarUrl = relativePath;
           renderAdminAvatarPreview();
         }
-        if (targetInputId === 'w-cover') updateBannerCropPreview();
+        if (targetInputId === 'w-cover') { updateCoverCropPreview(); updateBannerCropPreview(); }
         showStatus(prepared.compressed
           ? `已自动高清压缩并上传成功！路径：${relativePath}`
           : `上传成功！路径已填入：${relativePath}`, 4500);
@@ -988,6 +1054,7 @@
           formGalleryImages.push(rel);
           if (!document.getElementById('w-cover').value.trim()) {
             document.getElementById('w-cover').value = rel;
+            updateCoverCropPreview();
             updateBannerCropPreview();
           }
           renderFormGallery();
@@ -1071,6 +1138,7 @@
           formGalleryImages.push(rel);
           if (!document.getElementById('w-cover').value.trim()) {
             document.getElementById('w-cover').value = rel;
+            updateCoverCropPreview();
             updateBannerCropPreview();
           }
           uploadedCount++;
@@ -1123,6 +1191,7 @@
       const url = formGalleryImages[idx];
       if (!url) return;
       document.getElementById('w-cover').value = url;
+      updateCoverCropPreview();
       updateBannerCropPreview();
       renderFormGallery();
     }
@@ -1292,6 +1361,8 @@
         month: monthVal || '',
         color: '#2bc0a9',
         coverUrl: effectiveCover,
+        coverPosition: `${document.getElementById('w-cover-x').value}% ${document.getElementById('w-cover-y').value}%`,
+        coverZoom: Number((Number(document.getElementById('w-cover-zoom').value) / 100).toFixed(2)),
         imageUrl: type === 'image' ? effectiveCover : '',
         images: finalImages,
         videoUrl: type === 'video' ? document.getElementById('w-video').value.trim() : '',
@@ -1354,6 +1425,11 @@
       document.getElementById('w-tags-en').value = (item.tags?.en || []).join(', ');
       renderTagBanks();
       document.getElementById('w-featured').checked = (siteData.featuredWorkIds || []).includes(item.id);
+      const cParts = (item.coverPosition || '50% 50%').replace(/%/g, '').trim().split(/\s+/);
+      document.getElementById('w-cover-x').value = Number.isFinite(Number(cParts[0])) ? Number(cParts[0]) : 50;
+      document.getElementById('w-cover-y').value = Number.isFinite(Number(cParts[1])) ? Number(cParts[1]) : 50;
+      document.getElementById('w-cover-zoom').value = item.coverZoom ? Math.round(Number(item.coverZoom) * 100) : 100;
+      updateCoverCropPreview();
       const posParts = (item.bannerPosition || '50% 50%').replace(/%/g, '').trim().split(/\s+/);
       document.getElementById('w-banner-x').value = Number.isFinite(Number(posParts[0])) ? Number(posParts[0]) : 50;
       document.getElementById('w-banner-y').value = Number.isFinite(Number(posParts[1])) ? Number(posParts[1]) : 50;
@@ -1379,6 +1455,7 @@
       renderFormGallery();
       renderTagBanks();
       document.getElementById('w-featured').checked = false;
+      resetCoverCrop();
       resetBannerCrop();
       toggleBannerCropBox();
     }
@@ -1388,6 +1465,62 @@
       document.getElementById('banner-crop-box').classList.toggle('show', checked);
       if (checked) updateBannerCropPreview();
     }
+
+    function resetCoverCrop() {
+      document.getElementById('w-cover-x').value = 50;
+      document.getElementById('w-cover-y').value = 50;
+      document.getElementById('w-cover-zoom').value = 100;
+      updateCoverCropPreview();
+    }
+
+    function updateCoverCropPreview() {
+      const rawUrl = document.getElementById('w-cover').value.trim();
+      const box = document.getElementById('cover-crop-box');
+      if (!box) return;
+      if (!rawUrl) {
+        box.classList.remove('show');
+        return;
+      }
+      box.classList.add('show');
+      const x = document.getElementById('w-cover-x').value;
+      const y = document.getElementById('w-cover-y').value;
+      const z = document.getElementById('w-cover-zoom').value;
+      document.getElementById('cover-x-val').textContent = x + '%';
+      document.getElementById('cover-y-val').textContent = y + '%';
+      document.getElementById('cover-zoom-val').textContent = z + '%';
+      const img = document.getElementById('cover-preview-img');
+      if (img) {
+        const src = resolvePreviewUrl(rawUrl);
+        if (img.getAttribute('src') !== src) img.src = src;
+        img.style.objectPosition = `${x}% ${y}%`;
+        img.style.transformOrigin = `${x}% ${y}%`;
+        img.style.transform = `scale(${(Number(z) / 100).toFixed(2)})`;
+      }
+    }
+
+    (function initCoverDrag() {
+      const frame = document.getElementById('cover-preview-frame');
+      if (!frame) return;
+      let dragging = false, sx = 0, sy = 0, ix = 50, iy = 50;
+      frame.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        sx = e.clientX; sy = e.clientY;
+        ix = Number(document.getElementById('w-cover-x').value);
+        iy = Number(document.getElementById('w-cover-y').value);
+        frame.setPointerCapture(e.pointerId);
+      });
+      frame.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = frame.getBoundingClientRect();
+        const dx = ((sx - e.clientX) / rect.width) * 100;
+        const dy = ((sy - e.clientY) / rect.height) * 100;
+        document.getElementById('w-cover-x').value = Math.max(0, Math.min(100, Math.round(ix + dx)));
+        document.getElementById('w-cover-y').value = Math.max(0, Math.min(100, Math.round(iy + dy)));
+        updateCoverCropPreview();
+      });
+      frame.addEventListener('pointerup', () => { dragging = false; });
+      frame.addEventListener('pointercancel', () => { dragging = false; });
+    })();
 
     function resetBannerCrop() {
       document.getElementById('w-banner-x').value = 50;

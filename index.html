@@ -1517,9 +1517,17 @@
       transition: transform 0.4s ease;
     }
 
-    .work-card:hover .work-thumb svg,
-    .work-card:hover .work-thumb img {
+    .work-thumb img {
+      transform: scale(var(--cover-scale, 1));
+      transform-origin: var(--cover-origin, 50% 50%);
+    }
+
+    .work-card:hover .work-thumb svg {
       transform: scale(1.05);
+    }
+
+    .work-card:hover .work-thumb img {
+      transform: scale(calc(var(--cover-scale, 1) * 1.05));
     }
 
     .banner-slide img {
@@ -1703,7 +1711,12 @@
     .work-desc {
       font-size: 0.83rem;
       color: var(--text-secondary);
-      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.5;
     }
 
     .work-tags {
@@ -2495,7 +2508,7 @@
   <script>
     let currentLang = 'zh';
     let currentFolderId = 'root';
-    let showAllWorks = false;
+    let showAllWorks = true;
     let currentTagFilter = '';
     let currentSearchQuery = '';
     let currentSortOrder = 'desc'; // 默认时间靠后（最新）的作品在上
@@ -3400,7 +3413,9 @@
         }
         if (queryPart) {
           const params = new URLSearchParams(queryPart);
-          showAllWorks = params.get('all') === '1';
+          showAllWorks = params.get('all') === '1' || currentFolderId === 'root';
+        } else {
+          showAllWorks = (currentFolderId === 'root');
         }
       } else {
         currentView = 'home';
@@ -3433,7 +3448,7 @@
 
     function navigateFolder(folderId) {
       currentFolderId = folderId;
-      showAllWorks = false;
+      showAllWorks = (folderId === 'root');
       syncToolbarUI();
       syncUrlHash();
       renderExplorer();
@@ -3475,7 +3490,12 @@
     }
 
     function toggleBrowseAll() {
-      showAllWorks = !showAllWorks;
+      if (!showAllWorks) {
+        showAllWorks = true;
+        currentFolderId = 'root';
+      } else {
+        showAllWorks = false;
+      }
       syncToolbarUI();
       syncUrlHash();
       renderExplorer();
@@ -3701,36 +3721,13 @@
       const worksContainer = document.getElementById('works-container');
 
       const isFiltering = Boolean(currentTagFilter || currentSearchQuery);
-      const shouldHideSubfolders = showAllWorks || (currentFolderId === 'root' && isFiltering);
 
-      if (!shouldHideSubfolders && currentFolder.children.length > 0) {
-        const cardsHTML = currentFolder.children.map(cid => {
-          const child = folderSystem[cid];
-          return `
-            <div class="folder-card" onclick="navigateFolder('${child.id}')">
-              <div class="folder-card-main">
-                <div class="folder-name">${child.name[currentLang]}</div>
-                <div class="folder-meta">${child.desc[currentLang]}</div>
-              </div>
-              <span class="folder-arrow">→</span>
-            </div>
-          `;
-        }).join('');
+      // 右侧区域不再显示文件夹卡片，只保留左侧目录导航，右侧专注展示作品
+      subContainer.style.display = 'none';
+      subContainer.innerHTML = '';
 
-        subContainer.style.display = 'block';
-        subContainer.innerHTML = `<div class="subfolders-vertical-list">${cardsHTML}</div>`;
-      } else {
-        subContainer.style.display = 'none';
-        subContainer.innerHTML = '';
-      }
-
-      const hideWorksAtRootDefault = (currentFolderId === 'root' && !showAllWorks && !isFiltering);
-
-      if (hideWorksAtRootDefault) {
-        worksContainer.style.display = 'none';
-        worksContainer.innerHTML = '';
-      } else {
-        let items = showAllWorks ? portfolioItems.slice() : getItemsInFolderTree(currentFolderId);
+      {
+        let items = (showAllWorks || currentFolderId === 'root') ? portfolioItems.slice() : getItemsInFolderTree(currentFolderId);
         if (currentTagFilter) {
           items = items.filter(i => ((i.tags && i.tags[currentLang]) || []).includes(currentTagFilter));
         }
@@ -3771,7 +3768,7 @@
               <article id="work-card-${item.id}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" onclick="openModal('${item.id}')">
                 <div class="work-thumb">
                   ${cardThumbUrl
-                    ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" />`
+                    ? `<img src="${cardThumbUrl}" alt="${item.title[currentLang] || ''}" loading="lazy" style="object-position:${item.coverPosition || '50% 50%'};--cover-origin:${item.coverPosition || '50% 50%'};--cover-scale:${Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1};" />`
                     : `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
                     <rect width="400" height="250" fill="#181a1f"/>
                     <circle cx="310" cy="70" r="85" fill="${item.color || '#2bc0a9'}" opacity="0.18"/>
