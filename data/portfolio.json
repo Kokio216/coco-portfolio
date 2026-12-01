@@ -681,42 +681,6 @@
       }
     },
     {
-      "id": "w_1796083632322",
-      "folder": "folder_1795686333483",
-      "type": "image",
-      "year": "2025",
-      "month": "09",
-      "color": "#2bc0a9",
-      "coverUrl": "./uploads/1796083522994_______.png",
-      "imageUrl": "./uploads/1796083522994_______.png",
-      "images": [],
-      "videoUrl": "",
-      "backupVideoUrl": "",
-      "gameUrl": "",
-      "bannerPosition": "50% 50%",
-      "bannerZoom": 1,
-      "title": {
-        "zh": "OC浮生",
-        "en": "OC Fusheng"
-      },
-      "desc": {
-        "zh": "",
-        "en": ""
-      },
-      "tags": {
-        "zh": [
-          "手绘",
-          "OC",
-          "Procreate"
-        ],
-        "en": [
-          "Hand-drawn",
-          "OC",
-          "Procreate"
-        ]
-      }
-    },
-    {
       "id": "w_1796083360859",
       "folder": "folder_1795684458825",
       "type": "image",
