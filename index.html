@@ -520,6 +520,42 @@
       margin-bottom: 36px;
     }
 
+    .home-featured-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      max-height: 540px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .home-featured-frame::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .home-featured-frame::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .home-featured-frame::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .home-featured-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flat-subcat-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
     .home-section-head {
       display: flex;
       align-items: center;
@@ -2485,16 +2521,21 @@
         </div>
       </div>
 
-      <!-- 首页精选作品板块（自动展示打上「精选作品」标签或设为精选的作品） -->
+      <!-- 首页精选作品板块（仅展示打上「精选作品」标签的作品，带独立排序与一行半高度滚动框） -->
       <section id="home-featured-section" class="home-featured-section" style="display:none;">
         <div class="home-section-head">
           <div class="home-section-title-wrap">
             <span class="home-section-dot"></span>
             <h2 class="home-section-title" id="home-featured-title">精选作品</h2>
           </div>
-          <button type="button" class="home-section-more" id="home-featured-more" onclick="switchView('portfolio')">查看全部作品 →</button>
+          <div class="home-featured-actions">
+            <button type="button" class="home-section-more" id="home-featured-sort-btn" onclick="cycleHomeFeaturedSort()">排序：默认精选序</button>
+            <button type="button" class="home-section-more" id="home-featured-more" onclick="switchView('portfolio')">查看全部作品 →</button>
+          </div>
         </div>
-        <div id="home-featured-grid" class="works-grid"></div>
+        <div class="home-featured-frame">
+          <div id="home-featured-grid" class="works-grid"></div>
+        </div>
       </section>
 
       <!-- 首页主体区：个人简介与软件工具双栏卡片 -->
@@ -2640,7 +2681,7 @@
           </div>
         </div>
         <!-- 二级子目录胶囊（仅当当前一级分类含子文件夹时自动出现） -->
-        <div class="flat-subcat-pills" id="flat-subcat-pills" style="display:none;"></div>
+        <div class="flat-subcat-rows" id="flat-subcat-rows" style="display:none;"></div>
       </div>
 
       <div class="explorer-layout">
@@ -2732,6 +2773,9 @@
         homeFeaturedMore: '查看全部作品 →',
         flatAllTab: '全部作品',
         flatSubAll: '全部',
+        featuredSortCustom: '排序：精选自定义',
+        featuredSortNewest: '排序：最新优先',
+        featuredSortOldest: '排序：最早优先',
         card2Title: '可承接的工作类型',
         card2Body: `
           <ul class="work-list">
@@ -2862,6 +2906,9 @@
         homeFeaturedMore: 'View All Works →',
         flatAllTab: 'All Works',
         flatSubAll: 'All',
+        featuredSortCustom: 'Sort: Curated',
+        featuredSortNewest: 'Sort: Newest',
+        featuredSortOldest: 'Sort: Oldest',
         card2Title: 'Available Services',
         card2Body: `
           <ul class="work-list">
@@ -3053,6 +3100,8 @@
     // ================= 作品集顶部精选轮播 Banner 逻辑 =================
     let featuredWorkIds = [];
     let tagGroups = [];
+    let featuredShowcaseOrder = [];
+    let homeFeaturedSortMode = 'custom'; // 'custom' | 'desc' | 'asc'
     let currentBannerIndex = 0;
     let bannerTimer = null;
 
@@ -3735,11 +3784,26 @@
     // 渲染右侧子文件夹与作品展示区
     function isWorkFeatured(item) {
       if (!item) return false;
-      if (featuredWorkIds.includes(item.id)) return true;
       const zhTags = (item.tags && item.tags.zh) || [];
       const enTags = (item.tags && item.tags.en) || [];
       return zhTags.some(t => ['精选作品', '精选'].includes(String(t).trim())) ||
              enTags.some(t => ['featured', 'featured works'].includes(String(t).trim().toLowerCase()));
+    }
+
+    function updateHomeFeaturedSortBtn() {
+      const btn = document.getElementById('home-featured-sort-btn');
+      if (!btn) return;
+      const t = i18n[currentLang];
+      if (homeFeaturedSortMode === 'desc') btn.textContent = t.featuredSortNewest;
+      else if (homeFeaturedSortMode === 'asc') btn.textContent = t.featuredSortOldest;
+      else btn.textContent = t.featuredSortCustom;
+    }
+
+    function cycleHomeFeaturedSort() {
+      const modes = ['custom', 'desc', 'asc'];
+      const nextIdx = (modes.indexOf(homeFeaturedSortMode) + 1) % modes.length;
+      homeFeaturedSortMode = modes[nextIdx];
+      renderHomeFeaturedWorks();
     }
 
     function buildSingleWorkCardHTML(item, highlightWorkId = null) {
@@ -3786,12 +3850,30 @@
       const section = document.getElementById('home-featured-section');
       const grid = document.getElementById('home-featured-grid');
       if (!section || !grid) return;
-      const featured = portfolioItems.filter(isWorkFeatured);
+      updateHomeFeaturedSortBtn();
+
+      let featured = portfolioItems.filter(isWorkFeatured);
       if (featured.length === 0) {
         section.style.display = 'none';
         grid.innerHTML = '';
         return;
       }
+
+      if (homeFeaturedSortMode === 'desc') {
+        featured = featured.slice().sort((a, b) => parseDateSortKey(b) - parseDateSortKey(a));
+      } else if (homeFeaturedSortMode === 'asc') {
+        featured = featured.slice().sort((a, b) => parseDateSortKey(a) - parseDateSortKey(b));
+      } else if (Array.isArray(featuredShowcaseOrder) && featuredShowcaseOrder.length > 0) {
+        featured = featured.slice().sort((a, b) => {
+          const ia = featuredShowcaseOrder.indexOf(a.id);
+          const ib = featuredShowcaseOrder.indexOf(b.id);
+          if (ia === -1 && ib === -1) return parseDateSortKey(b) - parseDateSortKey(a);
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        });
+      }
+
       section.style.display = 'block';
       grid.innerHTML = featured.map(item => buildSingleWorkCardHTML(item)).join('');
     }
@@ -3830,11 +3912,12 @@
 
     function renderFlatCategoryNav() {
       const tabsEl = document.getElementById('flat-cat-tabs');
-      const subEl = document.getElementById('flat-subcat-pills');
-      if (!tabsEl || !subEl) return;
+      const subRowsEl = document.getElementById('flat-subcat-rows');
+      if (!tabsEl || !subRowsEl) return;
       const t = i18n[currentLang];
       const topIds = (folderSystem.root && Array.isArray(folderSystem.root.children)) ? folderSystem.root.children : [];
-      const activeTopId = (showAllWorks || currentFolderId === 'root') ? 'root' : getTopLevelCategoryForFolder(currentFolderId);
+      const activePath = (showAllWorks || currentFolderId === 'root') ? ['root'] : getFolderPath(currentFolderId);
+      const activeTopId = activePath.length > 1 ? activePath[1] : 'root';
 
       tabsEl.innerHTML = `
         <button type="button" class="flat-cat-tab ${activeTopId === 'root' ? 'active' : ''}" onclick="selectFlatCategory('root')">${t.flatAllTab}</button>
@@ -3845,22 +3928,35 @@
         }).join('')}
       `;
 
-      const topFolder = activeTopId !== 'root' ? folderSystem[activeTopId] : null;
-      const childIds = (topFolder && Array.isArray(topFolder.children)) ? topFolder.children : [];
-      if (childIds.length > 0) {
-        subEl.style.display = 'flex';
-        subEl.innerHTML = `
-          <button type="button" class="flat-subcat-pill ${currentFolderId === activeTopId ? 'active' : ''}" onclick="selectFlatCategory('${activeTopId}')">${t.flatSubAll}</button>
-          ${childIds.map(cid => {
-            const cf = folderSystem[cid];
-            if (!cf) return '';
-            const isActiveSub = currentFolderId === cid || getFolderPath(currentFolderId).includes(cid);
-            return `<button type="button" class="flat-subcat-pill ${isActiveSub ? 'active' : ''}" onclick="selectFlatCategory('${cid}')">${cf.name[currentLang] || cf.name.zh}</button>`;
-          }).join('')}
-        `;
+      // 逐层向下检测：只要当前选中的目录还有子目录，就继续展开下一行子 Tab（支持任意多层）
+      const rowsHTML = [];
+      for (let depth = 1; depth < activePath.length; depth++) {
+        const parentId = activePath[depth];
+        const parentFolder = folderSystem[parentId];
+        const childIds = (parentFolder && Array.isArray(parentFolder.children)) ? parentFolder.children : [];
+        if (childIds.length === 0) break;
+
+        const nextActiveId = activePath[depth + 1] || null;
+        rowsHTML.push(`
+          <div class="flat-subcat-pills">
+            <button type="button" class="flat-subcat-pill ${currentFolderId === parentId ? 'active' : ''}" onclick="selectFlatCategory('${parentId}')">${t.flatSubAll}</button>
+            ${childIds.map(cid => {
+              const cf = folderSystem[cid];
+              if (!cf) return '';
+              const isActiveSub = (currentFolderId === cid) || (nextActiveId === cid);
+              const hasGrandChildren = Array.isArray(cf.children) && cf.children.length > 0;
+              return `<button type="button" class="flat-subcat-pill ${isActiveSub ? 'active' : ''}" onclick="selectFlatCategory('${cid}')">${cf.name[currentLang] || cf.name.zh}${hasGrandChildren ? ' ▾' : ''}</button>`;
+            }).join('')}
+          </div>
+        `);
+      }
+
+      if (rowsHTML.length > 0) {
+        subRowsEl.style.display = 'flex';
+        subRowsEl.innerHTML = rowsHTML.join('');
       } else {
-        subEl.style.display = 'none';
-        subEl.innerHTML = '';
+        subRowsEl.style.display = 'none';
+        subRowsEl.innerHTML = '';
       }
     }
 
@@ -4230,6 +4326,7 @@
         if (Array.isArray(data.items)) portfolioItems = data.items;
         if (Array.isArray(data.featuredWorkIds)) featuredWorkIds = data.featuredWorkIds;
         if (Array.isArray(data.tagGroups)) tagGroups = data.tagGroups;
+        if (Array.isArray(data.featuredShowcaseOrder)) featuredShowcaseOrder = data.featuredShowcaseOrder;
         restoreStateFromUrl();
         applyLanguage();
         applyCurrentViewUI(false);

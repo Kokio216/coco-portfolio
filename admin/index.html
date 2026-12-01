@@ -904,6 +904,25 @@
         <div class="card">
           <div id="tag-groups-manager" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <h2 style="margin:0;">首页「精选作品」独立排序（仅包含打了「精选作品 / Featured」标签的作品）</h2>
+            <span style="font-size:0.78rem;color:var(--muted);">拖拽 ⋮⋮ 或点 ↑↓ 调整首页展示先后顺序</span>
+          </div>
+          <div id="featured-order-manager" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">顶部 Banner 轮播统一管理</h2>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">批量勾选哪些作品进入顶部 Banner 轮播，拖拽 ⋮⋮ 调整轮播顺序，或一键直达编辑 Banner 裁切图</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-batch-banner" onclick="openBatchBannerModal()">批量选择 Banner 作品 (0)</button>
+          </div>
+          <div id="banner-works-manager" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
       </section>
 
       <section id="panel-links" class="panel">
@@ -1864,6 +1883,7 @@
     }
 
     // ================= 批量给多个已有作品打标 =================
+    let batchModalMode = 'tag'; // 'tag' | 'banner'
     let batchTagTarget = null;
     let batchSelectedIds = new Set();
 
@@ -1877,10 +1897,23 @@
       return (siteData.items || []).filter(item => itemHasTagPair(item, zh, en)).length;
     }
 
+    function openBatchBannerModal() {
+      if (!siteData) return;
+      batchModalMode = 'banner';
+      batchTagTarget = null;
+      batchSelectedIds = new Set(Array.isArray(siteData.featuredWorkIds) ? siteData.featuredWorkIds : []);
+      document.getElementById('batch-modal-title').textContent = '批量选择顶部 Banner 轮播作品';
+      const searchEl = document.getElementById('batch-work-search');
+      if (searchEl) searchEl.value = '';
+      renderBatchTagWorkList();
+      document.getElementById('batch-tag-modal').classList.add('open');
+    }
+
     function openBatchTagModal(gIdx, tIdx) {
       const g = siteData.tagGroups[gIdx];
       const tagObj = g && g.tags && g.tags[tIdx];
       if (!tagObj) return;
+      batchModalMode = 'tag';
       batchTagTarget = { zh: tagObj.zh, en: tagObj.en || tagObj.zh };
       batchSelectedIds = new Set(
         (siteData.items || [])
@@ -1953,7 +1986,22 @@
     }
 
     function applyBatchTagSelection() {
-      if (!batchTagTarget || !siteData) return;
+      if (!siteData) return;
+      if (batchModalMode === 'banner') {
+        const prev = Array.isArray(siteData.featuredWorkIds) ? siteData.featuredWorkIds : [];
+        // Preserve existing order for kept items, append newly selected items
+        const next = prev.filter(id => batchSelectedIds.has(id));
+        (siteData.items || []).forEach(item => {
+          if (batchSelectedIds.has(item.id) && !next.includes(item.id)) next.push(item.id);
+        });
+        siteData.featuredWorkIds = next;
+        closeBatchTagModal();
+        renderBannerWorksManager();
+        renderWorksListOnly();
+        showStatus(`已更新顶部 Banner 列表（共 ${next.length} 个作品），记得点右上角「保存到线上网站」`);
+        return;
+      }
+      if (!batchTagTarget) return;
       const { zh, en } = batchTagTarget;
       let addedCount = 0;
       let removedCount = 0;
@@ -1980,7 +2028,204 @@
       showStatus(`批量更新完成（新增 ${addedCount} 个，移除 ${removedCount} 个），请点右上角「保存到线上网站」`);
     }
 
+    function isItemTaggedFeatured(item) {
+      if (!item) return false;
+      const zhs = (item.tags && item.tags.zh) || [];
+      const ens = (item.tags && item.tags.en) || [];
+      return zhs.some(t => ['精选作品', '精选'].includes(String(t).trim())) ||
+             ens.some(t => ['featured', 'featured works'].includes(String(t).trim().toLowerCase()));
+    }
+
+    function getOrderedFeaturedShowcaseItems() {
+      if (!siteData) return [];
+      const tagged = (siteData.items || []).filter(isItemTaggedFeatured);
+      if (!Array.isArray(siteData.featuredShowcaseOrder)) siteData.featuredShowcaseOrder = [];
+      const taggedIds = new Set(tagged.map(i => i.id));
+      // Keep valid ordered IDs, append newly tagged ones
+      const cleanOrder = siteData.featuredShowcaseOrder.filter(id => taggedIds.has(id));
+      tagged.forEach(i => { if (!cleanOrder.includes(i.id)) cleanOrder.push(i.id); });
+      siteData.featuredShowcaseOrder = cleanOrder;
+      return cleanOrder.map(id => tagged.find(i => i.id === id)).filter(Boolean);
+    }
+
+    let draggedFeaturedIdx = null;
+    function onFeatOrderDragStart(e, idx) {
+      draggedFeaturedIdx = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      const row = e.currentTarget;
+      setTimeout(() => row && row.classList.add('dragging'), 0);
+    }
+    function onFeatOrderDragEnd() {
+      draggedFeaturedIdx = null;
+      document.querySelectorAll('#featured-order-manager .tag-item-row').forEach(el => el.classList.remove('dragging', 'drag-over'));
+    }
+    function onFeatOrderDragOver(e) {
+      if (draggedFeaturedIdx === null) return;
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+    function onFeatOrderDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+    function onFeatOrderDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (draggedFeaturedIdx === null || draggedFeaturedIdx === targetIdx) return;
+      const arr = siteData.featuredShowcaseOrder;
+      const [moved] = arr.splice(draggedFeaturedIdx, 1);
+      const insertAt = draggedFeaturedIdx < targetIdx ? Math.max(0, targetIdx - 1) : targetIdx;
+      arr.splice(insertAt, 0, moved);
+      draggedFeaturedIdx = null;
+      renderFeaturedOrderManager();
+      renderBannerWorksManager();
+      showStatus('已调整首页精选作品顺序，记得点右上角「保存到线上网站」');
+    }
+    function moveFeaturedShowcaseItem(idx, dir) {
+      const arr = siteData.featuredShowcaseOrder || [];
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderFeaturedOrderManager();
+    }
+
+    let draggedBannerIdx = null;
+    function onBannerMgrDragStart(e, idx) {
+      draggedBannerIdx = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      const row = e.currentTarget;
+      setTimeout(() => row && row.classList.add('dragging'), 0);
+    }
+    function onBannerMgrDragEnd() {
+      draggedBannerIdx = null;
+      document.querySelectorAll('#banner-works-manager .tag-item-row').forEach(el => el.classList.remove('dragging', 'drag-over'));
+    }
+    function onBannerMgrDragOver(e) {
+      if (draggedBannerIdx === null) return;
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+    function onBannerMgrDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+    function onBannerMgrDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (draggedBannerIdx === null || draggedBannerIdx === targetIdx) return;
+      const arr = siteData.featuredWorkIds || [];
+      const [moved] = arr.splice(draggedBannerIdx, 1);
+      const insertAt = draggedBannerIdx < targetIdx ? Math.max(0, targetIdx - 1) : targetIdx;
+      arr.splice(insertAt, 0, moved);
+      draggedBannerIdx = null;
+      renderBannerWorksManager();
+      showStatus('已调整顶部 Banner 轮播顺序，记得点右上角「保存到线上网站」');
+    }
+    function moveBannerWorkItem(idx, dir) {
+      const arr = siteData.featuredWorkIds || [];
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderBannerWorksManager();
+    }
+    function removeBannerWorkItem(workId) {
+      siteData.featuredWorkIds = (siteData.featuredWorkIds || []).filter(id => id !== workId);
+      renderBannerWorksManager();
+      renderWorksListOnly();
+      showStatus('已移出顶部 Banner');
+    }
+    function quickEditBannerWork(workId) {
+      switchTab('works', document.getElementById('tab-btn-works'));
+      editWork(workId);
+      setTimeout(() => {
+        const cropBox = document.getElementById('banner-crop-box');
+        if (cropBox) {
+          cropBox.classList.add('show');
+          updateBannerCropPreview();
+          cropBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 120);
+    }
+
+    function renderBannerWorksManager() {
+      const el = document.getElementById('banner-works-manager');
+      const btn = document.getElementById('btn-batch-banner');
+      if (!el || !siteData) return;
+      const ids = Array.isArray(siteData.featuredWorkIds) ? siteData.featuredWorkIds : [];
+      const list = ids.map(id => (siteData.items || []).find(i => i.id === id)).filter(Boolean);
+      if (btn) btn.textContent = `批量选择 Banner 作品 (${list.length})`;
+      if (list.length === 0) {
+        el.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:10px;border:1px dashed var(--border);border-radius:8px;">当前还没有作品放入顶部 Banner 轮播，点击右上角「批量选择 Banner 作品」即可快速勾选。</div>';
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => {
+        const thumb = item.coverUrl || item.imageUrl;
+        const folderName = siteData.folders[item.folder]?.name?.zh || item.folder;
+        return `
+          <div class="tag-item-row"
+               draggable="true"
+               ondragstart="onBannerMgrDragStart(event, ${idx})"
+               ondragend="onBannerMgrDragEnd()"
+               ondragover="onBannerMgrDragOver(event)"
+               ondragleave="onBannerMgrDragLeave(event)"
+               ondrop="onBannerMgrDrop(event, ${idx})">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="tag-drag-handle" title="拖拽调整轮播顺序">⋮⋮</span>
+              <span style="font-size:0.78rem;font-weight:700;color:var(--accent);min-width:22px;">#${idx + 1}</span>
+              <div class="thumb-mini" style="width:52px;height:30px;">${thumb ? `<img src="../${thumb.replace(/^\.\//, '')}" style="object-position:${item.bannerPosition || '50% 50%'};" />` : ''}</div>
+              <div style="min-width:0;">
+                <div style="font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title?.zh || item.title?.en || ''}</div>
+                <div style="font-size:0.74rem;color:var(--muted);">${folderName} · 选区 ${item.bannerPosition || '50% 50%'} · 缩放 ${Math.round((Number(item.bannerZoom) || 1) * 100)}%</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" style="padding:3px 10px;font-size:0.75rem;" onclick="quickEditBannerWork('${item.id}')">编辑 Banner 图 ↗</button>
+              <button type="button" class="btn" style="padding:3px 7px;font-size:0.74rem;" onclick="moveBannerWorkItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn" style="padding:3px 7px;font-size:0.74rem;" onclick="moveBannerWorkItem(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-danger" style="padding:3px 8px;font-size:0.74rem;" onclick="removeBannerWorkItem('${item.id}')">移出</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFeaturedOrderManager() {
+      const el = document.getElementById('featured-order-manager');
+      if (!el || !siteData) return;
+      const list = getOrderedFeaturedShowcaseItems();
+      if (list.length === 0) {
+        el.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:10px;border:1px dashed var(--border);border-radius:8px;">当前还没有作品打上「精选作品 / Featured」标签。你可以在上方点「精选作品」右侧的「批量打标」快速勾选。</div>';
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => {
+        const thumb = item.coverUrl || item.imageUrl;
+        const folderName = siteData.folders[item.folder]?.name?.zh || item.folder;
+        return `
+          <div class="tag-item-row"
+               draggable="true"
+               ondragstart="onFeatOrderDragStart(event, ${idx})"
+               ondragend="onFeatOrderDragEnd()"
+               ondragover="onFeatOrderDragOver(event)"
+               ondragleave="onFeatOrderDragLeave(event)"
+               ondrop="onFeatOrderDrop(event, ${idx})">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="tag-drag-handle" title="拖拽调整顺序">⋮⋮</span>
+              <span style="font-size:0.78rem;font-weight:700;color:var(--accent);min-width:22px;">#${idx + 1}</span>
+              <div class="thumb-mini" style="width:46px;height:30px;">${thumb ? `<img src="../${thumb.replace(/^\.\//, '')}" />` : ''}</div>
+              <div style="min-width:0;">
+                <div style="font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title?.zh || item.title?.en || ''}</div>
+                <div style="font-size:0.74rem;color:var(--muted);">${folderName} · ${item.year || ''}${item.month ? '.' + String(item.month).padStart(2, '0') : ''}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="btn" style="padding:3px 8px;font-size:0.74rem;" onclick="moveFeaturedShowcaseItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn" style="padding:3px 8px;font-size:0.74rem;" onclick="moveFeaturedShowcaseItem(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderTagGroupsManager() {
+      renderFeaturedOrderManager();
       const container = document.getElementById('tag-groups-manager');
       if (!container || !siteData) return;
       ensureTagGroupsInitialized();
