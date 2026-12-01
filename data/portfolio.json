@@ -469,6 +469,8 @@
       "month": "",
       "color": "#2bc0a9",
       "coverUrl": "./uploads/1796086920271_Black_Iris____2_p03.jpg",
+      "coverPosition": "69% 2%",
+      "coverZoom": 1.6,
       "imageUrl": "./uploads/1796086920271_Black_Iris____2_p03.jpg",
       "images": [
         "./uploads/1796086920271_Black_Iris____2_p01.jpg",
@@ -819,6 +821,8 @@
       "month": "02",
       "color": "#2bc0a9",
       "coverUrl": "./uploads/1796084682761______design.jpg",
+      "coverPosition": "50% 23%",
+      "coverZoom": 1,
       "imageUrl": "./uploads/1796084682761______design.jpg",
       "images": [],
       "videoUrl": "",
