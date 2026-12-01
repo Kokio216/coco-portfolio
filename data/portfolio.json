@@ -481,10 +481,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -523,10 +525,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -799,10 +803,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -836,10 +842,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -873,10 +881,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -910,10 +920,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -947,10 +959,12 @@
       },
       "tags": {
         "zh": [
-          "OC"
+          "OC",
+          "角色设计"
         ],
         "en": [
-          "OC"
+          "OC",
+          "Character Design"
         ]
       }
     },
@@ -983,8 +997,12 @@
         "en": ""
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "场景"
+        ],
+        "en": [
+          "Layout"
+        ]
       }
     },
     {
@@ -1171,8 +1189,14 @@
         "en": ""
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1231,8 +1255,14 @@
         "en": ""
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1258,8 +1288,14 @@
         "en": ""
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1285,8 +1321,14 @@
         "en": ""
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1312,8 +1354,14 @@
         "en": "Alexander"
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1339,8 +1387,14 @@
         "en": "for my original character Alexander"
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1367,10 +1421,14 @@
       },
       "tags": {
         "zh": [
-          "动态分镜"
+          "动态分镜",
+          "动画",
+          "逐帧"
         ],
         "en": [
-          "Animatic"
+          "Animatic",
+          "Animation",
+          "Frame-by-frame"
         ]
       }
     },
@@ -1397,8 +1455,14 @@
         "en": "All done by me. Different animation principles and walk cycle."
       },
       "tags": {
-        "zh": [],
-        "en": []
+        "zh": [
+          "动画",
+          "逐帧"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame"
+        ]
       }
     },
     {
@@ -1425,10 +1489,14 @@
       },
       "tags": {
         "zh": [
-          "绑定"
+          "绑定",
+          "动画",
+          "逐帧"
         ],
         "en": [
-          "Rigging"
+          "Rigging",
+          "Animation",
+          "Frame-by-frame"
         ]
       }
     },
@@ -1457,11 +1525,13 @@
       "tags": {
         "zh": [
           "Spine",
-          "骨骼绑定"
+          "骨骼绑定",
+          "动画"
         ],
         "en": [
           "Spine",
-          "Rigging"
+          "Rigging",
+          "Animation"
         ]
       }
     },
@@ -1492,11 +1562,15 @@
       "tags": {
         "zh": [
           "Live2D",
-          "角色设计"
+          "角色设计",
+          "动画",
+          "绑定"
         ],
         "en": [
           "Live2D",
-          "Character Design"
+          "Character Design",
+          "Animation",
+          "Rigging"
         ]
       }
     }
