@@ -304,6 +304,133 @@
   },
   "items": [
     {
+      "id": "w_1796086977042",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2025",
+      "month": "",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796086920271_Black_Iris____2_p03.jpg",
+      "imageUrl": "./uploads/1796086920271_Black_Iris____2_p03.jpg",
+      "images": [
+        "./uploads/1796086920271_Black_Iris____2_p01.jpg",
+        "./uploads/1796086920271_Black_Iris____2_p02.jpg",
+        "./uploads/1796086920271_Black_Iris____2_p03.jpg",
+        "./uploads/1796086920271_Black_Iris____2_p04.jpg",
+        "./uploads/1796086920271_Black_Iris____2_p05.jpg",
+        "./uploads/1796086920271_Black_Iris____2_p06.jpg",
+        "./uploads/1796086920271_Black_Iris____2_p07.jpg"
+      ],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "Black Iris 角色设计",
+        "en": "Black Iris Character Designs"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "Procreate",
+          "OC"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Design",
+          "Procreate",
+          "OC"
+        ]
+      }
+    },
+    {
+      "id": "w_1796086912382",
+      "folder": "folder_1795686300540",
+      "type": "image",
+      "year": "2025",
+      "month": "09",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796086840400_Black_Iris__Vesper_p01.jpg",
+      "imageUrl": "./uploads/1796086840400_Black_Iris__Vesper_p01.jpg",
+      "images": [
+        "./uploads/1796086840400_Black_Iris__Vesper_p01.jpg",
+        "./uploads/1796086840400_Black_Iris__Vesper_p02.jpg",
+        "./uploads/1796086840400_Black_Iris__Vesper_p03.jpg",
+        "./uploads/1796086840400_Black_Iris__Vesper_p04.jpg"
+      ],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "Black Iris: Vesper 角色设计",
+        "en": "Black Iris: Vesper Character Design"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "Procreate",
+          "OC"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Design",
+          "Procreate",
+          "OC"
+        ]
+      }
+    },
+    {
+      "id": "w_1796086832720",
+      "folder": "folder_1795686366101",
+      "type": "image",
+      "year": "2026",
+      "month": "10",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796086790072________.png",
+      "imageUrl": "./uploads/1796086790072________.png",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "咖啡厅室内设计",
+        "en": "Cafe Interior Design"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "手绘",
+          "设计",
+          "场景",
+          "PS"
+        ],
+        "en": [
+          "Hand-drawn",
+          "Design",
+          "Layout",
+          "Photoshop"
+        ]
+      }
+    },
+    {
       "id": "w_1796086720645",
       "folder": "folder_1795684458825",
       "type": "image",
