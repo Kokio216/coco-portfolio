@@ -123,18 +123,18 @@
 
     .brand-email {
       display: inline-flex;
-      flex-direction: column;
+      align-items: flex-start;
       gap: 2px;
       font-size: 0.77rem;
-      line-height: 1.3;
+      line-height: 1.32;
       font-weight: 400;
       color: var(--text-secondary);
       opacity: 0.88;
       letter-spacing: 0.01em;
     }
-    .brand-email-row {
+    .brand-email-list {
       display: inline-flex;
-      align-items: center;
+      flex-direction: column;
       gap: 2px;
     }
 
@@ -2388,8 +2388,11 @@
         <span>Coco's Portfolio</span>
       </div>
       <span class="brand-email">
-        <span class="brand-email-row"><span id="brand-email-prefix">个人邮箱：</span><a href="mailto:cocochen0216@163.com">cocochen0216@163.com</a></span>
-        <span class="brand-email-row"><a href="mailto:cyxcocochen@gmail.com">cyxcocochen@gmail.com</a></span>
+        <span id="brand-email-prefix">个人邮箱：</span>
+        <span class="brand-email-list">
+          <a href="mailto:cocochen0216@163.com">cocochen0216@163.com</a>
+          <a href="mailto:cyxcocochen@gmail.com">cyxcocochen@gmail.com</a>
+        </span>
       </span>
     </div>
 
@@ -3229,6 +3232,7 @@
       currentSearchQuery = '';
       syncToolbarUI();
 
+      syncUrlHash();
       renderExplorer(targetWorkId);
       openModal(targetWorkId);
     }
@@ -3820,7 +3824,7 @@
         currentFolderId = folderId;
         showAllWorks = false;
       }
-      syncUrlState();
+      syncUrlHash();
       renderExplorer();
     }
 

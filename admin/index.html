@@ -389,6 +389,24 @@
       .grid-2, .grid-3, .grid-4, .crop-sliders { grid-template-columns: 1fr; }
     }
 
+    /* 统一所有输入框与下拉框深色样式（包括工具栏与标签管理内联输入框） */
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
     /* 精简折叠态 GitHub 连接栏 */
     #auth-card.collapsed {
       padding: 12px 18px;
@@ -1228,6 +1246,7 @@
       if (targetBtn) targetBtn.classList.add('active');
       const targetPanel = document.getElementById(`panel-${valid}`);
       if (targetPanel) targetPanel.classList.add('active');
+      if (valid === 'tags' && typeof renderTagGroupsManager === 'function') renderTagGroupsManager();
       try {
         sessionStorage.setItem('coco_admin_tab', valid);
         if (updateHash && window.location.hash !== `#${valid}`) {
@@ -1512,7 +1531,6 @@
     function importTagsFromWorks() {
       ensureTagGroupsInitialized();
       const added = syncExistingWorkTagsIntoGroup('tg_imported');
-      renderTagGroupsManager();
       renderTagGroupsManager();
       renderTagBanks();
       showStatus(added > 0 ? `已导入 ${added} 个未归类标签，记得点击右上角「保存到线上网站」` : '当前作品里的标签已全部在分组中');
@@ -2142,6 +2160,7 @@
       renderAdminAvatarPreview();
       document.getElementById('link-showreel').value = siteData.showreelUrl || '';
       document.getElementById('link-resume').value = siteData.resumePdfUrl || '';
+      renderTagGroupsManager();
       renderTagBanks();
     }
 
