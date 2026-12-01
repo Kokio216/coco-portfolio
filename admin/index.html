@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <style>
     :root {
       --bg: #16171a;
@@ -488,13 +489,19 @@
           <div id="gallery-manager-box" class="gallery-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <div>
-                <div style="font-size:0.86rem;font-weight:700;">多图作品画廊（可选：支持一次选择多张图片上传）</div>
-                <div style="font-size:0.76rem;color:var(--muted);">单张图片只需用上方封面图即可；如果这一件作品包含多张设定图/分镜图，可在此批量上传。</div>
+                <div style="font-size:0.86rem;font-weight:700;">多图作品画廊（支持批量传图，或导入 PDF 自动拆分为多张高清图）</div>
+                <div style="font-size:0.76rem;color:var(--muted);">上传或拆图后，点击下方任意缩略图的「封面」按钮即可将其设为作品封面，也可自由调顺序或删页。</div>
               </div>
-              <label class="btn btn-primary" style="margin:0;cursor:pointer;padding:6px 12px;font-size:0.8rem;">
-                + 批量上传多张图片
-                <input type="file" accept="image/*" multiple style="display:none;" onchange="uploadMultipleImagesToGitHub(this)" />
-              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <label class="btn btn-primary" style="margin:0;cursor:pointer;padding:6px 12px;font-size:0.8rem;">
+                  + 批量上传多张图片
+                  <input type="file" accept="image/*" multiple style="display:none;" onchange="uploadMultipleImagesToGitHub(this)" />
+                </label>
+                <label class="btn" style="margin:0;cursor:pointer;padding:6px 12px;font-size:0.8rem;border-color:var(--accent);color:var(--accent);">
+                  + 导入 PDF 自动拆图
+                  <input type="file" accept="application/pdf" style="display:none;" onchange="uploadPdfAsImagesToGitHub(this)" />
+                </label>
+              </div>
             </div>
             <div id="gallery-preview-grid" class="gallery-grid"></div>
           </div>
@@ -927,6 +934,92 @@
       }
       inputEl.value = '';
       showStatus(`已完成 ${files.length} 张图片上传！记得点「添加到作品列表」并保存到线上。`, 4500);
+    }
+
+    async function uploadPdfAsImagesToGitHub(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const { owner, repo, token } = getAuth();
+      if (!owner || !repo || !token) {
+        showStatus('请先连接 GitHub 仓库再导入 PDF');
+        inputEl.value = '';
+        return;
+      }
+      if (!window.pdfjsLib) {
+        showStatus('PDF 解析组件尚未加载完成，请稍后重试或刷新页面', 5000);
+        inputEl.value = '';
+        return;
+      }
+
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        showStatus(`正在解析 PDF：${file.name} ...`, 20000);
+        const arrayBuf = await file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuf }).promise;
+        const totalPages = pdfDoc.numPages;
+
+        if (totalPages > 20 && !confirm(`这份 PDF 一共有 ${totalPages} 页，每页会拆成 1 张高清图并上传。确认继续吗？`)) {
+          inputEl.value = '';
+          return;
+        }
+
+        const baseStamp = Date.now();
+        const safeBase = file.name.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 24) || 'pdf';
+        let uploadedCount = 0;
+
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+          showStatus(`正在拆分并上传第 ${pageNum} / ${totalPages} 页 ...`, 30000);
+          const page = await pdfDoc.getPage(pageNum);
+          const baseVp = page.getViewport({ scale: 1 });
+          const maxEdge = Math.max(baseVp.width, baseVp.height);
+          const scale = Math.min(2.0, Math.max(1.2, 1800 / maxEdge));
+          const viewport = page.getViewport({ scale });
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          const base64Data = dataUrl.split(',')[1];
+
+          const pageTag = String(pageNum).padStart(2, '0');
+          const fileName = `${baseStamp}_${safeBase}_p${pageTag}.jpg`;
+          const path = `uploads/${fileName}`;
+
+          const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload PDF page ${pageNum}/${totalPages} (${fileName})`,
+              content: base64Data
+            })
+          });
+          if (!res.ok) throw new Error(`第 ${pageNum} 页上传失败`);
+
+          const rel = `./${path}`;
+          formGalleryImages.push(rel);
+          if (!document.getElementById('w-cover').value.trim()) {
+            document.getElementById('w-cover').value = rel;
+            updateBannerCropPreview();
+          }
+          uploadedCount++;
+          renderFormGallery();
+        }
+
+        showStatus(`PDF 已成功拆分为 ${uploadedCount} 张图片！可点击任意一张的「封面」设为封面，别忘了保存。`, 6000);
+      } catch (err) {
+        showStatus('PDF 拆图出错：' + err.message, 6000);
+      } finally {
+        inputEl.value = '';
+      }
     }
 
     function renderFormGallery() {
