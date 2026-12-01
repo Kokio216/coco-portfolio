@@ -25,15 +25,13 @@
         "en": "Main archive containing Animation, Game Projects, and Personal Works"
       },
       "children": [
-        "anim",
-        "game",
-        "personal"
+        "folder_1796091148464"
       ]
     },
     "anim": {
       "id": "anim",
-      "depth": 1,
-      "parent": "root",
+      "depth": 2,
+      "parent": "folder_1796091148464",
       "name": {
         "zh": "动画作品",
         "en": "Animation Works"
@@ -52,7 +50,7 @@
     },
     "anim-personal": {
       "id": "anim-personal",
-      "depth": 2,
+      "depth": 3,
       "parent": "anim",
       "name": {
         "zh": "个人动画项目",
@@ -66,7 +64,7 @@
     },
     "anim-collab": {
       "id": "anim-collab",
-      "depth": 2,
+      "depth": 3,
       "parent": "anim",
       "name": {
         "zh": "参与的动画项目",
@@ -80,7 +78,7 @@
     },
     "anim-practice": {
       "id": "anim-practice",
-      "depth": 2,
+      "depth": 3,
       "parent": "anim",
       "name": {
         "zh": "动画练习",
@@ -94,7 +92,7 @@
     },
     "anim-rigging": {
       "id": "anim-rigging",
-      "depth": 2,
+      "depth": 3,
       "parent": "anim",
       "name": {
         "zh": "Live2d和Spine",
@@ -108,8 +106,8 @@
     },
     "game": {
       "id": "game",
-      "depth": 1,
-      "parent": "root",
+      "depth": 2,
+      "parent": "folder_1796091148464",
       "name": {
         "zh": "游戏项目",
         "en": "Game Projects"
@@ -125,7 +123,7 @@
     },
     "game-wishing-tower": {
       "id": "game-wishing-tower",
-      "depth": 2,
+      "depth": 3,
       "parent": "game",
       "name": {
         "zh": "许愿塔",
@@ -142,7 +140,7 @@
     },
     "wt-scene": {
       "id": "wt-scene",
-      "depth": 3,
+      "depth": 4,
       "parent": "game-wishing-tower",
       "name": {
         "zh": "场景",
@@ -156,7 +154,7 @@
     },
     "wt-char": {
       "id": "wt-char",
-      "depth": 3,
+      "depth": 4,
       "parent": "game-wishing-tower",
       "name": {
         "zh": "角色",
@@ -170,15 +168,15 @@
     },
     "personal": {
       "id": "personal",
-      "depth": 1,
-      "parent": "root",
+      "depth": 2,
+      "parent": "folder_1796091148464",
       "name": {
         "zh": "个人作品",
         "en": "Personal Works"
       },
       "desc": {
-        "zh": "日常插画、色彩速涂、概念草图与视觉实验（暂无子文件夹细分）",
-        "en": "Standalone illustrations, color studies, sketches, and visual experiments"
+        "zh": "",
+        "en": ""
       },
       "children": [
         "folder_1795684499643",
@@ -187,7 +185,7 @@
     },
     "folder_1795604111688": {
       "id": "folder_1795604111688",
-      "depth": 2,
+      "depth": 3,
       "parent": "anim",
       "name": {
         "zh": "动态分镜",
@@ -201,7 +199,7 @@
     },
     "folder_1795684458825": {
       "id": "folder_1795684458825",
-      "depth": 2,
+      "depth": 3,
       "parent": "personal",
       "name": {
         "zh": "同人创作",
@@ -215,7 +213,7 @@
     },
     "folder_1795684499643": {
       "id": "folder_1795684499643",
-      "depth": 2,
+      "depth": 3,
       "parent": "personal",
       "name": {
         "zh": "原创个人作品",
@@ -229,13 +227,13 @@
         "folder_1795686300540",
         "folder_1795686333483",
         "folder_1795686366101",
-        "folder_1795686284233",
-        "folder_1796087335996"
+        "folder_1796087335996",
+        "folder_1795686284233"
       ]
     },
     "folder_1795686284233": {
       "id": "folder_1795686284233",
-      "depth": 3,
+      "depth": 4,
       "parent": "folder_1795684499643",
       "name": {
         "zh": "游戏建筑设计",
@@ -249,7 +247,7 @@
     },
     "folder_1795686300540": {
       "id": "folder_1795686300540",
-      "depth": 3,
+      "depth": 4,
       "parent": "folder_1795684499643",
       "name": {
         "zh": "角色设计",
@@ -263,7 +261,7 @@
     },
     "folder_1795686333483": {
       "id": "folder_1795686333483",
-      "depth": 3,
+      "depth": 4,
       "parent": "folder_1795684499643",
       "name": {
         "zh": "插画",
@@ -277,7 +275,7 @@
     },
     "folder_1795686366101": {
       "id": "folder_1795686366101",
-      "depth": 3,
+      "depth": 4,
       "parent": "folder_1795684499643",
       "name": {
         "zh": "场景",
@@ -291,7 +289,7 @@
     },
     "folder_1795921563214": {
       "id": "folder_1795921563214",
-      "depth": 2,
+      "depth": 3,
       "parent": "game",
       "name": {
         "zh": "Empty Space",
@@ -305,7 +303,7 @@
     },
     "folder_1796087335996": {
       "id": "folder_1796087335996",
-      "depth": 3,
+      "depth": 4,
       "parent": "folder_1795684499643",
       "name": {
         "zh": "展览作品",
@@ -316,6 +314,24 @@
         "en": "Sculptures, Paintings, etc"
       },
       "children": []
+    },
+    "folder_1796091148464": {
+      "id": "folder_1796091148464",
+      "depth": 1,
+      "parent": "root",
+      "name": {
+        "zh": "全部作品",
+        "en": "All Works"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "children": [
+        "anim",
+        "game",
+        "personal"
+      ]
     }
   },
   "items": [
