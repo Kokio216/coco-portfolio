@@ -1536,10 +1536,6 @@
           "en": "Layout"
         },
         {
-          "zh": "绑定",
-          "en": "Rigging"
-        },
-        {
           "zh": "Live2D",
           "en": "Live2D"
         },
@@ -1552,8 +1548,12 @@
           "en": "Character Design"
         },
         {
-          "zh": "游戏",
-          "en": "Game"
+          "zh": "逐帧",
+          "en": "Frame-by-frame"
+        },
+        {
+          "zh": "绑定",
+          "en": "Rigging"
         },
         {
           "zh": "同人",
@@ -1574,6 +1574,10 @@
         {
           "zh": "绘画",
           "en": "Paintings"
+        },
+        {
+          "zh": "游戏",
+          "en": "Game"
         }
       ]
     }
