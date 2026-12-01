@@ -430,16 +430,19 @@
     .cta-jump-btn {
       display: inline-flex;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      gap: 9px;
+      height: 48px;
+      padding: 0 24px;
+      border-radius: 999px;
       background: var(--accent);
       color: var(--accent-contrast);
-      border: none;
-      padding: 18px 32px;
-      border-radius: var(--radius-md);
-      font-size: 1.02rem;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 8px 28px var(--accent-glow);
+      box-shadow: 0 8px 24px var(--accent-glow);
       transition: all var(--transition);
     }
 
@@ -450,22 +453,26 @@
 
     .hero-primary-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: flex-end;
+      align-items: center;
       gap: 10px;
     }
 
     .hero-secondary-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
       background: var(--bg-surface);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 13px 22px;
-      border-radius: 999px;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
       transition: all var(--transition);
     }
@@ -870,10 +877,10 @@
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-top: -48px;
-      margin-bottom: 32px;
-      height: 24vh;
-      min-height: 180px;
-      max-height: 250px;
+      margin-bottom: 48px;
+      height: 22vh;
+      min-height: 170px;
+      max-height: 230px;
       position: relative;
       z-index: 25;
     }
@@ -883,28 +890,28 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 24vh;
-      min-height: 180px;
-      max-height: 250px;
+      height: 22vh;
+      min-height: 170px;
+      max-height: 230px;
       overflow: hidden;
       cursor: pointer;
       border-bottom: 1px solid var(--border-subtle);
       background: #101114;
       box-shadow: 0 0 0 rgba(0, 0, 0, 0);
       transition:
-        height 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0s,
-        max-height 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0s,
-        min-height 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+        height 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+        max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0s,
+        min-height 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0s,
         box-shadow 0.35s ease 0s;
       user-select: none;
       touch-action: pan-y;
     }
 
     .portfolio-banner:hover {
-      height: 34vh;
-      min-height: 260px;
-      max-height: 360px;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+      height: 26vh;
+      min-height: 205px;
+      max-height: 274px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
       transition-delay: 0.25s;
     }
 
@@ -1376,6 +1383,11 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 20px;
+    }
+
+    #home-featured-grid.works-grid {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
     }
 
     .work-card {
@@ -1968,7 +1980,7 @@
     }
 
     /* 响应式设计 */
-    @media (max-width: 1460px) {
+    @media (max-width: 1540px) {
       .social-column {
         display: none;
       }
@@ -2061,12 +2073,15 @@
         gap: 10px;
       }
       .hero-primary-actions {
+        flex-wrap: wrap;
         justify-content: flex-start;
       }
-      .cta-jump-btn {
-        padding: 13px 22px;
-        font-size: 0.92rem;
-        gap: 10px;
+      .cta-jump-btn,
+      .hero-secondary-btn {
+        height: 42px;
+        padding: 0 18px;
+        font-size: 0.88rem;
+        gap: 8px;
       }
       .placeholder-toast {
         text-align: left;
@@ -2210,7 +2225,8 @@
         min-height: 320px;
         gap: 16px;
       }
-      .works-grid {
+      .works-grid,
+      #home-featured-grid.works-grid {
         grid-template-columns: 1fr;
         gap: 14px;
       }
@@ -2259,7 +2275,7 @@
 
     <nav class="nav-center" aria-label="主导航">
       <button id="tab-home" class="nav-tab active" onclick="switchView('home')">
-        <span id="nav-home-text">简介</span>
+        <span id="nav-home-text">首页</span>
       </button>
       <button id="tab-portfolio" class="nav-tab" onclick="switchView('portfolio')">
         <span id="nav-portfolio-text">作品集</span>
@@ -2526,7 +2542,7 @@
   </div>
 
   <!-- 全屏大图灯箱（支持点击放大、滚轮缩放、拖拽平移与左右切图，保留水印与防盗） -->
-  <div class="lightbox-backdrop" id="image-lightbox" onclick="closeLightbox()">
+  <div class="lightbox-backdrop" id="image-lightbox" onclick="handleLightboxBackdropClick()">
     <div class="lightbox-counter" id="lightbox-counter" style="display:none;"></div>
     <div class="lightbox-toolbar" onclick="event.stopPropagation()">
       <button type="button" class="lightbox-btn" onclick="adjustLightboxZoom(-0.5)" aria-label="缩小">−</button>
@@ -2536,7 +2552,7 @@
     </div>
     <button type="button" class="gallery-nav-btn prev" id="lightbox-prev" onclick="event.stopPropagation();stepLightbox(-1)" aria-label="上一张" style="display:none;">‹</button>
     <button type="button" class="gallery-nav-btn next" id="lightbox-next" onclick="event.stopPropagation();stepLightbox(1)" aria-label="下一张" style="display:none;">›</button>
-    <div class="lightbox-stage" id="lightbox-stage" onclick="closeLightbox()">
+    <div class="lightbox-stage" id="lightbox-stage" onclick="handleLightboxBackdropClick()">
       <div class="lightbox-img-wrap" id="lightbox-img-wrap" onclick="event.stopPropagation()"></div>
     </div>
   </div>
@@ -2552,6 +2568,7 @@
     let toastTimer = null;
     let pendingWorkIdFromHash = null;
     let suppressNextHashChange = false;
+    let modalPushedHistory = false;
 
     let AVATAR_URL = '';
     let SHOWREEL_URL = '';
@@ -2577,7 +2594,7 @@
     const i18n = {
       zh: {
         brandEmailPrefix: '个人邮箱：',
-        navHome: '简介',
+        navHome: '首页',
         navPortfolio: '作品集',
         greyBtn: '切换浅灰/深灰',
         socialColTitle: '社交账号',
@@ -2683,7 +2700,7 @@
       },
       en: {
         brandEmailPrefix: 'Email: ',
-        navHome: 'About',
+        navHome: 'Home',
         navPortfolio: 'Portfolio',
         greyBtn: 'Light / Dark Grey',
         socialColTitle: 'Socials',
@@ -3508,7 +3525,12 @@
              enTags.some(t => ['featured', 'featured works'].includes(String(t).trim().toLowerCase()));
     }
 
-    function buildSingleWorkCardHTML(item, highlightWorkId = null) {
+    function isInternalFeaturedTag(tag) {
+      const clean = String(tag || '').trim().toLowerCase();
+      return clean === '精选作品' || clean === '精选' || clean === 'featured' || clean === 'featured works';
+    }
+
+    function buildSingleWorkCardHTML(item, highlightWorkId = null, hideFeaturedTag = false) {
       const t = i18n[currentLang];
       const folderObj = folderSystem[item.folder];
       const folderLabel = folderObj ? getLocalizedText(folderObj.name) : '';
@@ -3522,7 +3544,8 @@
         : (isVideo ? t.videoBadge(item.duration) : (galleryImgs.length > 1 ? t.imageMultiBadge(galleryImgs.length) : t.imageBadge));
       const titleText = getLocalizedText(item.title);
       const descText = getLocalizedText(item.desc);
-      const tagsArr = (item.tags && Array.isArray(item.tags[currentLang])) ? item.tags[currentLang] : [];
+      const rawTags = (item.tags && Array.isArray(item.tags[currentLang])) ? item.tags[currentLang] : [];
+      const tagsArr = hideFeaturedTag ? rawTags.filter(tag => !isInternalFeaturedTag(tag)) : rawTags;
       const coverPos = item.coverPosition || '50% 50%';
       const coverZoom = Number(item.coverZoom) > 0 ? Number(item.coverZoom) : 1;
 
@@ -3584,7 +3607,7 @@
       }
 
       section.style.display = 'block';
-      grid.innerHTML = featured.map(item => buildSingleWorkCardHTML(item)).join('');
+      grid.innerHTML = featured.map(item => buildSingleWorkCardHTML(item, null, true)).join('');
     }
 
     function getFolderPath(folderId) {
@@ -3958,9 +3981,12 @@
           if (window.location.hash !== targetHash) {
             suppressNextHashChange = true;
             history.pushState(null, '', targetHash);
+            modalPushedHistory = true;
             setTimeout(() => { suppressNextHashChange = false; }, 0);
           }
         } catch (e) {}
+      } else {
+        modalPushedHistory = false;
       }
     }
 
@@ -4008,7 +4034,16 @@
       document.body.style.overflow = '';
 
       if (restoreHash && hadModal && (window.location.hash || '').startsWith('#work/')) {
-        syncUrlHash(false);
+        if (modalPushedHistory) {
+          modalPushedHistory = false;
+          suppressNextHashChange = true;
+          history.back();
+          setTimeout(() => { suppressNextHashChange = false; }, 120);
+        } else {
+          syncUrlHash(false);
+        }
+      } else {
+        modalPushedHistory = false;
       }
     }
 
@@ -4021,6 +4056,7 @@
     let lightboxDragStartX = 0;
     let lightboxDragStartY = 0;
     let lightboxDragMoved = false;
+    let lightboxJustDragged = false;
 
     function applyLightboxTransform() {
       const wrap = document.getElementById('lightbox-img-wrap');
@@ -4063,9 +4099,16 @@
       renderLightboxImage();
     }
 
+    function handleLightboxBackdropClick() {
+      if (lightboxJustDragged) return;
+      closeLightbox();
+    }
+
     function closeLightbox() {
       if (!lightboxOpen) return;
       lightboxOpen = false;
+      lightboxDragging = false;
+      lightboxJustDragged = false;
       const lb = document.getElementById('image-lightbox');
       if (lb) lb.classList.remove('open');
       resetLightboxZoom();
@@ -4124,11 +4167,49 @@
         if (!lightboxDragging) return;
         lightboxDragging = false;
         wrap.classList.remove('dragging');
+        if (lightboxDragMoved) {
+          lightboxJustDragged = true;
+          setTimeout(() => { lightboxJustDragged = false; }, 120);
+        }
       });
+
+      // 手机端单指放大后拖动平移
+      let touchPanning = false;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchMoved = false;
+
+      wrap.addEventListener('touchstart', (e) => {
+        if (!lightboxOpen || !e.touches || e.touches.length !== 1 || lightboxScale <= 1.05) return;
+        touchPanning = true;
+        touchMoved = false;
+        touchStartX = e.touches[0].clientX - lightboxPanX;
+        touchStartY = e.touches[0].clientY - lightboxPanY;
+        wrap.classList.add('dragging');
+      }, { passive: true });
+
+      wrap.addEventListener('touchmove', (e) => {
+        if (!touchPanning || !e.touches || e.touches.length !== 1) return;
+        e.preventDefault();
+        touchMoved = true;
+        lightboxPanX = e.touches[0].clientX - touchStartX;
+        lightboxPanY = e.touches[0].clientY - touchStartY;
+        applyLightboxTransform();
+      }, { passive: false });
+
+      wrap.addEventListener('touchend', () => {
+        if (!touchPanning) return;
+        touchPanning = false;
+        wrap.classList.remove('dragging');
+        if (touchMoved) {
+          lightboxJustDragged = true;
+          setTimeout(() => { lightboxJustDragged = false; }, 120);
+        }
+      }, { passive: true });
 
       wrap.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (lightboxDragMoved) { lightboxDragMoved = false; return; }
+        if (lightboxDragMoved || lightboxJustDragged) { lightboxDragMoved = false; return; }
         if (lightboxScale <= 1.05) {
           lightboxScale = 2;
         } else {
