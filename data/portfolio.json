@@ -385,6 +385,11 @@
       "month": "11",
       "color": "#2bc0a9",
       "coverUrl": "./uploads/1796087547265_observe_with_your_heart.jpg",
+      "coverPosition": "50% 50%",
+      "coverZoom": 1,
+      "watermark": false,
+      "watermarkColor": "white",
+      "watermarkText": "© Coco Chen",
       "imageUrl": "./uploads/1796087547265_observe_with_your_heart.jpg",
       "images": [],
       "videoUrl": "",
@@ -397,15 +402,17 @@
         "en": "Observe With Your Heart"
       },
       "desc": {
-        "zh": "The concept of “informed criticism”: informed criticism is the proper criticism that comes from those who have a certain degree of knowledge of the artwork (or any other content), and it is all that matters.  However, in the digital era, people are giving too much of the opposite, uninformed criticism, which is useless and harmful. More specifically, people browse through the internet, quickly look at something then turn to another thing almost immediately. As a result, we are not paying full attention to the content that we look at, and some of us would make comments on what we see without truly understanding it. These kinds of superficial judgements are harmful and should be eliminated.  This project is my response to the psychological impact of societal norms on personal identity, and the resulted societal pressures that shape our perceptions and behaviors. Then, I want this sculpture to voice our concerns, and possibly erase the concerns. I hope that I can proudly present myself to anyone with no fear, and I hope every individual can do it too.  I want to create this sculpture to remind the audience that we should observe the world using our heart instead of just the eyes, so we can appreciate the niceness deep inside. So, I name this sculpture \"Observe with your heart\". It is worded “observe” rather than “observing”, because it gives a sense of command, directly asking the audience to engage with the sculpture and observe closely with their heart.  There is a list of questions regarding the sculpture, encouraging the audience to interact and reflect.",
-        "en": "The concept of “informed criticism”: informed criticism is the proper criticism that comes from those who have a certain degree of knowledge of the artwork (or any other content), and it is all that matters.  However, in the digital era, people are giving too much of the opposite, uninformed criticism, which is useless and harmful. More specifically, people browse through the internet, quickly look at something then turn to another thing almost immediately. As a result, we are not paying full attention to the content that we look at, and some of us would make comments on what we see without truly understanding it. These kinds of superficial judgements are harmful and should be eliminated.  This project is my response to the psychological impact of societal norms on personal identity, and the resulted societal pressures that shape our perceptions and behaviors. Then, I want this sculpture to voice our concerns, and possibly erase the concerns. I hope that I can proudly present myself to anyone with no fear, and I hope every individual can do it too.  I want to create this sculpture to remind the audience that we should observe the world using our heart instead of just the eyes, so we can appreciate the niceness deep inside. So, I name this sculpture \"Observe with your heart\". It is worded “observe” rather than “observing”, because it gives a sense of command, directly asking the audience to engage with the sculpture and observe closely with their heart.  There is a list of questions regarding the sculpture, encouraging the audience to interact and reflect."
+        "zh": "更多图片：https://www.artstation.com/artwork/BkvPY8\n\nThe concept of “informed criticism”: informed criticism is the proper criticism that comes from those who have a certain degree of knowledge of the artwork (or any other content), and it is all that matters.  However, in the digital era, people are giving too much of the opposite, uninformed criticism, which is useless and harmful. More specifically, people browse through the internet, quickly look at something then turn to another thing almost immediately. As a result, we are not paying full attention to the content that we look at, and some of us would make comments on what we see without truly understanding it. These kinds of superficial judgements are harmful and should be eliminated.  This project is my response to the psychological impact of societal norms on personal identity, and the resulted societal pressures that shape our perceptions and behaviors. Then, I want this sculpture to voice our concerns, and possibly erase the concerns. I hope that I can proudly present myself to anyone with no fear, and I hope every individual can do it too.  I want to create this sculpture to remind the audience that we should observe the world using our heart instead of just the eyes, so we can appreciate the niceness deep inside. So, I name this sculpture \"Observe with your heart\". It is worded “observe” rather than “observing”, because it gives a sense of command, directly asking the audience to engage with the sculpture and observe closely with their heart.  There is a list of questions regarding the sculpture, encouraging the audience to interact and reflect.",
+        "en": "More images: https://www.artstation.com/artwork/BkvPY8\n\nThe concept of “informed criticism”: informed criticism is the proper criticism that comes from those who have a certain degree of knowledge of the artwork (or any other content), and it is all that matters.  However, in the digital era, people are giving too much of the opposite, uninformed criticism, which is useless and harmful. More specifically, people browse through the internet, quickly look at something then turn to another thing almost immediately. As a result, we are not paying full attention to the content that we look at, and some of us would make comments on what we see without truly understanding it. These kinds of superficial judgements are harmful and should be eliminated.  This project is my response to the psychological impact of societal norms on personal identity, and the resulted societal pressures that shape our perceptions and behaviors. Then, I want this sculpture to voice our concerns, and possibly erase the concerns. I hope that I can proudly present myself to anyone with no fear, and I hope every individual can do it too.  I want to create this sculpture to remind the audience that we should observe the world using our heart instead of just the eyes, so we can appreciate the niceness deep inside. So, I name this sculpture \"Observe with your heart\". It is worded “observe” rather than “observing”, because it gives a sense of command, directly asking the audience to engage with the sculpture and observe closely with their heart.  There is a list of questions regarding the sculpture, encouraging the audience to interact and reflect."
       },
       "tags": {
         "zh": [
-          "雕塑"
+          "雕塑",
+          "精选作品"
         ],
         "en": [
-          "Sculpture"
+          "Sculpture",
+          "Featured"
         ]
       }
     },
@@ -1772,6 +1779,7 @@
     "w_1795604292322",
     "w_1795684012983",
     "w_1795683909262",
-    "w_1796087925743"
+    "w_1796087925743",
+    "w_1796087602892"
   ]
 }
