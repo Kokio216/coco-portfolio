@@ -1067,20 +1067,38 @@
         </div>
 
         <div class="card">
-          <h2>首页快捷按钮链接（作品集合集 & 简历 PDF）</h2>
-          <p class="hint">填入链接或直接上传简历 PDF 后，点击右上角「保存到线上网站」，首页对应的两个按钮就会自动生效。</p>
-          <div class="field">
-            <label>作品集合集链接（Bilibili / YouTube / Vimeo 网址）</label>
-            <input id="link-showreel" type="text" placeholder="https://b23.tv/..." oninput="siteData.showreelUrl = this.value.trim(); syncDirtyState();" />
+          <h2>首页快捷按钮链接（作品集合集 & 中英文简历 PDF）</h2>
+          <p class="hint">填入链接或直接上传中英文简历 PDF 后，点击右上角「保存到线上网站」即可生效。前台会根据访客语言自动匹配默认线路与对应语种简历，且支持在 Showreel 弹窗中手动切换视频源。</p>
+          <div class="grid-2">
+            <div class="field">
+              <label>Showreel 主视频链接（中文默认，如 Bilibili 链接或直链 MP4）</label>
+              <input id="link-showreel" type="text" placeholder="https://www.bilibili.com/video/BV..." oninput="siteData.showreelUrl = this.value.trim(); syncDirtyState();" />
+            </div>
+            <div class="field">
+              <label>Showreel 备用视频链接（英文默认，如 YouTube / Vimeo）</label>
+              <input id="link-showreel-backup" type="text" placeholder="https://youtu.be/... 或 https://vimeo.com/..." oninput="siteData.showreelBackupUrl = this.value.trim(); syncDirtyState();" />
+            </div>
           </div>
-          <div class="field">
-            <label>简历 PDF（可以直接上传 PDF 文件，或填网盘直链）</label>
-            <div class="upload-inline">
-              <input id="link-resume" type="text" placeholder="./uploads/Coco_Resume.pdf" oninput="siteData.resumePdfUrl = this.value.trim(); syncDirtyState();" />
-              <label class="btn" style="margin:0;cursor:pointer;">
-                上传简历 PDF
-                <input type="file" accept="application/pdf" style="display:none;" onchange="uploadFileToGitHub(this, 'link-resume', true)" />
-              </label>
+          <div class="grid-2" style="margin-top:6px;">
+            <div class="field">
+              <label>简历 PDF（中文版，中文界面默认下载）</label>
+              <div class="upload-inline">
+                <input id="link-resume" type="text" placeholder="./uploads/Coco_Resume_CN.pdf" oninput="siteData.resumePdfUrl = this.value.trim(); syncDirtyState();" />
+                <label class="btn" style="margin:0;cursor:pointer;">
+                  上传中文 PDF
+                  <input type="file" accept="application/pdf" style="display:none;" onchange="uploadFileToGitHub(this, 'link-resume', 'zh')" />
+                </label>
+              </div>
+            </div>
+            <div class="field">
+              <label>简历 PDF（英文版，英文界面默认下载）</label>
+              <div class="upload-inline">
+                <input id="link-resume-en" type="text" placeholder="./uploads/Coco_Resume_EN.pdf" oninput="siteData.resumePdfUrlEn = this.value.trim(); syncDirtyState();" />
+                <label class="btn" style="margin:0;cursor:pointer;">
+                  上传英文 PDF
+                  <input type="file" accept="application/pdf" style="display:none;" onchange="uploadFileToGitHub(this, 'link-resume-en', 'en')" />
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -1391,7 +1409,11 @@
         if (!res.ok) throw new Error('上传失败，请检查密钥权限或文件大小');
         const relativePath = `./${path}`;
         document.getElementById(targetInputId).value = relativePath;
-        if (isResume && siteData) { siteData.resumePdfUrl = relativePath; syncDirtyState(); }
+        if (isResume && siteData) {
+          if (isResume === 'en') siteData.resumePdfUrlEn = relativePath;
+          else siteData.resumePdfUrl = relativePath;
+          syncDirtyState();
+        }
         if (isAvatar && siteData) {
           siteData.avatarUrl = relativePath;
           renderAdminAvatarPreview();
@@ -2604,7 +2626,11 @@
       document.getElementById('link-avatar').value = siteData.avatarUrl || '';
       renderAdminAvatarPreview();
       document.getElementById('link-showreel').value = siteData.showreelUrl || '';
+      const srBackupEl = document.getElementById('link-showreel-backup');
+      if (srBackupEl) srBackupEl.value = siteData.showreelBackupUrl || '';
       document.getElementById('link-resume').value = siteData.resumePdfUrl || '';
+      const resumeEnEl = document.getElementById('link-resume-en');
+      if (resumeEnEl) resumeEnEl.value = siteData.resumePdfUrlEn || '';
       renderTagGroupsManager();
       renderTagBanks();
       syncDirtyState();

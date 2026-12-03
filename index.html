@@ -552,6 +552,38 @@
       padding: 0;
     }
 
+    .home-featured-toggle-wrap {
+      display: none;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .home-featured-toggle-wrap.show {
+      display: flex;
+    }
+
+    .home-featured-toggle-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .home-featured-toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
     .home-featured-actions {
       display: inline-flex;
       align-items: center;
@@ -2417,6 +2449,9 @@
         </div>
         <div class="home-featured-frame">
           <div id="home-featured-grid" class="works-grid"></div>
+          <div id="home-featured-toggle-wrap" class="home-featured-toggle-wrap">
+            <button type="button" id="home-featured-toggle-btn" class="home-featured-toggle-btn" onclick="toggleHomeFeaturedExpanded()"></button>
+          </div>
         </div>
       </section>
 
@@ -2615,7 +2650,9 @@
 
     let AVATAR_URL = '';
     let SHOWREEL_URL = '';
+    let SHOWREEL_BACKUP_URL = '';
     let RESUME_PDF_URL = '';
+    let RESUME_PDF_URL_EN = '';
 
     function escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -2648,6 +2685,8 @@
         ctaBtn: '进入作品集',
         btnShowreelText: '作品集合集',
         btnResumeText: '简历 PDF',
+        showreelModalTitle: '作品集合集 · Showreel',
+        showreelModalDesc: '个人二维动画、骨骼绑定与游戏视觉开发精选合集。如当前线路加载缓慢，可在播放器下方切换视频源或新窗口打开。',
         tagPendingStatus: '待上传',
         avatarPlaceholderText: '头像占位',
         placeholderToastShowreel: '作品集合集正在整理中，准备好后将直接绑定播放链接。',
@@ -2679,6 +2718,8 @@
         card1FootRight: '● 求职 / 实习开放中',
         homeFeaturedTitle: '精选作品',
         homeFeaturedMore: '查看全部作品 →',
+        homeFeaturedExpand: (n) => `展开其余 ${n} 个精选作品 ▾`,
+        homeFeaturedCollapse: '收起至前 6 个精选 ▴',
         flatAllTab: '全部作品',
         flatSubAll: '全部',
         card3Title: '擅长软件',
@@ -2757,6 +2798,8 @@
         ctaBtn: 'Enter Portfolio',
         btnShowreelText: 'Showreel',
         btnResumeText: 'Resume PDF',
+        showreelModalTitle: 'Showreel',
+        showreelModalDesc: 'Selected highlights of 2D animation, Live2D/Spine rigging, and game visual development. Use the source bar below to switch video platforms anytime.',
         tagPendingStatus: 'Pending',
         avatarPlaceholderText: 'Avatar',
         placeholderToastShowreel: 'Showreel is being finalized and will be linked here soon.',
@@ -2788,6 +2831,8 @@
         card1FootRight: '● Open to Full-Time & Internships',
         homeFeaturedTitle: 'Featured Works',
         homeFeaturedMore: 'View All Works →',
+        homeFeaturedExpand: (n) => `Show ${n} More Featured Works ▾`,
+        homeFeaturedCollapse: 'Show Less ▴',
         flatAllTab: 'All Works',
         flatSubAll: 'All',
         card3Title: 'Software Toolkit',
@@ -3120,15 +3165,73 @@
       switchView('portfolio');
     }
 
+    function getActiveResumeUrl() {
+      if (currentLang === 'en') return (RESUME_PDF_URL_EN || RESUME_PDF_URL || '').trim();
+      return (RESUME_PDF_URL || RESUME_PDF_URL_EN || '').trim();
+    }
+
+    function hasAnyShowreelUrl() {
+      return Boolean((SHOWREEL_URL || '').trim() || (SHOWREEL_BACKUP_URL || '').trim());
+    }
+
+    function openShowreelModal() {
+      const primary = (SHOWREEL_URL || '').trim();
+      const backup = (SHOWREEL_BACKUP_URL || '').trim();
+      if (!primary && !backup) return;
+
+      const t = i18n[currentLang];
+      const stage = document.getElementById('modal-stage');
+      const strip = document.getElementById('modal-thumb-strip');
+      const videoBar = document.getElementById('modal-video-bar');
+      if (strip) { strip.style.display = 'none'; strip.innerHTML = ''; }
+      if (videoBar) { videoBar.style.display = 'none'; videoBar.innerHTML = ''; }
+      if (stage) stage.classList.remove('game-mode');
+
+      modalGalleryImages = [];
+      modalGalleryIndex = 0;
+      modalCurrentItem = {
+        id: '__showreel__',
+        isShowreel: true,
+        type: 'video',
+        videoUrl: primary,
+        backupVideoUrl: backup
+      };
+      modalVideoItem = modalCurrentItem;
+      if (primary && backup) {
+        modalVideoUseBackup = (currentLang === 'en');
+      } else {
+        modalVideoUseBackup = !primary;
+      }
+      renderModalVideoStage();
+
+      document.getElementById('modal-category').textContent = '';
+      document.getElementById('modal-year').textContent = '';
+      document.getElementById('modal-title').textContent = t.showreelModalTitle;
+      document.getElementById('modal-desc').textContent = t.showreelModalDesc;
+      document.getElementById('modal-tags').innerHTML = '';
+      const shareBtn = document.getElementById('modal-share-btn');
+      if (shareBtn) shareBtn.style.display = 'none';
+
+      const modalEl = document.getElementById('media-modal');
+      modalEl.classList.add('open');
+      const modalBox = modalEl.querySelector('.modal-box');
+      if (modalBox) modalBox.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      modalPushedHistory = false;
+    }
+
     function handlePlaceholderClick(type) {
       const t = i18n[currentLang];
-      if (type === 'showreel' && SHOWREEL_URL) {
-        window.open(SHOWREEL_URL, '_blank', 'noopener,noreferrer');
+      if (type === 'showreel' && hasAnyShowreelUrl()) {
+        openShowreelModal();
         return;
       }
-      if (type === 'resume' && RESUME_PDF_URL) {
-        window.open(RESUME_PDF_URL, '_blank', 'noopener,noreferrer');
-        return;
+      if (type === 'resume') {
+        const activeResume = getActiveResumeUrl();
+        if (activeResume) {
+          window.open(activeResume, '_blank', 'noopener,noreferrer');
+          return;
+        }
       }
 
       const toastEl = document.getElementById('placeholder-toast');
@@ -3198,8 +3301,8 @@
       document.getElementById('btn-resume-text').textContent = t.btnResumeText;
       const srTag = document.getElementById('tag-showreel-status');
       const rsTag = document.getElementById('tag-resume-status');
-      if (srTag) { srTag.textContent = t.tagPendingStatus; srTag.style.display = SHOWREEL_URL ? 'none' : 'inline-flex'; }
-      if (rsTag) { rsTag.textContent = t.tagPendingStatus; rsTag.style.display = RESUME_PDF_URL ? 'none' : 'inline-flex'; }
+      if (srTag) { srTag.textContent = t.tagPendingStatus; srTag.style.display = hasAnyShowreelUrl() ? 'none' : 'inline-flex'; }
+      if (rsTag) { rsTag.textContent = t.tagPendingStatus; rsTag.style.display = getActiveResumeUrl() ? 'none' : 'inline-flex'; }
       const toastEl = document.getElementById('placeholder-toast');
       if (toastEl) toastEl.classList.remove('show');
 
@@ -3630,15 +3733,30 @@
       `;
     }
 
+    const HOME_FEATURED_LIMIT = 6;
+    let homeFeaturedExpanded = false;
+
+    function toggleHomeFeaturedExpanded() {
+      homeFeaturedExpanded = !homeFeaturedExpanded;
+      renderHomeFeaturedWorks();
+      if (!homeFeaturedExpanded) {
+        const sec = document.getElementById('home-featured-section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     function renderHomeFeaturedWorks() {
       const section = document.getElementById('home-featured-section');
       const grid = document.getElementById('home-featured-grid');
+      const toggleWrap = document.getElementById('home-featured-toggle-wrap');
+      const toggleBtn = document.getElementById('home-featured-toggle-btn');
       if (!section || !grid) return;
 
       let featured = portfolioItems.filter(isWorkFeatured);
       if (featured.length === 0) {
         section.style.display = 'none';
         grid.innerHTML = '';
+        if (toggleWrap) toggleWrap.classList.remove('show');
         return;
       }
 
@@ -3655,8 +3773,24 @@
         featured = featured.slice().sort((a, b) => parseDateSortKey(b) - parseDateSortKey(a));
       }
 
+      const hasMore = featured.length > HOME_FEATURED_LIMIT;
+      const visibleItems = (hasMore && !homeFeaturedExpanded)
+        ? featured.slice(0, HOME_FEATURED_LIMIT)
+        : featured;
+
       section.style.display = 'block';
-      grid.innerHTML = featured.map(item => buildSingleWorkCardHTML(item, null, true)).join('');
+      grid.innerHTML = visibleItems.map(item => buildSingleWorkCardHTML(item, null, true)).join('');
+
+      if (toggleWrap && toggleBtn) {
+        if (hasMore) {
+          const t = i18n[currentLang];
+          const remaining = featured.length - HOME_FEATURED_LIMIT;
+          toggleBtn.textContent = homeFeaturedExpanded ? t.homeFeaturedCollapse : t.homeFeaturedExpand(remaining);
+          toggleWrap.classList.add('show');
+        } else {
+          toggleWrap.classList.remove('show');
+        }
+      }
     }
 
     function getFolderPath(folderId) {
@@ -3954,6 +4088,15 @@
       if (!modalCurrentItem) return;
       const item = modalCurrentItem;
       const t = i18n[currentLang];
+      if (item.isShowreel) {
+        document.getElementById('modal-title').textContent = t.showreelModalTitle;
+        document.getElementById('modal-desc').textContent = t.showreelModalDesc;
+        if (item.videoUrl && item.backupVideoUrl) {
+          modalVideoUseBackup = (currentLang === 'en');
+        }
+        renderModalVideoStage();
+        return;
+      }
       const folderObj = folderSystem[item.folder];
       modalCurrentTitle = getLocalizedText(item.title);
 
@@ -4042,7 +4185,7 @@
 
       const shareBtn = document.getElementById('modal-share-btn');
       const shareTxt = document.getElementById('modal-share-text');
-      if (shareBtn) shareBtn.classList.remove('copied');
+      if (shareBtn) { shareBtn.style.display = ''; shareBtn.classList.remove('copied'); }
       if (shareTxt) shareTxt.textContent = t.modalShareBtn;
 
       const tagsArr = (item.tags && Array.isArray(item.tags[currentLang])) ? item.tags[currentLang] : [];
@@ -4405,7 +4548,9 @@
         const data = await res.json();
         if (data.avatarUrl !== undefined) AVATAR_URL = data.avatarUrl;
         if (data.showreelUrl !== undefined) SHOWREEL_URL = data.showreelUrl;
+        if (data.showreelBackupUrl !== undefined) SHOWREEL_BACKUP_URL = data.showreelBackupUrl;
         if (data.resumePdfUrl !== undefined) RESUME_PDF_URL = data.resumePdfUrl;
+        if (data.resumePdfUrlEn !== undefined) RESUME_PDF_URL_EN = data.resumePdfUrlEn;
         if (data.folders && Object.keys(data.folders).length > 0) folderSystem = data.folders;
         if (Array.isArray(data.items)) portfolioItems = data.items;
         if (Array.isArray(data.featuredWorkIds)) featuredWorkIds = data.featuredWorkIds;
