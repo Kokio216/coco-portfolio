@@ -578,6 +578,72 @@
     .dirty-pill.show { display: inline-flex; }
     .work-editor-card { display: none; border-color: rgba(43, 192, 169, 0.45); }
     .work-editor-card.open { display: block; }
+    .admin-cat-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .admin-cat-tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .admin-cat-tab:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .admin-cat-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111111;
+    }
+    .admin-subcat-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .admin-subcat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-subcat-pill {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .admin-subcat-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .admin-subcat-pill.active {
+      background: rgba(43, 192, 169, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -859,11 +925,12 @@
               <button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.82rem;" onclick="openNewWorkEditor()">+ 新增作品</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <select id="admin-work-folder-filter" style="width:auto;padding:5px 10px;font-size:0.8rem;" onchange="renderWorksListOnly()">
-                <option value="">全部目录</option>
-              </select>
-              <input id="admin-work-search" type="text" placeholder="搜索作品标题或标签..." style="width:190px;padding:5px 10px;font-size:0.8rem;" oninput="renderWorksListOnly()" />
+              <input id="admin-work-search" type="text" placeholder="搜索作品标题、目录或标签..." style="width:220px;padding:6px 11px;font-size:0.82rem;" oninput="renderWorksListOnly()" />
             </div>
+          </div>
+          <div class="admin-cat-nav" id="admin-cat-nav">
+            <div class="admin-cat-tabs" id="admin-flat-cat-tabs"></div>
+            <div class="admin-subcat-rows" id="admin-flat-subcat-rows" style="display:none;"></div>
           </div>
           <div id="works-list"></div>
         </div>
@@ -1835,19 +1902,117 @@
       showStatus(`已彻底删除标签「${tagObj.zh}」，并从 ${count} 个作品中清理完毕`);
     }
 
+    let adminActiveFilterFolder = 'root';
+
+    function isAdminFolderInSubtree(itemFolderId, targetFolderId) {
+      if (!targetFolderId || targetFolderId === 'root') return true;
+      if (!itemFolderId || !siteData || !siteData.folders) return false;
+      const visited = new Set();
+      let cur = itemFolderId;
+      while (cur && !visited.has(cur)) {
+        if (cur === targetFolderId) return true;
+        visited.add(cur);
+        cur = siteData.folders[cur] ? siteData.folders[cur].parent : null;
+      }
+      return false;
+    }
+
+    function getAdminFolderWorkCount(folderId) {
+      if (!siteData || !Array.isArray(siteData.items)) return 0;
+      if (!folderId || folderId === 'root') return siteData.items.length;
+      return siteData.items.filter(item => isAdminFolderInSubtree(item.folder, folderId)).length;
+    }
+
+    function getAdminFolderPath(folderId) {
+      const path = [];
+      const visited = new Set();
+      let cur = siteData && siteData.folders ? siteData.folders[folderId] : null;
+      while (cur && !visited.has(cur.id)) {
+        visited.add(cur.id);
+        path.unshift(cur.id);
+        if (!cur.parent || cur.id === 'root') break;
+        cur = siteData.folders[cur.parent];
+      }
+      return path;
+    }
+
+    function selectAdminFilterFolder(folderId) {
+      adminActiveFilterFolder = (folderId && siteData?.folders?.[folderId]) ? folderId : 'root';
+      renderWorksListOnly();
+    }
+
+    function renderAdminCategoryFilterBar() {
+      const tabsEl = document.getElementById('admin-flat-cat-tabs');
+      const subRowsEl = document.getElementById('admin-flat-subcat-rows');
+      if (!tabsEl || !subRowsEl || !siteData || !siteData.folders) return;
+
+      if (adminActiveFilterFolder !== 'root' && !siteData.folders[adminActiveFilterFolder]) {
+        adminActiveFilterFolder = 'root';
+      }
+
+      const rootChildren = Array.isArray(siteData.folders.root?.children) ? siteData.folders.root.children : [];
+      const activePath = adminActiveFilterFolder === 'root' ? ['root'] : getAdminFolderPath(adminActiveFilterFolder);
+      const activeTopId = activePath.length > 1 ? activePath[1] : 'root';
+      const totalCount = getAdminFolderWorkCount('root');
+
+      tabsEl.innerHTML = `
+        <button type="button" class="admin-cat-tab ${activeTopId === 'root' ? 'active' : ''}" onclick="selectAdminFilterFolder('root')">全部作品 (${totalCount})</button>
+        ${rootChildren.map(id => {
+          const f = siteData.folders[id];
+          if (!f) return '';
+          const cnt = getAdminFolderWorkCount(id);
+          return `<button type="button" class="admin-cat-tab ${activeTopId === id ? 'active' : ''}" onclick="selectAdminFilterFolder('${id}')">${f.name.zh} (${cnt})</button>`;
+        }).join('')}
+      `;
+
+      const rowsHTML = [];
+      for (let depth = 1; depth < activePath.length; depth++) {
+        const parentId = activePath[depth];
+        const parentFolder = siteData.folders[parentId];
+        const childIds = (parentFolder && Array.isArray(parentFolder.children))
+          ? parentFolder.children.filter(cid => Boolean(siteData.folders[cid]))
+          : [];
+        if (childIds.length === 0) break;
+
+        const nextActiveId = activePath[depth + 1] || null;
+        const parentCount = getAdminFolderWorkCount(parentId);
+        rowsHTML.push(`
+          <div class="admin-subcat-pills">
+            <button type="button" class="admin-subcat-pill ${adminActiveFilterFolder === parentId ? 'active' : ''}" onclick="selectAdminFilterFolder('${parentId}')">全部 (${parentCount})</button>
+            ${childIds.map(cid => {
+              const cf = siteData.folders[cid];
+              const cnt = getAdminFolderWorkCount(cid);
+              const isActiveSub = (adminActiveFilterFolder === cid) || (nextActiveId === cid);
+              const hasGrand = Array.isArray(cf.children) && cf.children.some(gc => Boolean(siteData.folders[gc]));
+              return `<button type="button" class="admin-subcat-pill ${isActiveSub ? 'active' : ''}" onclick="selectAdminFilterFolder('${cid}')">${cf.name.zh} (${cnt})${hasGrand ? ' ▾' : ''}</button>`;
+            }).join('')}
+          </div>
+        `);
+      }
+
+      if (rowsHTML.length > 0) {
+        subRowsEl.style.display = 'flex';
+        subRowsEl.innerHTML = rowsHTML.join('');
+      } else {
+        subRowsEl.style.display = 'none';
+        subRowsEl.innerHTML = '';
+      }
+    }
+
     function renderWorksListOnly() {
       const worksEl = document.getElementById('works-list');
       if (!worksEl || !siteData) return;
-      const folderFilter = (document.getElementById('admin-work-folder-filter')?.value || '').trim();
+      renderAdminCategoryFilterBar();
       const q = (document.getElementById('admin-work-search')?.value || '').trim().toLowerCase();
 
       const filtered = (siteData.items || []).filter(item => {
-        if (folderFilter && item.folder !== folderFilter) return false;
+        if (!isAdminFolderInSubtree(item.folder, adminActiveFilterFolder)) return false;
         if (q) {
           const hay = [
             item.title?.zh || '', item.title?.en || '',
             ...(item.tags?.zh || []), ...(item.tags?.en || []),
-            siteData.folders[item.folder]?.name?.zh || ''
+            siteData.folders[item.folder]?.name?.zh || '',
+            siteData.folders[item.folder]?.name?.en || ''
           ].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -2398,15 +2563,6 @@
         .join('');
       if (prevFParent && siteData.folders[prevFParent]) parentSelect.value = prevFParent;
 
-      // 同步作品列表目录筛选下拉
-      const wfFilter = document.getElementById('admin-work-folder-filter');
-      if (wfFilter) {
-        const prevF = wfFilter.value;
-        wfFilter.innerHTML = '<option value="">全部目录</option>' + orderedFolders
-          .filter(f => f.id !== 'root')
-          .map(f => `<option value="${f.id}">${'　'.repeat(Math.max(0, f.depth - 1))}${f.name.zh}</option>`).join('');
-        wfFilter.value = prevF;
-      }
       renderWorksListOnly();
       // 填充树状可拖拽文件夹列表（按真实层级缩进排列）
       const foldersEl = document.getElementById('folders-list');

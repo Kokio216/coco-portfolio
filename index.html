@@ -1814,29 +1814,71 @@
       color: var(--accent-contrast);
     }
 
-    .video-source-btn {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      z-index: 10;
-      background: rgba(22, 23, 26, 0.88);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 6px 13px;
+    .modal-video-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .video-source-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .video-source-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .video-source-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
+      transition: all var(--transition);
     }
 
-    .video-source-btn:hover {
+    .video-source-pill:hover {
       border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .video-source-pill.active {
       background: var(--accent);
+      border-color: var(--accent);
       color: var(--accent-contrast);
+    }
+
+    .video-fallback-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .video-external-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .video-external-link:hover {
+      text-decoration: underline;
     }
 
     .modal-content {
@@ -2523,6 +2565,7 @@
   <div class="modal-backdrop" id="media-modal" onclick="closeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-media-stage" id="modal-stage"></div>
+      <div class="modal-video-bar" id="modal-video-bar" style="display:none;"></div>
       <div class="modal-thumb-strip" id="modal-thumb-strip" style="display:none;"></div>
       <div class="modal-content">
         <div class="work-meta-top">
@@ -2685,9 +2728,12 @@
         imageMultiBadge: (n) => `图片 · ${n}张`,
         gameBadge: '可试玩 · 小游戏',
         gameOpenFullscreen: '新窗口全屏试玩 ↗',
-        videoSwitchLabel: (cur, alt) => `线路：${cur} · 切换至 ${alt} ⇄`,
-        videoPrimaryName: '默认线路',
-        videoBackupName: '备用线路',
+        videoSourceTitle: '视频源：',
+        videoPrimaryName: '线路 1',
+        videoBackupName: '线路 2',
+        videoFallbackHint: '无法播放？可切换视频源或',
+        videoFallbackSingleHint: '无法播放？',
+        videoOpenExternal: '新窗口打开 ↗',
         videoExternalHint: '该视频为平台短链，请点击下方按钮直接前往观看',
         videoExternalBtn: '打开视频链接 ↗',
         modalCategoryPrefix: '归属目录：',
@@ -2791,9 +2837,12 @@
         imageMultiBadge: (n) => `Images · ${n}`,
         gameBadge: 'Playable · Game',
         gameOpenFullscreen: 'Open Fullscreen ↗',
-        videoSwitchLabel: (cur, alt) => `Source: ${cur} · Switch to ${alt} ⇄`,
-        videoPrimaryName: 'Primary',
-        videoBackupName: 'Backup',
+        videoSourceTitle: 'Video Source:',
+        videoPrimaryName: 'Source 1',
+        videoBackupName: 'Source 2',
+        videoFallbackHint: 'Trouble playing? Switch source or',
+        videoFallbackSingleHint: 'Trouble playing?',
+        videoOpenExternal: 'Open Externally ↗',
         videoExternalHint: 'This video uses a short link. Click below to open it directly.',
         videoExternalBtn: 'Open Video ↗',
         modalCategoryPrefix: 'Directory: ',
@@ -3778,12 +3827,14 @@
 
     function renderModalVideoStage() {
       const stage = document.getElementById('modal-stage');
+      const videoBar = document.getElementById('modal-video-bar');
       if (!stage || !modalVideoItem) return;
       const t = i18n[currentLang];
       const primaryUrl = (modalVideoItem.videoUrl || '').trim();
       const backupUrl = (modalVideoItem.backupVideoUrl || '').trim();
       const hasBoth = Boolean(primaryUrl && backupUrl);
-      const activeUrl = (modalVideoUseBackup && backupUrl) ? backupUrl : (primaryUrl || backupUrl);
+      const isUsingBackup = Boolean(modalVideoUseBackup && backupUrl) || (!primaryUrl && Boolean(backupUrl));
+      const activeUrl = isUsingBackup ? backupUrl : primaryUrl;
 
       const embedUrl = toVideoEmbedUrl(activeUrl);
       let mediaHTML = '';
@@ -3800,23 +3851,51 @@
         mediaHTML = `<video src="${escapeHtml(activeUrl)}" controls playsinline></video>`;
       }
 
-      let switchBtnHTML = '';
-      if (hasBoth) {
-        const curName = detectVideoPlatformName(activeUrl, modalVideoUseBackup);
-        const altName = detectVideoPlatformName(modalVideoUseBackup ? primaryUrl : backupUrl, !modalVideoUseBackup);
-        switchBtnHTML = `<button type="button" class="video-source-btn" onclick="toggleModalVideoSource()">${escapeHtml(t.videoSwitchLabel(curName, altName))}</button>`;
-      }
-
       stage.innerHTML = `
-        ${switchBtnHTML}
         <button class="modal-close" onclick="closeModal()" style="z-index:10;" aria-label="关闭">✕</button>
         ${mediaHTML}
       `;
+
+      if (videoBar) {
+        let primaryLabel = detectVideoPlatformName(primaryUrl, false);
+        let backupLabel = detectVideoPlatformName(backupUrl, true);
+        if (hasBoth && primaryLabel === backupLabel) {
+          primaryLabel = `${primaryLabel} (${t.videoPrimaryName})`;
+          backupLabel = `${backupLabel} (${t.videoBackupName})`;
+        }
+
+        const pillsHTML = hasBoth
+          ? `
+            <div class="video-source-group">
+              <span class="video-source-label">${escapeHtml(t.videoSourceTitle)}</span>
+              <button type="button" class="video-source-pill ${!isUsingBackup ? 'active' : ''}" onclick="selectModalVideoSource(false)">${escapeHtml(primaryLabel)}</button>
+              <button type="button" class="video-source-pill ${isUsingBackup ? 'active' : ''}" onclick="selectModalVideoSource(true)">${escapeHtml(backupLabel)}</button>
+            </div>
+          `
+          : `
+            <div class="video-source-group">
+              <span class="video-source-label">${escapeHtml(t.videoSourceTitle)}</span>
+              <span class="video-source-pill active" style="cursor:default;">${escapeHtml(isUsingBackup ? backupLabel : primaryLabel)}</span>
+            </div>
+          `;
+
+        const hintText = hasBoth ? t.videoFallbackHint : t.videoFallbackSingleHint;
+        videoBar.style.display = 'flex';
+        videoBar.innerHTML = `
+          ${pillsHTML}
+          <div class="video-fallback-wrap">
+            <span>${escapeHtml(hintText)}</span>
+            <a class="video-external-link" href="${escapeHtml(activeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.videoOpenExternal)}</a>
+          </div>
+        `;
+      }
     }
 
-    function toggleModalVideoSource() {
-      if (!modalVideoItem || !modalVideoItem.videoUrl || !modalVideoItem.backupVideoUrl) return;
-      modalVideoUseBackup = !modalVideoUseBackup;
+    function selectModalVideoSource(useBackup) {
+      if (!modalVideoItem) return;
+      if (useBackup && !modalVideoItem.backupVideoUrl) return;
+      if (!useBackup && !modalVideoItem.videoUrl) return;
+      modalVideoUseBackup = Boolean(useBackup);
       renderModalVideoStage();
     }
 
@@ -3905,6 +3984,8 @@
       const folderObj = folderSystem[item.folder];
       const stage = document.getElementById('modal-stage');
       const strip = document.getElementById('modal-thumb-strip');
+      const videoBar = document.getElementById('modal-video-bar');
+      if (videoBar) { videoBar.style.display = 'none'; videoBar.innerHTML = ''; }
       const isVideo = item.type === 'video';
       const isGame = item.type === 'game';
 
@@ -4018,6 +4099,8 @@
       const modal = document.getElementById('media-modal');
       const stage = document.getElementById('modal-stage');
       const strip = document.getElementById('modal-thumb-strip');
+      const videoBar = document.getElementById('modal-video-bar');
+      if (videoBar) { videoBar.style.display = 'none'; videoBar.innerHTML = ''; }
       if (stage) {
         stage.querySelectorAll('video').forEach(v => {
           try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
