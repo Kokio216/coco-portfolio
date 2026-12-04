@@ -75,7 +75,10 @@
         "zh": "参与商业宣传片、番剧或团队合作项目的一原、二原与动检片段",
         "en": "Key animation and in-between cuts contributed to commercial PVs and team productions"
       },
-      "children": []
+      "children": [
+        "folder_1796364509216",
+        "folder_1796367726259"
+      ]
     },
     "anim-practice": {
       "id": "anim-practice",
@@ -313,6 +316,34 @@
       "desc": {
         "zh": "雕塑、丙烯画，等等。",
         "en": "Sculptures, Paintings, etc"
+      },
+      "children": []
+    },
+    "folder_1796364509216": {
+      "id": "folder_1796364509216",
+      "depth": 3,
+      "parent": "anim-collab",
+      "name": {
+        "zh": "Ramskewer",
+        "en": "Ramskewer"
+      },
+      "desc": {
+        "zh": "由Katie Choi执导的2026届动画毕设",
+        "en": "2026 Thesis Film directed by Katie Choi"
+      },
+      "children": []
+    },
+    "folder_1796367726259": {
+      "id": "folder_1796367726259",
+      "depth": 3,
+      "parent": "anim-collab",
+      "name": {
+        "zh": "Lighter Than A Feather",
+        "en": "Lighter Than A Feather"
+      },
+      "desc": {
+        "zh": "由Madeline Tsai执导的2026届动画毕设",
+        "en": "2026 Thesis film directed by Madeline Tsai"
       },
       "children": []
     }
