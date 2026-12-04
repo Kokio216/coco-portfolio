@@ -1,6 +1,6 @@
 {
   "showreelUrl": "",
-  "resumePdfUrl": "",
+  "resumePdfUrl": "./uploads/1796375648333______.pdf",
   "featuredWorkIds": [
     "w_1796086680236",
     "w_1795603845523",
@@ -2179,5 +2179,6 @@
       "backupVideoUrl": ""
     }
   ],
-  "showreelBackupUrl": ""
+  "showreelBackupUrl": "",
+  "resumePdfUrlEn": "./uploads/1796375651108_CocoChenResume.pdf"
 }
