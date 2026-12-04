@@ -1844,6 +1844,10 @@
           "en": "Rigging"
         },
         {
+          "zh": "参与制作",
+          "en": "Practitioner Works"
+        },
+        {
           "zh": "同人",
           "en": "Fanart"
         },
@@ -1868,14 +1872,6 @@
           "en": "Game"
         }
       ]
-    },
-    {
-      "id": "tg_1796371792818",
-      "name": {
-        "zh": "参与制作",
-        "en": "Practitioner Works"
-      },
-      "tags": []
     }
   ],
   "featuredShowcaseOrder": [
