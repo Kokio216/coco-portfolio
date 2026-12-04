@@ -276,6 +276,130 @@
     [data-theme="light-grey"] .theme-icon-btn .icon-sun { display: none; }
     [data-theme="light-grey"] .theme-icon-btn .icon-moon { display: block; }
 
+    .vault-nav-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .vault-nav-btn.show {
+      display: inline-flex;
+    }
+
+    .vault-nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .vault-nav-btn.unlocked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* 加密作品统一封面：高度高斯模糊背景 + 居中黑边白字 */
+    .locked-cover-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: blur(10px) brightness(0.76);
+      transform: scale(1.16);
+      pointer-events: none;
+    }
+
+    .locked-cover-fallback {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 30%, rgba(43, 192, 169, 0.25), #16181d 68%), linear-gradient(135deg, #1d2128, #111318);
+    }
+
+    .locked-cover-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(10, 12, 16, 0.22);
+      z-index: 3;
+      padding: 12px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .locked-cover-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+    }
+
+    .locked-cover-text {
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-shadow:
+        -1.5px -1.5px 0 #000000,
+         1.5px -1.5px 0 #000000,
+        -1.5px  1.5px 0 #000000,
+         1.5px  1.5px 0 #000000,
+         0px    2px   8px rgba(0, 0, 0, 0.9);
+      -webkit-text-stroke: 0.6px #000000;
+    }
+
+    .vault-modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 420px;
+      width: 100%;
+      padding: 26px 26px 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      animation: fadeIn 0.22s ease;
+    }
+
+    .vault-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .vault-input {
+      flex: 1;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .vault-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .vault-error {
+      color: #f87171;
+      font-size: 0.8rem;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
     /* 主容器 */
     .container {
       position: relative;
@@ -2384,6 +2508,12 @@
         </a>
       </div>
 
+      <!-- 私密作品解锁 / 重新锁定按钮（仅当存在私密作品时自动显示） -->
+      <button type="button" class="vault-nav-btn" id="vault-nav-btn" onclick="handleVaultNavClick()">
+        <span id="vault-nav-icon">🔒</span>
+        <span id="vault-nav-text">私密解锁</span>
+      </button>
+
       <!-- 语言切换按键 -->
       <button class="lang-pill" onclick="toggleLanguage()" id="lang-toggle-btn" aria-label="切换语言">
         <span class="lang-half zh-part active" id="lang-opt-zh">中文</span>
@@ -2635,7 +2765,198 @@
     </div>
   </div>
 
+  <!-- 私密作品解锁弹窗 -->
+  <div class="modal-backdrop" id="vault-modal" onclick="closeVaultModal()">
+    <div class="vault-modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <h3 id="vault-modal-title" style="font-size:1.15rem;margin:0;display:flex;align-items:center;gap:8px;">🔒 输入访问密钥</h3>
+        <button type="button" class="modal-close" style="position:static;width:30px;height:30px;font-size:0.95rem;" onclick="closeVaultModal()" aria-label="关闭">✕</button>
+      </div>
+      <p id="vault-modal-desc" style="font-size:0.86rem;color:var(--text-secondary);line-height:1.55;">
+        该作品受保密协议或访问权限保护。输入统一密钥后，将在当前浏览器会话内解锁全部私密作品。
+      </p>
+      <form onsubmit="submitVaultPasscode(event)">
+        <div class="vault-input-row">
+          <input type="password" id="vault-passcode-input" class="vault-input" autocomplete="off" placeholder="请输入访问密钥..." />
+          <button type="submit" class="cta-jump-btn" id="vault-submit-btn" style="height:42px;padding:0 20px;font-size:0.88rem;box-shadow:none;">解锁</button>
+        </div>
+      </form>
+      <div id="vault-error-msg" class="vault-error"></div>
+    </div>
+  </div>
+
   <script>
+    // ================= 私密作品 AES-256-GCM 信封加密库 =================
+    const VAULT_VERIFY_PLAINTEXT = 'COCO_VAULT_OK_V1';
+    const VAULT_MAGIC = [0x43, 0x4F, 0x43, 0x4F]; // "COCO"
+    let vaultDekKey = null;
+    const decryptedBlobUrlCache = new Map();
+
+    function bytesToBase64(bytes) {
+      const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < arr.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveKekFromPassword(password, saltBytes, iterations = 120000) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function createVaultWithPassword(password) {
+      const rawDek = crypto.getRandomValues(new Uint8Array(32));
+      const dekKey = await crypto.subtle.importKey('raw', rawDek, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = 120000;
+      const kek = await deriveKekFromPassword(password, salt, iterations);
+      const wrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDek);
+
+      const verifyIv = crypto.getRandomValues(new Uint8Array(12));
+      const verifyBuf = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: verifyIv },
+        dekKey,
+        new TextEncoder().encode(VAULT_VERIFY_PLAINTEXT)
+      );
+
+      vaultDekKey = dekKey;
+      return {
+        version: 1,
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        salt: bytesToBase64(salt),
+        iv: bytesToBase64(iv),
+        wrappedKey: bytesToBase64(new Uint8Array(wrappedBuf)),
+        verifyIv: bytesToBase64(verifyIv),
+        verifyCipher: bytesToBase64(new Uint8Array(verifyBuf))
+      };
+    }
+
+    async function unlockVaultWithPassword(vaultObj, password) {
+      if (!vaultObj || !vaultObj.wrappedKey || !vaultObj.salt || !vaultObj.iv) {
+        throw new Error('VAULT_NOT_CONFIGURED');
+      }
+      const salt = base64ToBytes(vaultObj.salt);
+      const iv = base64ToBytes(vaultObj.iv);
+      const iterations = Number(vaultObj.iterations) || 120000;
+      const kek = await deriveKekFromPassword(password, salt, iterations);
+      const rawDekBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        kek,
+        base64ToBytes(vaultObj.wrappedKey)
+      );
+      const dekKey = await crypto.subtle.importKey('raw', rawDekBuf, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+      if (vaultObj.verifyCipher && vaultObj.verifyIv) {
+        const checkBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: base64ToBytes(vaultObj.verifyIv) },
+          dekKey,
+          base64ToBytes(vaultObj.verifyCipher)
+        );
+        const checkStr = new TextDecoder().decode(checkBuf);
+        if (checkStr !== VAULT_VERIFY_PLAINTEXT) throw new Error('BAD_PASSWORD');
+      }
+      vaultDekKey = dekKey;
+      return dekKey;
+    }
+
+    async function rewrapVaultPassword(vaultObj, newPassword) {
+      if (!vaultDekKey) throw new Error('VAULT_LOCKED');
+      const rawDekBuf = await crypto.subtle.exportKey('raw', vaultDekKey);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = Number(vaultObj?.iterations) || 120000;
+      const kek = await deriveKekFromPassword(newPassword, salt, iterations);
+      const wrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDekBuf);
+      return {
+        ...vaultObj,
+        version: 1,
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        salt: bytesToBase64(salt),
+        iv: bytesToBase64(iv),
+        wrappedKey: bytesToBase64(new Uint8Array(wrappedBuf))
+      };
+    }
+
+    async function encryptJsonPayload(obj, dekKey = vaultDekKey) {
+      if (!dekKey) throw new Error('VAULT_LOCKED');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, plainBytes);
+      return {
+        iv: bytesToBase64(iv),
+        data: bytesToBase64(new Uint8Array(cipherBuf))
+      };
+    }
+
+    async function decryptJsonPayload(payload, dekKey = vaultDekKey) {
+      if (!dekKey || !payload || !payload.iv || !payload.data) throw new Error('VAULT_LOCKED');
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: base64ToBytes(payload.iv) },
+        dekKey,
+        base64ToBytes(payload.data)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function encryptBinaryBuffer(arrayBuffer, mimeType = 'image/jpeg', dekKey = vaultDekKey) {
+      if (!dekKey) throw new Error('VAULT_LOCKED');
+      const mimeBytes = new TextEncoder().encode(String(mimeType || 'image/jpeg').slice(0, 64));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, arrayBuffer);
+      const cipherBytes = new Uint8Array(cipherBuf);
+      const out = new Uint8Array(4 + 1 + mimeBytes.length + 12 + cipherBytes.length);
+      out.set(VAULT_MAGIC, 0);
+      out[4] = mimeBytes.length;
+      out.set(mimeBytes, 5);
+      out.set(iv, 5 + mimeBytes.length);
+      out.set(cipherBytes, 5 + mimeBytes.length + 12);
+      return out;
+    }
+
+    async function decryptBinaryBuffer(arrayBuffer, dekKey = vaultDekKey) {
+      if (!dekKey) throw new Error('VAULT_LOCKED');
+      const bytes = new Uint8Array(arrayBuffer);
+      if (bytes.length < 20 || bytes[0] !== 0x43 || bytes[1] !== 0x4F || bytes[2] !== 0x43 || bytes[3] !== 0x4F) {
+        throw new Error('INVALID_ENC_HEADER');
+      }
+      const mimeLen = bytes[4];
+      const mimeType = new TextDecoder().decode(bytes.subarray(5, 5 + mimeLen)) || 'image/jpeg';
+      const iv = bytes.subarray(5 + mimeLen, 5 + mimeLen + 12);
+      const cipherBytes = bytes.subarray(5 + mimeLen + 12);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, dekKey, cipherBytes);
+      return { buffer: plainBuf, mimeType };
+    }
+
+    function isEncryptedAssetUrl(url) {
+      return /\.enc(\?.*)?$/i.test(String(url || '').trim());
+    }
+
+    function clearDecryptedBlobCache() {
+      decryptedBlobUrlCache.forEach(blobUrl => {
+        try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+      });
+      decryptedBlobUrlCache.clear();
+    }
+
     let currentLang = 'zh';
     let currentView = 'home';
     let currentFolderId = 'root';
@@ -2783,7 +3104,19 @@
         modalShareCopied: '已复制 ✓',
         modalVideoTitle: '视频播放器容器（支持本地视频或平台嵌入）',
         modalImageTitle: '高清大图画廊容器（支持多图切换与细节缩放）',
-        modalHint: '提供您的实际作品文件或链接后，此处将直接渲染对应的媒体内容'
+        modalHint: '提供您的实际作品文件或链接后，此处将直接渲染对应的媒体内容',
+        lockedCoverText: '需密钥解锁',
+        lockedWorkTitle: '私密作品',
+        lockedWorkDesc: '受访问权限保护，点击输入密钥解锁查看',
+        vaultNavLocked: '私密解锁',
+        vaultNavUnlocked: '已解锁 · 锁定',
+        vaultModalTitle: '🔒 输入访问密钥',
+        vaultModalDesc: '该作品受保密协议或访问权限保护。输入统一密钥后，将在当前浏览器会话内解锁全部私密作品。',
+        vaultInputPlaceholder: '请输入访问密钥...',
+        vaultSubmitBtn: '解锁',
+        vaultUnlocking: '解密中...',
+        vaultWrongPass: '密钥不正确，请重试。',
+        vaultNotConfigured: '尚未配置私密密钥，请联系作者。'
       },
       en: {
         brandEmailPrefix: 'Email: ',
@@ -2896,7 +3229,19 @@
         modalShareCopied: 'Copied ✓',
         modalVideoTitle: 'Video Player Container (Local MP4/WebM or Embedded Stream)',
         modalImageTitle: 'High-Resolution Image Gallery (Multi-Image & Zoom Support)',
-        modalHint: 'Your actual artwork or video files will render directly in this stage once linked.'
+        modalHint: 'Your actual artwork or video files will render directly in this stage once linked.',
+        lockedCoverText: 'Passcode Required',
+        lockedWorkTitle: 'Private Work',
+        lockedWorkDesc: 'Protected work. Click to enter passcode and unlock.',
+        vaultNavLocked: 'Unlock Private',
+        vaultNavUnlocked: 'Unlocked · Lock',
+        vaultModalTitle: '🔒 Enter Passcode',
+        vaultModalDesc: 'This work is protected under NDA or private access. Enter the passcode to unlock all private works for this session.',
+        vaultInputPlaceholder: 'Enter passcode...',
+        vaultSubmitBtn: 'Unlock',
+        vaultUnlocking: 'Unlocking...',
+        vaultWrongPass: 'Incorrect passcode. Please try again.',
+        vaultNotConfigured: 'Private vault is not configured yet.'
       }
     };
 
@@ -2930,6 +3275,187 @@
     let featuredWorkIds = [];
     let tagGroups = [];
     let featuredShowcaseOrder = [];
+    let privateVaultConfig = null;
+    const unlockedWorkMap = new Map();
+    let pendingUnlockWorkId = null;
+
+    function isVaultUnlocked() {
+      return Boolean(vaultDekKey);
+    }
+
+    function hasAnyPrivateWorks() {
+      return Boolean(privateVaultConfig) || portfolioItems.some(i => Boolean(i && i.isPrivate));
+    }
+
+    function getEffectiveWorkItem(item) {
+      if (!item) return null;
+      if (item.isPrivate && unlockedWorkMap.has(item.id)) {
+        return unlockedWorkMap.get(item.id);
+      }
+      return item;
+    }
+
+    function isWorkLocked(item) {
+      return Boolean(item && item.isPrivate && !unlockedWorkMap.has(item.id));
+    }
+
+    async function decryptPrivateAssetToBlobUrl(url) {
+      if (!url || !isEncryptedAssetUrl(url) || !vaultDekKey) return url;
+      if (decryptedBlobUrlCache.has(url)) return decryptedBlobUrlCache.get(url);
+      const res = await fetch(url, { cache: 'force-cache' });
+      if (!res.ok) throw new Error('FETCH_ENC_FAILED');
+      const buf = await res.arrayBuffer();
+      const { buffer, mimeType } = await decryptBinaryBuffer(buf, vaultDekKey);
+      const blobUrl = URL.createObjectURL(new Blob([buffer], { type: mimeType }));
+      decryptedBlobUrlCache.set(url, blobUrl);
+      return blobUrl;
+    }
+
+    function hydrateEncryptedImages(rootEl = document) {
+      if (!vaultDekKey || !rootEl) return;
+      const imgs = rootEl.querySelectorAll('img[data-enc-src]');
+      imgs.forEach(img => {
+        const encUrl = img.getAttribute('data-enc-src');
+        if (!encUrl) return;
+        if (decryptedBlobUrlCache.has(encUrl)) {
+          img.src = decryptedBlobUrlCache.get(encUrl);
+          img.removeAttribute('data-enc-src');
+          return;
+        }
+        decryptPrivateAssetToBlobUrl(encUrl).then(blobUrl => {
+          if (img.getAttribute('data-enc-src') === encUrl) {
+            img.src = blobUrl;
+            img.removeAttribute('data-enc-src');
+          }
+        }).catch(() => {});
+      });
+    }
+
+    function buildImgTagAttrs(url, altText, extraAttrs = '') {
+      if (!url) return '';
+      if (isEncryptedAssetUrl(url)) {
+        const cached = decryptedBlobUrlCache.get(url);
+        if (cached) {
+          return `src="${escapeHtml(cached)}" alt="${escapeHtml(altText)}" ${extraAttrs}`;
+        }
+        return `src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-enc-src="${escapeHtml(url)}" alt="${escapeHtml(altText)}" ${extraAttrs}`;
+      }
+      return `src="${escapeHtml(url)}" alt="${escapeHtml(altText)}" ${extraAttrs}`;
+    }
+
+    async function decryptAllPrivateItemsInMemory() {
+      unlockedWorkMap.clear();
+      if (!vaultDekKey) return;
+      for (const item of portfolioItems) {
+        if (!item.isPrivate || !item.encryptedPayload) continue;
+        try {
+          const dec = await decryptJsonPayload(item.encryptedPayload, vaultDekKey);
+          unlockedWorkMap.set(item.id, {
+            ...item,
+            ...dec,
+            id: item.id,
+            folder: item.folder,
+            type: item.type,
+            year: item.year,
+            month: item.month,
+            color: item.color,
+            isPrivate: true
+          });
+        } catch (e) {}
+      }
+    }
+
+    function updateVaultNavUI() {
+      const btn = document.getElementById('vault-nav-btn');
+      const icon = document.getElementById('vault-nav-icon');
+      const txt = document.getElementById('vault-nav-text');
+      const t = i18n[currentLang];
+      if (!btn) return;
+      const show = hasAnyPrivateWorks();
+      btn.classList.toggle('show', show);
+      const unlocked = isVaultUnlocked();
+      btn.classList.toggle('unlocked', unlocked);
+      if (icon) icon.textContent = unlocked ? '🔓' : '🔒';
+      if (txt) txt.textContent = unlocked ? t.vaultNavUnlocked : t.vaultNavLocked;
+    }
+
+    function handleVaultNavClick() {
+      if (isVaultUnlocked()) {
+        lockVaultSession();
+      } else {
+        openVaultModal(null);
+      }
+    }
+
+    function lockVaultSession() {
+      vaultDekKey = null;
+      unlockedWorkMap.clear();
+      clearDecryptedBlobCache();
+      try { sessionStorage.removeItem('coco_vault_pass'); } catch (e) {}
+      if (modalCurrentItem && modalCurrentItem.isPrivate) closeModal();
+      updateVaultNavUI();
+      populateTagFilterOptions();
+      renderHomeFeaturedWorks();
+      renderBanner();
+      renderExplorer();
+    }
+
+    function openVaultModal(workId = null) {
+      pendingUnlockWorkId = workId;
+      const t = i18n[currentLang];
+      document.getElementById('vault-modal-title').textContent = t.vaultModalTitle;
+      document.getElementById('vault-modal-desc').textContent = t.vaultModalDesc;
+      const inp = document.getElementById('vault-passcode-input');
+      const btn = document.getElementById('vault-submit-btn');
+      const err = document.getElementById('vault-error-msg');
+      if (inp) { inp.value = ''; inp.placeholder = t.vaultInputPlaceholder; }
+      if (btn) { btn.textContent = t.vaultSubmitBtn; btn.disabled = false; }
+      if (err) err.textContent = '';
+      const modal = document.getElementById('vault-modal');
+      if (modal) modal.classList.add('open');
+      setTimeout(() => { if (inp) inp.focus(); }, 60);
+    }
+
+    function closeVaultModal() {
+      const modal = document.getElementById('vault-modal');
+      if (modal) modal.classList.remove('open');
+      pendingUnlockWorkId = null;
+    }
+
+    async function submitVaultPasscode(event) {
+      if (event) event.preventDefault();
+      const t = i18n[currentLang];
+      const inp = document.getElementById('vault-passcode-input');
+      const btn = document.getElementById('vault-submit-btn');
+      const err = document.getElementById('vault-error-msg');
+      const pass = (inp?.value || '').trim();
+      if (!pass) return;
+      if (!privateVaultConfig) {
+        if (err) err.textContent = t.vaultNotConfigured;
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = t.vaultUnlocking; }
+      if (err) err.textContent = '';
+      try {
+        await unlockVaultWithPassword(privateVaultConfig, pass);
+        try { sessionStorage.setItem('coco_vault_pass', pass); } catch (e) {}
+        await decryptAllPrivateItemsInMemory();
+        const targetWorkId = pendingUnlockWorkId;
+        closeVaultModal();
+        updateVaultNavUI();
+        populateTagFilterOptions();
+        renderHomeFeaturedWorks();
+        renderBanner();
+        renderExplorer();
+        if (targetWorkId) {
+          openModal(targetWorkId);
+        }
+      } catch (e) {
+        if (err) err.textContent = t.vaultWrongPass;
+        if (btn) { btn.disabled = false; btn.textContent = t.vaultSubmitBtn; }
+        if (inp) { inp.select(); inp.focus(); }
+      }
+    }
     let currentBannerIndex = 0;
     let bannerTimer = null;
     let mobileBannerOpen = false;
@@ -2943,7 +3469,8 @@
     function getValidBannerItems() {
       return (Array.isArray(featuredWorkIds) ? featuredWorkIds : [])
         .map(id => portfolioItems.find(item => item.id === id))
-        .filter(Boolean);
+        .filter(item => item && !isWorkLocked(item))
+        .map(item => getEffectiveWorkItem(item));
     }
 
     function isMobileBannerHidden() {
@@ -3325,6 +3852,7 @@
       syncToolbarUI();
       updateSortButtonUI();
       updateMobileBannerToggleUI();
+      updateVaultNavUI();
 
       renderHomeFeaturedWorks();
       renderBanner();
@@ -3682,13 +4210,41 @@
       return clean === '精选作品' || clean === '精选' || clean === 'featured' || clean === 'featured works';
     }
 
-    function buildSingleWorkCardHTML(item, highlightWorkId = null, hideFeaturedTag = false) {
+    function buildSingleWorkCardHTML(rawItem, highlightWorkId = null, hideFeaturedTag = false) {
       const t = i18n[currentLang];
+      const locked = isWorkLocked(rawItem);
+      const item = getEffectiveWorkItem(rawItem);
       const folderObj = folderSystem[item.folder];
       const folderLabel = folderObj ? getLocalizedText(folderObj.name) : '';
+      const isHighlighted = highlightWorkId === item.id;
+
+      if (locked) {
+        const blurSrc = item.blurredCoverUrl || '';
+        return `
+          <article id="work-card-${escapeHtml(item.id)}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" role="button" tabindex="0" onclick="openModal('${escapeJsAttr(item.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('${escapeJsAttr(item.id)}');}">
+            <div class="work-thumb">
+              ${blurSrc
+                ? `<img class="locked-cover-bg" src="${escapeHtml(blurSrc)}" alt="${escapeHtml(t.lockedWorkTitle)}" loading="lazy" />`
+                : '<div class="locked-cover-fallback"></div>'}
+              <div class="locked-cover-overlay">
+                <div class="locked-cover-icon">🔒</div>
+                <div class="locked-cover-text">${escapeHtml(t.lockedCoverText)}</div>
+              </div>
+            </div>
+            <div class="work-info">
+              <div class="work-meta-top">
+                <span class="work-category-path">${escapeHtml(folderLabel)}</span>
+                <span class="work-year">${escapeHtml(formatWorkDate(item))}</span>
+              </div>
+              <h3 class="work-title">🔒 ${escapeHtml(t.lockedWorkTitle)}</h3>
+              <p class="work-desc">${escapeHtml(t.lockedWorkDesc)}</p>
+            </div>
+          </article>
+        `;
+      }
+
       const isVideo = item.type === 'video';
       const isGame = item.type === 'game';
-      const isHighlighted = highlightWorkId === item.id;
       const galleryImgs = getItemGalleryImages(item);
       const cardThumbUrl = item.coverUrl || galleryImgs[0] || '';
       const badgeText = isGame
@@ -3705,7 +4261,7 @@
         <article id="work-card-${escapeHtml(item.id)}" class="work-card ${isHighlighted ? 'highlighted-work' : ''}" role="button" tabindex="0" onclick="openModal('${escapeJsAttr(item.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('${escapeJsAttr(item.id)}');}">
           <div class="work-thumb">
             ${cardThumbUrl
-              ? `<img src="${escapeHtml(cardThumbUrl)}" alt="${escapeHtml(titleText)}" loading="lazy" style="object-position:${escapeHtml(coverPos)};--cover-origin:${escapeHtml(coverPos)};--cover-scale:${coverZoom};" />`
+              ? `<img ${buildImgTagAttrs(cardThumbUrl, titleText, `loading="lazy" style="object-position:${escapeHtml(coverPos)};--cover-origin:${escapeHtml(coverPos)};--cover-scale:${coverZoom};"`)} />`
               : `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
                   <rect width="400" height="250" fill="#181a1f"/>
                   <circle cx="310" cy="70" r="85" fill="${escapeHtml(item.color || '#2bc0a9')}" opacity="0.18"/>
@@ -3714,7 +4270,7 @@
                   <text x="28" y="64" fill="#9ca3af" font-size="12" font-family="sans-serif">${escapeHtml(folderLabel)}</text>
                 </svg>`}
             <span class="media-type-badge ${(isVideo || isGame) ? 'video' : ''}">
-              ${escapeHtml(badgeText)}
+              ${item.isPrivate ? '🔓 ' : ''}${escapeHtml(badgeText)}
             </span>
             ${(isVideo || isGame) ? '<div class="play-overlay" style="padding-left:2px;">▶</div>' : ''}
           </div>
@@ -3780,6 +4336,7 @@
 
       section.style.display = 'block';
       grid.innerHTML = visibleItems.map(item => buildSingleWorkCardHTML(item, null, true)).join('');
+      hydrateEncryptedImages(grid);
 
       if (toggleWrap && toggleBtn) {
         if (hasMore) {
@@ -3880,11 +4437,15 @@
 
       let items = isScopedCategory ? getItemsInFolderTree(currentFolderId) : portfolioItems.slice();
       if (currentTagFilter) {
-        items = items.filter(i => ((i.tags && i.tags[currentLang]) || []).includes(currentTagFilter));
+        items = items.filter(raw => {
+          const i = getEffectiveWorkItem(raw);
+          return ((i.tags && i.tags[currentLang]) || []).includes(currentTagFilter);
+        });
       }
       if (currentSearchQuery) {
         const q = currentSearchQuery.toLowerCase();
-        items = items.filter(i => {
+        items = items.filter(raw => {
+          const i = getEffectiveWorkItem(raw);
           const folderNameZh = (folderSystem[i.folder]?.name?.zh || '').toLowerCase();
           const folderNameEn = (folderSystem[i.folder]?.name?.en || '').toLowerCase();
           const haystack = [
@@ -3919,6 +4480,7 @@
       if (items.length > 0) {
         const worksHTML = items.map(item => buildSingleWorkCardHTML(item, highlightWorkId)).join('');
         worksContainer.innerHTML = `${scopeBarHTML}<div class="works-grid">${worksHTML}</div>`;
+        hydrateEncryptedImages(worksContainer);
       } else {
         const emptyText = isFiltering ? t.emptySearchMsg : t.emptyFolderMsg;
         const extraBtn = (isScopedCategory && isFiltering)
@@ -4053,18 +4615,20 @@
         <button type="button" class="modal-zoom-btn" onclick="openLightbox()">🔍 ${escapeHtml(t.modalZoomBtn)}</button>
         <button class="modal-close" onclick="closeModal()" style="z-index:10;" aria-label="关闭">✕</button>
         ${navHTML}
-        <img src="${escapeHtml(curSrc)}" alt="${escapeHtml(modalCurrentTitle)}" onclick="openLightbox()" />
+        <img ${buildImgTagAttrs(curSrc, modalCurrentTitle, 'onclick="openLightbox()"')} />
         ${buildWatermarkOverlayHTML(modalCurrentItem, 'modal')}
       `;
+      hydrateEncryptedImages(stage);
 
       if (strip) {
         if (total > 1) {
           strip.style.display = 'flex';
           strip.innerHTML = modalGalleryImages.map((src, idx) => `
             <div class="modal-thumb-item ${idx === modalGalleryIndex ? 'active' : ''}" onclick="setModalGalleryIndex(${idx})">
-              <img src="${escapeHtml(src)}" alt="" loading="lazy" />
+              <img ${buildImgTagAttrs(src, '', 'loading="lazy"')} />
             </div>
           `).join('');
+          hydrateEncryptedImages(strip);
         } else {
           strip.style.display = 'none';
           strip.innerHTML = '';
@@ -4121,8 +4685,13 @@
     }
 
     function openModal(itemId, updateHash = true) {
-      const item = portfolioItems.find(i => i.id === itemId);
-      if (!item) return;
+      const rawItem = portfolioItems.find(i => i.id === itemId);
+      if (!rawItem) return;
+      if (isWorkLocked(rawItem)) {
+        openVaultModal(itemId);
+        return;
+      }
+      const item = getEffectiveWorkItem(rawItem);
       const t = i18n[currentLang];
       const folderObj = folderSystem[item.folder];
       const stage = document.getElementById('modal-stage');
@@ -4311,9 +4880,10 @@
       if (nextBtn) nextBtn.style.display = multi ? 'flex' : 'none';
 
       wrap.innerHTML = `
-        <img src="${escapeHtml(curSrc)}" alt="${escapeHtml(modalCurrentTitle)}" />
+        <img ${buildImgTagAttrs(curSrc, modalCurrentTitle)} />
         ${buildWatermarkOverlayHTML(modalCurrentItem, 'modal')}
       `;
+      hydrateEncryptedImages(wrap);
       resetLightboxZoom();
     }
 
@@ -4486,7 +5056,9 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (lightboxOpen) closeLightbox();
+        const vm = document.getElementById('vault-modal');
+        if (vm && vm.classList.contains('open')) closeVaultModal();
+        else if (lightboxOpen) closeLightbox();
         else closeModal();
       } else if (modalGalleryImages.length > 1) {
         if (e.key === 'ArrowLeft') {
@@ -4556,6 +5128,16 @@
         if (Array.isArray(data.featuredWorkIds)) featuredWorkIds = data.featuredWorkIds;
         if (Array.isArray(data.tagGroups)) tagGroups = data.tagGroups;
         if (Array.isArray(data.featuredShowcaseOrder)) featuredShowcaseOrder = data.featuredShowcaseOrder;
+        if (data.privateVault) privateVaultConfig = data.privateVault;
+        try {
+          const savedPass = sessionStorage.getItem('coco_vault_pass');
+          if (savedPass && privateVaultConfig) {
+            await unlockVaultWithPassword(privateVaultConfig, savedPass);
+            await decryptAllPrivateItemsInMemory();
+          }
+        } catch (e) {
+          try { sessionStorage.removeItem('coco_vault_pass'); } catch (err) {}
+        }
         applyLanguage();
         applyHashRoute();
         if (pendingWorkIdFromHash) {

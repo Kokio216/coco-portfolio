@@ -911,6 +911,16 @@
             </div>
           </div>
 
+          <div class="field" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:var(--text);">
+              <input id="w-private" type="checkbox" style="width:auto;" onchange="onWorkPrivateToggle()" />
+              🔒 设为私密作品（需输入统一密钥解锁；图片与链接将自动 AES-256 加密并生成不可逆模糊封面）
+            </label>
+            <div id="w-private-hint" style="display:none;font-size:0.78rem;color:var(--accent);margin-top:6px;">
+              已开启加密模式：此状态下上传的图片/PDF 拆图将自动加密为 .enc；取消勾选并保存即可一键解密转为公开作品。
+            </div>
+          </div>
+
           <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
             <button class="btn btn-primary" id="btn-submit-work" onclick="submitWorkForm()">添加到作品列表</button>
             <button class="btn" onclick="resetWorkForm()">清空表单</button>
@@ -1102,6 +1112,15 @@
             </div>
           </div>
         </div>
+
+        <div class="card" id="admin-vault-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <h2 style="margin:0;">🔒 私密作品统一密钥管理（AES-256 加密）</h2>
+            <span id="admin-vault-status-badge" class="badge">未启用</span>
+          </div>
+          <p class="hint">采用两层信封加密：随时修改统一密钥只需 1 秒更新配置，无需重新上传任何加密图片。设置或修改后记得点右上角「保存到线上网站」。</p>
+          <div id="admin-vault-body"></div>
+        </div>
       </section>
     </div>
   </main>
@@ -1135,6 +1154,177 @@
   </div>
 
   <script>
+    // ================= 私密作品 AES-256-GCM 信封加密库 =================
+    const VAULT_VERIFY_PLAINTEXT = 'COCO_VAULT_OK_V1';
+    const VAULT_MAGIC = [0x43, 0x4F, 0x43, 0x4F]; // "COCO"
+    let vaultDekKey = null;
+    const decryptedBlobUrlCache = new Map();
+
+    function bytesToBase64(bytes) {
+      const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < arr.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveKekFromPassword(password, saltBytes, iterations = 120000) {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function createVaultWithPassword(password) {
+      const rawDek = crypto.getRandomValues(new Uint8Array(32));
+      const dekKey = await crypto.subtle.importKey('raw', rawDek, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = 120000;
+      const kek = await deriveKekFromPassword(password, salt, iterations);
+      const wrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDek);
+
+      const verifyIv = crypto.getRandomValues(new Uint8Array(12));
+      const verifyBuf = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: verifyIv },
+        dekKey,
+        new TextEncoder().encode(VAULT_VERIFY_PLAINTEXT)
+      );
+
+      vaultDekKey = dekKey;
+      return {
+        version: 1,
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        salt: bytesToBase64(salt),
+        iv: bytesToBase64(iv),
+        wrappedKey: bytesToBase64(new Uint8Array(wrappedBuf)),
+        verifyIv: bytesToBase64(verifyIv),
+        verifyCipher: bytesToBase64(new Uint8Array(verifyBuf))
+      };
+    }
+
+    async function unlockVaultWithPassword(vaultObj, password) {
+      if (!vaultObj || !vaultObj.wrappedKey || !vaultObj.salt || !vaultObj.iv) {
+        throw new Error('VAULT_NOT_CONFIGURED');
+      }
+      const salt = base64ToBytes(vaultObj.salt);
+      const iv = base64ToBytes(vaultObj.iv);
+      const iterations = Number(vaultObj.iterations) || 120000;
+      const kek = await deriveKekFromPassword(password, salt, iterations);
+      const rawDekBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        kek,
+        base64ToBytes(vaultObj.wrappedKey)
+      );
+      const dekKey = await crypto.subtle.importKey('raw', rawDekBuf, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+      if (vaultObj.verifyCipher && vaultObj.verifyIv) {
+        const checkBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: base64ToBytes(vaultObj.verifyIv) },
+          dekKey,
+          base64ToBytes(vaultObj.verifyCipher)
+        );
+        const checkStr = new TextDecoder().decode(checkBuf);
+        if (checkStr !== VAULT_VERIFY_PLAINTEXT) throw new Error('BAD_PASSWORD');
+      }
+      vaultDekKey = dekKey;
+      return dekKey;
+    }
+
+    async function rewrapVaultPassword(vaultObj, newPassword) {
+      if (!vaultDekKey) throw new Error('VAULT_LOCKED');
+      const rawDekBuf = await crypto.subtle.exportKey('raw', vaultDekKey);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = Number(vaultObj?.iterations) || 120000;
+      const kek = await deriveKekFromPassword(newPassword, salt, iterations);
+      const wrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDekBuf);
+      return {
+        ...vaultObj,
+        version: 1,
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        salt: bytesToBase64(salt),
+        iv: bytesToBase64(iv),
+        wrappedKey: bytesToBase64(new Uint8Array(wrappedBuf))
+      };
+    }
+
+    async function encryptJsonPayload(obj, dekKey = vaultDekKey) {
+      if (!dekKey) throw new Error('VAULT_LOCKED');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, plainBytes);
+      return {
+        iv: bytesToBase64(iv),
+        data: bytesToBase64(new Uint8Array(cipherBuf))
+      };
+    }
+
+    async function decryptJsonPayload(payload, dekKey = vaultDekKey) {
+      if (!dekKey || !payload || !payload.iv || !payload.data) throw new Error('VAULT_LOCKED');
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: base64ToBytes(payload.iv) },
+        dekKey,
+        base64ToBytes(payload.data)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function encryptBinaryBuffer(arrayBuffer, mimeType = 'image/jpeg', dekKey = vaultDekKey) {
+      if (!dekKey) throw new Error('VAULT_LOCKED');
+      const mimeBytes = new TextEncoder().encode(String(mimeType || 'image/jpeg').slice(0, 64));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, arrayBuffer);
+      const cipherBytes = new Uint8Array(cipherBuf);
+      const out = new Uint8Array(4 + 1 + mimeBytes.length + 12 + cipherBytes.length);
+      out.set(VAULT_MAGIC, 0);
+      out[4] = mimeBytes.length;
+      out.set(mimeBytes, 5);
+      out.set(iv, 5 + mimeBytes.length);
+      out.set(cipherBytes, 5 + mimeBytes.length + 12);
+      return out;
+    }
+
+    async function decryptBinaryBuffer(arrayBuffer, dekKey = vaultDekKey) {
+      if (!dekKey) throw new Error('VAULT_LOCKED');
+      const bytes = new Uint8Array(arrayBuffer);
+      if (bytes.length < 20 || bytes[0] !== 0x43 || bytes[1] !== 0x4F || bytes[2] !== 0x43 || bytes[3] !== 0x4F) {
+        throw new Error('INVALID_ENC_HEADER');
+      }
+      const mimeLen = bytes[4];
+      const mimeType = new TextDecoder().decode(bytes.subarray(5, 5 + mimeLen)) || 'image/jpeg';
+      const iv = bytes.subarray(5 + mimeLen, 5 + mimeLen + 12);
+      const cipherBytes = bytes.subarray(5 + mimeLen + 12);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, dekKey, cipherBytes);
+      return { buffer: plainBuf, mimeType };
+    }
+
+    function isEncryptedAssetUrl(url) {
+      return /\.enc(\?.*)?$/i.test(String(url || '').trim());
+    }
+
+    function clearDecryptedBlobCache() {
+      decryptedBlobUrlCache.forEach(blobUrl => {
+        try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+      });
+      decryptedBlobUrlCache.clear();
+    }
+
     let siteData = null;
     let currentJsonSha = null;
 
@@ -1258,6 +1448,13 @@
         document.getElementById('conn-state').style.color = 'var(--accent)';
         document.getElementById('manager-area').style.display = 'block';
         collapseAuthCard(true);
+        try {
+          const savedAdminPass = sessionStorage.getItem('coco_admin_vault_pass');
+          if (savedAdminPass && siteData?.privateVault?.wrappedKey) {
+            await unlockVaultWithPassword(siteData.privateVault, savedAdminPass);
+            await refreshAdminDecryptedCache();
+          }
+        } catch (e) {}
         renderAll();
         markSavedSnapshot();
         restoreAdminPosition();
@@ -1312,6 +1509,266 @@
       }
     }
 
+
+    // ================= 后台私密加密库管理、模糊封面生成与加密上传 =================
+    function renderAdminVaultPanel() {
+      const badge = document.getElementById('admin-vault-status-badge');
+      const body = document.getElementById('admin-vault-body');
+      if (!badge || !body || !siteData) return;
+      const hasVault = Boolean(siteData.privateVault && siteData.privateVault.wrappedKey);
+      const unlocked = Boolean(vaultDekKey);
+
+      if (!hasVault) {
+        badge.textContent = '未设置密钥';
+        badge.style.color = 'var(--muted)';
+        body.innerHTML = `
+          <div class="grid-2">
+            <div class="field">
+              <label>设置统一访问密钥</label>
+              <input id="vault-new-pass-1" type="password" placeholder="例如：Coco2026" />
+            </div>
+            <div class="field">
+              <label>再次确认密钥</label>
+              <input id="vault-new-pass-2" type="password" placeholder="再次输入相同密钥" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="adminSetupVaultPassword()">启用私密加密库</button>
+        `;
+      } else if (!unlocked) {
+        badge.textContent = '🔒 已锁定';
+        badge.style.color = '#f59e0b';
+        body.innerHTML = `
+          <div class="upload-inline" style="max-width:460px;">
+            <input id="vault-unlock-pass" type="password" placeholder="输入当前私密密钥以解锁后台编辑..." onkeydown="if(event.key==='Enter'){adminUnlockVault();}" />
+            <button type="button" class="btn btn-primary" onclick="adminUnlockVault()">解锁私密库</button>
+          </div>
+        `;
+      } else {
+        badge.textContent = '🔓 已解锁';
+        badge.style.color = 'var(--accent)';
+        body.innerHTML = `
+          <div class="grid-2">
+            <div class="field">
+              <label>更换新密钥（秒级生效，无需重传图片）</label>
+              <input id="vault-rotate-pass-1" type="password" placeholder="输入新密钥" />
+            </div>
+            <div class="field">
+              <label>确认新密钥</label>
+              <input id="vault-rotate-pass-2" type="password" placeholder="再次输入新密钥" />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="adminRotateVaultPassword()">一键更换统一密钥</button>
+            <button type="button" class="btn" onclick="adminLockVault()">重新锁定后台私密库</button>
+          </div>
+        `;
+      }
+    }
+
+    async function adminSetupVaultPassword() {
+      const p1 = (document.getElementById('vault-new-pass-1')?.value || '').trim();
+      const p2 = (document.getElementById('vault-new-pass-2')?.value || '').trim();
+      if (!p1 || p1.length < 4) { showStatus('请设置至少 4 位访问密钥'); return; }
+      if (p1 !== p2) { showStatus('两次输入的密钥不一致'); return; }
+      siteData.privateVault = await createVaultWithPassword(p1);
+      try { sessionStorage.setItem('coco_admin_vault_pass', p1); } catch (e) {}
+      renderAdminVaultPanel();
+      renderWorksListOnly();
+      syncDirtyState();
+      showStatus('私密加密库已启用！记得点右上角「保存到线上网站」。', 5000);
+    }
+
+    async function adminUnlockVault(promptFallback = false) {
+      if (!siteData?.privateVault?.wrappedKey) {
+        showStatus('请先到「头像与快捷链接」设置统一私密密钥');
+        return false;
+      }
+      let pass = (document.getElementById('vault-unlock-pass')?.value || '').trim();
+      if (!pass && promptFallback) {
+        pass = (prompt('请输入私密作品统一密钥以解锁后台私密库：') || '').trim();
+      }
+      if (!pass) return false;
+      try {
+        await unlockVaultWithPassword(siteData.privateVault, pass);
+        try { sessionStorage.setItem('coco_admin_vault_pass', pass); } catch (e) {}
+        await refreshAdminDecryptedCache();
+        renderAdminVaultPanel();
+        renderWorksListOnly();
+        showStatus('后台私密库已解锁！');
+        return true;
+      } catch (e) {
+        showStatus('密钥不正确，请重试', 4000);
+        return false;
+      }
+    }
+
+    async function adminRotateVaultPassword() {
+      if (!vaultDekKey || !siteData?.privateVault) { showStatus('请先解锁私密库'); return; }
+      const p1 = (document.getElementById('vault-rotate-pass-1')?.value || '').trim();
+      const p2 = (document.getElementById('vault-rotate-pass-2')?.value || '').trim();
+      if (!p1 || p1.length < 4) { showStatus('新密钥至少 4 位'); return; }
+      if (p1 !== p2) { showStatus('两次输入的新密钥不一致'); return; }
+      siteData.privateVault = await rewrapVaultPassword(siteData.privateVault, p1);
+      try { sessionStorage.setItem('coco_admin_vault_pass', p1); } catch (e) {}
+      renderAdminVaultPanel();
+      syncDirtyState();
+      showStatus('统一密钥已更新！点右上角「保存到线上网站」即对前台生效。', 5000);
+    }
+
+    function adminLockVault() {
+      vaultDekKey = null;
+      adminDecryptedWorkMap.clear();
+      clearDecryptedBlobCache();
+      try { sessionStorage.removeItem('coco_admin_vault_pass'); } catch (e) {}
+      renderAdminVaultPanel();
+      renderWorksListOnly();
+      showStatus('已重新锁定后台私密库');
+    }
+
+    const adminDecryptedWorkMap = new Map();
+
+    async function refreshAdminDecryptedCache() {
+      adminDecryptedWorkMap.clear();
+      if (!vaultDekKey || !siteData || !Array.isArray(siteData.items)) return;
+      for (const item of siteData.items) {
+        if (!item.isPrivate || !item.encryptedPayload) continue;
+        try {
+          const dec = await decryptJsonPayload(item.encryptedPayload, vaultDekKey);
+          adminDecryptedWorkMap.set(item.id, { ...item, ...dec, isPrivate: true });
+        } catch (e) {}
+      }
+    }
+
+    async function ensureAdminVaultReady() {
+      if (vaultDekKey) return true;
+      if (siteData?.privateVault?.wrappedKey) {
+        return await adminUnlockVault(true);
+      }
+      const p = (prompt('尚未设置私密作品统一密钥，请直接输入一个新密钥（至少4位，随时可在「头像与快捷链接」修改）：') || '').trim();
+      if (!p || p.length < 4) {
+        showStatus('已取消（密钥至少需要 4 位）');
+        return false;
+      }
+      siteData.privateVault = await createVaultWithPassword(p);
+      try { sessionStorage.setItem('coco_admin_vault_pass', p); } catch (e) {}
+      renderAdminVaultPanel();
+      syncDirtyState();
+      showStatus('已自动启用私密加密库！');
+      return true;
+    }
+
+    async function onWorkPrivateToggle() {
+      const cb = document.getElementById('w-private');
+      const hint = document.getElementById('w-private-hint');
+      if (!cb) return;
+      if (cb.checked) {
+        const ok = await ensureAdminVaultReady();
+        if (!ok) {
+          cb.checked = false;
+          if (hint) hint.style.display = 'none';
+          return;
+        }
+        if (hint) hint.style.display = 'block';
+      } else {
+        if (hint) hint.style.display = 'none';
+      }
+    }
+
+    async function uploadRawBytesToGitHub(uint8Bytes, filename) {
+      const { owner, repo, token } = getAuth();
+      if (!owner || !repo || !token) throw new Error('请先连接 GitHub 仓库');
+      const safeName = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const path = `uploads/${safeName}`;
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Upload ${safeName}`,
+          content: bytesToBase64(uint8Bytes)
+        })
+      });
+      if (!res.ok) throw new Error(`上传 ${filename} 失败（HTTP ${res.status}）`);
+      return `./${path}`;
+    }
+
+    async function generateBlurredCoverBytes(imageUrl) {
+      const srcUrl = await resolveAdminMediaUrlAsync(imageUrl);
+      if (!srcUrl) return null;
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = srcUrl;
+      });
+      const tiny = document.createElement('canvas');
+      tiny.width = 40;
+      tiny.height = 25;
+      const tctx = tiny.getContext('2d');
+      tctx.drawImage(img, 0, 0, 40, 25);
+
+      const out = document.createElement('canvas');
+      out.width = 480;
+      out.height = 300;
+      const octx = out.getContext('2d');
+      octx.filter = 'blur(18px)';
+      octx.drawImage(tiny, -24, -15, 528, 330);
+      const dataUrl = out.toDataURL('image/jpeg', 0.72);
+      return base64ToBytes(dataUrl.split(',')[1]);
+    }
+
+    async function resolveAdminMediaUrlAsync(url) {
+      if (!url) return '';
+      const resolved = resolvePreviewUrl(url);
+      if (!isEncryptedAssetUrl(url)) return resolved;
+      if (!vaultDekKey) return '';
+      if (decryptedBlobUrlCache.has(url)) return decryptedBlobUrlCache.get(url);
+      const res = await fetch(resolved, { cache: 'force-cache' });
+      if (!res.ok) throw new Error('FETCH_ENC_FAILED');
+      const buf = await res.arrayBuffer();
+      const { buffer, mimeType } = await decryptBinaryBuffer(buf, vaultDekKey);
+      const blobUrl = URL.createObjectURL(new Blob([buffer], { type: mimeType }));
+      decryptedBlobUrlCache.set(url, blobUrl);
+      return blobUrl;
+    }
+
+    function hydrateAdminEncryptedImages(rootEl = document) {
+      if (!vaultDekKey || !rootEl) return;
+      rootEl.querySelectorAll('img[data-enc-src]').forEach(img => {
+        const encUrl = img.getAttribute('data-enc-src');
+        if (!encUrl) return;
+        resolveAdminMediaUrlAsync(encUrl).then(blobUrl => {
+          if (blobUrl && img.getAttribute('data-enc-src') === encUrl) {
+            img.src = blobUrl;
+            img.removeAttribute('data-enc-src');
+          }
+        }).catch(() => {});
+      });
+    }
+
+    async function convertPublicUrlToEncrypted(url) {
+      if (!url || isEncryptedAssetUrl(url) || !url.startsWith('./uploads/')) return url;
+      const res = await fetch(resolvePreviewUrl(url), { cache: 'no-store' });
+      if (!res.ok) return url;
+      const mimeType = res.headers.get('content-type') || 'image/jpeg';
+      const buf = await res.arrayBuffer();
+      const encBytes = await encryptBinaryBuffer(buf, mimeType, vaultDekKey);
+      return await uploadRawBytesToGitHub(encBytes, 'private.enc');
+    }
+
+    async function convertEncryptedUrlToPublic(url) {
+      if (!url || !isEncryptedAssetUrl(url)) return url;
+      const res = await fetch(resolvePreviewUrl(url), { cache: 'no-store' });
+      if (!res.ok) return url;
+      const buf = await res.arrayBuffer();
+      const { buffer, mimeType } = await decryptBinaryBuffer(buf, vaultDekKey);
+      const ext = mimeType.includes('png') ? 'png' : (mimeType.includes('webp') ? 'webp' : 'jpg');
+      return await uploadRawBytesToGitHub(new Uint8Array(buffer), `public.${ext}`);
+    }
     const IMAGE_COMPRESS_THRESHOLD = 6 * 1024 * 1024; // 超过 6MB 的大图自动高清压缩
     const CLOUDFLARE_MAX_BYTES = 24 * 1024 * 1024;    // 留出安全余量，避免触发 Cloudflare 25MiB 上限
 
@@ -1390,9 +1847,21 @@
 
       try {
         const prepared = await prepareFileForUpload(file);
-        const safeName = `${Date.now()}_${prepared.finalName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const shouldEncrypt = (targetInputId === 'w-cover') && Boolean(document.getElementById('w-private')?.checked);
+        let uploadBase64 = prepared.base64Data;
+        let finalSafeBase = prepared.finalName;
+        if (shouldEncrypt) {
+          const ready = await ensureAdminVaultReady();
+          if (!ready) return;
+          const rawBytes = base64ToBytes(prepared.base64Data);
+          const mimeType = prepared.compressed ? 'image/jpeg' : (file.type || 'image/jpeg');
+          const encBytes = await encryptBinaryBuffer(rawBytes.buffer, mimeType, vaultDekKey);
+          uploadBase64 = bytesToBase64(encBytes);
+          finalSafeBase = 'enc_cover.enc';
+        }
+        const safeName = `${Date.now()}_${finalSafeBase.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const path = `uploads/${safeName}`;
-        showStatus(`正在上传 ${prepared.finalName} ...`, 15000);
+        showStatus(shouldEncrypt ? `正在加密并上传封面 ...` : `正在上传 ${prepared.finalName} ...`, 15000);
 
         const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
           method: 'PUT',
@@ -1403,7 +1872,7 @@
           },
           body: JSON.stringify({
             message: `Upload ${safeName}`,
-            content: prepared.base64Data
+            content: uploadBase64
           })
         });
         if (!res.ok) throw new Error('上传失败，请检查密钥权限或文件大小');
@@ -1630,7 +2099,7 @@
         return `
           <div class="gallery-card ${isCover ? 'is-cover' : ''}">
             <div class="gallery-card-img">
-              <img src="${resolvePreviewUrl(url)}" alt="" />
+              ${isEncryptedAssetUrl(url) ? `<img data-enc-src="${url}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />` : `<img src="${resolvePreviewUrl(url)}" alt="" />`}
               ${isCover ? '<span class="cover-tag">封面</span>' : ''}
             </div>
             <div class="gallery-card-actions">
@@ -1642,6 +2111,7 @@
           </div>
         `;
       }).join('');
+      hydrateAdminEncryptedImages(grid);
     }
 
     function moveGalleryImg(idx, delta) {
@@ -2046,18 +2516,31 @@
         return;
       }
 
-      worksEl.innerHTML = filtered.map(item => {
+      worksEl.innerHTML = filtered.map(rawItem => {
+        const isPriv = Boolean(rawItem.isPrivate);
+        const item = (isPriv && adminDecryptedWorkMap.has(rawItem.id)) ? adminDecryptedWorkMap.get(rawItem.id) : rawItem;
         const folderName = siteData.folders[item.folder]?.name?.zh || item.folder;
         const isFeatured = (siteData.featuredWorkIds || []).includes(item.id);
-        const thumb = item.coverUrl || item.imageUrl;
+        const thumb = isPriv && !adminDecryptedWorkMap.has(rawItem.id)
+          ? (rawItem.blurredCoverUrl || '')
+          : (item.coverUrl || item.imageUrl || '');
+        const thumbImgHTML = thumb
+          ? (isEncryptedAssetUrl(thumb)
+              ? `<img data-enc-src="${thumb}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />`
+              : `<img src="${resolvePreviewUrl(thumb)}" />`)
+          : (isPriv ? '🔒' : (item.type === 'video' ? '视频' : '图片'));
+        const displayTitle = (isPriv && !adminDecryptedWorkMap.has(rawItem.id))
+          ? '🔒 私密作品（点击编辑或到「头像与快捷链接」解锁）'
+          : (item.title?.zh || item.title?.en || '未命名');
         return `
           <div class="item-row">
             <div class="item-meta">
-              <div class="thumb-mini">${thumb ? `<img src="../${thumb.replace(/^\.\//, '')}" />` : (item.type === 'video' ? '视频' : '图片')}</div>
+              <div class="thumb-mini">${thumbImgHTML}</div>
               <div>
-                <div style="font-weight:700;font-size:0.95rem;">${item.title.zh}</div>
+                <div style="font-weight:700;font-size:0.95rem;">${displayTitle}</div>
                 <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">
                   <span class="badge">${folderName}</span>
+                  ${isPriv ? '<span class="badge" style="color:#f59e0b;border-color:rgba(245,158,11,0.4);">🔒 私密加密</span>' : ''}
                   ${isFeatured ? '<span class="badge">顶部 Banner</span>' : ''}
                   ${item.watermark ? `<span class="badge">水印·${item.watermarkColor === 'black' ? '黑' : '白'}</span>` : ''}
                   ${item.year || ''}${item.month ? '.' + String(item.month).padStart(2, '0') : ''} · ${item.type === 'game' ? '可试玩小游戏' : (item.type === 'video' ? '视频' : (Array.isArray(item.images) && item.images.length > 1 ? `图片(${item.images.length}张)` : '图片'))}
@@ -2071,6 +2554,7 @@
           </div>
         `;
       }).join('');
+      hydrateAdminEncryptedImages(worksEl);
     }
 
     // ================= 标签拖拽排序与跨组拖拽 =================
@@ -2631,76 +3115,194 @@
       document.getElementById('link-resume').value = siteData.resumePdfUrl || '';
       const resumeEnEl = document.getElementById('link-resume-en');
       if (resumeEnEl) resumeEnEl.value = siteData.resumePdfUrlEn || '';
+      renderAdminVaultPanel();
       renderTagGroupsManager();
       renderTagBanks();
       syncDirtyState();
     }
 
-    function submitWorkForm() {
+    async function submitWorkForm() {
       const editId = document.getElementById('w-edit-id').value;
       const type = document.getElementById('w-type').value;
+      const isPrivate = Boolean(document.getElementById('w-private')?.checked);
       const cover = document.getElementById('w-cover').value.trim();
       const titleZh = document.getElementById('w-title-zh').value.trim();
       if (!titleZh) { showStatus('请填写作品中文标题'); return; }
 
-      const finalImages = type === 'image' ? formGalleryImages.slice() : [];
+      let finalImages = type === 'image' ? formGalleryImages.slice() : [];
       if (type === 'image' && cover && finalImages.length > 0 && !finalImages.includes(cover)) {
         finalImages.unshift(cover);
       }
-      const effectiveCover = cover || finalImages[0] || '';
+      let effectiveCover = cover || finalImages[0] || '';
       const monthVal = document.getElementById('w-month').value.trim();
+      const tagsZh = parseTagList(document.getElementById('w-tags-zh').value);
+      const tagsEn = parseTagList(document.getElementById('w-tags-en').value);
+      const existingItem = editId ? siteData.items.find(i => i.id === editId) : null;
 
-      const newObj = {
-        id: editId || ('w_' + Date.now()),
-        folder: document.getElementById('w-folder').value,
-        type,
-        duration: type === 'video' ? (document.getElementById('w-duration').value.trim() || '00:30') : undefined,
-        year: document.getElementById('w-year').value.trim() || '2026',
-        month: monthVal || '',
-        color: '#2bc0a9',
-        coverUrl: effectiveCover,
-        coverPosition: `${document.getElementById('w-cover-x').value}% ${document.getElementById('w-cover-y').value}%`,
-        coverZoom: Number((Number(document.getElementById('w-cover-zoom').value) / 100).toFixed(2)),
-        watermark: document.getElementById('w-watermark').checked,
-        watermarkColor: document.getElementById('w-watermark-color').value || 'white',
-        watermarkText: document.getElementById('w-watermark-text').value.trim() || '© Coco Chen',
-        imageUrl: type === 'image' ? effectiveCover : '',
-        images: finalImages,
-        videoUrl: type === 'video' ? document.getElementById('w-video').value.trim() : '',
-        backupVideoUrl: type === 'video' ? document.getElementById('w-video-backup').value.trim() : '',
-        gameUrl: type === 'game' ? document.getElementById('w-game').value.trim() : '',
-        bannerPosition: `${document.getElementById('w-banner-x').value}% ${document.getElementById('w-banner-y').value}%`,
-        bannerZoom: Number((Number(document.getElementById('w-banner-zoom').value) / 100).toFixed(2)),
-        title: {
-          zh: titleZh,
-          en: document.getElementById('w-title-en').value.trim() || titleZh
-        },
-        desc: {
-          zh: document.getElementById('w-desc-zh').value.trim(),
-          en: document.getElementById('w-desc-en').value.trim() || document.getElementById('w-desc-zh').value.trim()
-        },
-        tags: {
-          zh: parseTagList(document.getElementById('w-tags-zh').value),
-          en: parseTagList(document.getElementById('w-tags-en').value)
+      try {
+        if (isPrivate) {
+          const ready = await ensureAdminVaultReady();
+          if (!ready) return;
+          showStatus('正在加密作品数据与图片，并生成不可逆模糊封面...', 20000);
+
+          let blurredCoverUrl = existingItem?.blurredCoverUrl || '';
+          if (effectiveCover) {
+            try {
+              const blurBytes = await generateBlurredCoverBytes(effectiveCover);
+              if (blurBytes) {
+                blurredCoverUrl = await uploadRawBytesToGitHub(blurBytes, 'blur_cover.jpg');
+              }
+            } catch (e) {}
+            if (!isEncryptedAssetUrl(effectiveCover) && effectiveCover.startsWith('./uploads/')) {
+              effectiveCover = await convertPublicUrlToEncrypted(effectiveCover);
+            }
+          }
+          if (finalImages.length > 0) {
+            const encList = [];
+            for (const u of finalImages) {
+              if (!isEncryptedAssetUrl(u) && u.startsWith('./uploads/')) {
+                encList.push(await convertPublicUrlToEncrypted(u));
+              } else {
+                encList.push(u);
+              }
+            }
+            finalImages = encList;
+          }
+
+          const secretData = {
+            duration: type === 'video' ? (document.getElementById('w-duration').value.trim() || '00:30') : undefined,
+            coverUrl: effectiveCover,
+            coverPosition: `${document.getElementById('w-cover-x').value}% ${document.getElementById('w-cover-y').value}%`,
+            coverZoom: Number((Number(document.getElementById('w-cover-zoom').value) / 100).toFixed(2)),
+            watermark: document.getElementById('w-watermark').checked,
+            watermarkColor: document.getElementById('w-watermark-color').value || 'white',
+            watermarkText: document.getElementById('w-watermark-text').value.trim() || '© Coco Chen',
+            imageUrl: type === 'image' ? effectiveCover : '',
+            images: finalImages,
+            videoUrl: type === 'video' ? document.getElementById('w-video').value.trim() : '',
+            backupVideoUrl: type === 'video' ? document.getElementById('w-video-backup').value.trim() : '',
+            gameUrl: type === 'game' ? document.getElementById('w-game').value.trim() : '',
+            bannerPosition: `${document.getElementById('w-banner-x').value}% ${document.getElementById('w-banner-y').value}%`,
+            bannerZoom: Number((Number(document.getElementById('w-banner-zoom').value) / 100).toFixed(2)),
+            title: {
+              zh: titleZh,
+              en: document.getElementById('w-title-en').value.trim() || titleZh
+            },
+            desc: {
+              zh: document.getElementById('w-desc-zh').value.trim(),
+              en: document.getElementById('w-desc-en').value.trim() || document.getElementById('w-desc-zh').value.trim()
+            },
+            tags: { zh: tagsZh, en: tagsEn }
+          };
+
+          const encryptedPayload = await encryptJsonPayload(secretData, vaultDekKey);
+          const isFeaturedTag = tagsZh.some(t => ['精选作品', '精选'].includes(t)) ||
+            tagsEn.some(t => ['featured', 'featured works'].includes(t.toLowerCase()));
+
+          const newObj = {
+            id: editId || ('w_' + Date.now()),
+            folder: document.getElementById('w-folder').value,
+            type,
+            year: document.getElementById('w-year').value.trim() || '2026',
+            month: monthVal || '',
+            color: '#2bc0a9',
+            isPrivate: true,
+            blurredCoverUrl,
+            coverUrl: '',
+            imageUrl: '',
+            images: [],
+            videoUrl: '',
+            backupVideoUrl: '',
+            gameUrl: '',
+            title: { zh: '私密作品', en: 'Private Work' },
+            desc: { zh: '', en: '' },
+            tags: {
+              zh: isFeaturedTag ? ['精选作品'] : [],
+              en: isFeaturedTag ? ['Featured'] : []
+            },
+            encryptedPayload
+          };
+
+          const idx = siteData.items.findIndex(i => i.id === newObj.id);
+          if (idx >= 0) siteData.items[idx] = newObj;
+          else siteData.items.unshift(newObj);
+          adminDecryptedWorkMap.set(newObj.id, { ...newObj, ...secretData, isPrivate: true });
+          siteData.featuredWorkIds = (siteData.featuredWorkIds || []).filter(id => id !== newObj.id);
+        } else {
+          const hasEnc = isEncryptedAssetUrl(effectiveCover) || finalImages.some(isEncryptedAssetUrl);
+          if (hasEnc) {
+            const ready = await ensureAdminVaultReady();
+            if (!ready) return;
+            showStatus('正在将加密图片解密并转为公开作品...', 20000);
+            const urlMap = new Map();
+            const toPublic = async (u) => {
+              if (!isEncryptedAssetUrl(u)) return u;
+              if (urlMap.has(u)) return urlMap.get(u);
+              const pub = await convertEncryptedUrlToPublic(u);
+              urlMap.set(u, pub);
+              return pub;
+            };
+            effectiveCover = await toPublic(effectiveCover);
+            const pubImgs = [];
+            for (const u of finalImages) pubImgs.push(await toPublic(u));
+            finalImages = pubImgs;
+          }
+
+          const newObj = {
+            id: editId || ('w_' + Date.now()),
+            folder: document.getElementById('w-folder').value,
+            type,
+            duration: type === 'video' ? (document.getElementById('w-duration').value.trim() || '00:30') : undefined,
+            year: document.getElementById('w-year').value.trim() || '2026',
+            month: monthVal || '',
+            color: '#2bc0a9',
+            coverUrl: effectiveCover,
+            coverPosition: `${document.getElementById('w-cover-x').value}% ${document.getElementById('w-cover-y').value}%`,
+            coverZoom: Number((Number(document.getElementById('w-cover-zoom').value) / 100).toFixed(2)),
+            watermark: document.getElementById('w-watermark').checked,
+            watermarkColor: document.getElementById('w-watermark-color').value || 'white',
+            watermarkText: document.getElementById('w-watermark-text').value.trim() || '© Coco Chen',
+            imageUrl: type === 'image' ? effectiveCover : '',
+            images: finalImages,
+            videoUrl: type === 'video' ? document.getElementById('w-video').value.trim() : '',
+            backupVideoUrl: type === 'video' ? document.getElementById('w-video-backup').value.trim() : '',
+            gameUrl: type === 'game' ? document.getElementById('w-game').value.trim() : '',
+            bannerPosition: `${document.getElementById('w-banner-x').value}% ${document.getElementById('w-banner-y').value}%`,
+            bannerZoom: Number((Number(document.getElementById('w-banner-zoom').value) / 100).toFixed(2)),
+            title: {
+              zh: titleZh,
+              en: document.getElementById('w-title-en').value.trim() || titleZh
+            },
+            desc: {
+              zh: document.getElementById('w-desc-zh').value.trim(),
+              en: document.getElementById('w-desc-en').value.trim() || document.getElementById('w-desc-zh').value.trim()
+            },
+            tags: { zh: tagsZh, en: tagsEn }
+          };
+
+          const idx = siteData.items.findIndex(i => i.id === newObj.id);
+          if (idx >= 0) siteData.items[idx] = newObj;
+          else siteData.items.unshift(newObj);
+          adminDecryptedWorkMap.delete(newObj.id);
+
+          const featured = document.getElementById('w-featured').checked;
+          siteData.featuredWorkIds = siteData.featuredWorkIds || [];
+          if (featured && !siteData.featuredWorkIds.includes(newObj.id)) {
+            siteData.featuredWorkIds.unshift(newObj.id);
+          } else if (!featured) {
+            siteData.featuredWorkIds = siteData.featuredWorkIds.filter(id => id !== newObj.id);
+          }
         }
-      };
 
-      const idx = siteData.items.findIndex(i => i.id === newObj.id);
-      if (idx >= 0) siteData.items[idx] = newObj;
-      else siteData.items.unshift(newObj);
-
-      const featured = document.getElementById('w-featured').checked;
-      siteData.featuredWorkIds = siteData.featuredWorkIds || [];
-      if (featured && !siteData.featuredWorkIds.includes(newObj.id)) {
-        siteData.featuredWorkIds.unshift(newObj.id);
-      } else if (!featured) {
-        siteData.featuredWorkIds = siteData.featuredWorkIds.filter(id => id !== newObj.id);
+        resetWorkForm();
+        closeWorkEditor();
+        renderAll();
+        showStatus(isPrivate
+          ? '已加密并暂存到列表，别忘了点右上角「保存到线上网站」！'
+          : '已暂存到列表，别忘了点击右上角「保存到线上网站」！');
+      } catch (err) {
+        showStatus('保存表单出错：' + err.message, 6000);
       }
-
-      resetWorkForm();
-      closeWorkEditor();
-      renderAll();
-      showStatus('已暂存到列表，别忘了点击右上角「保存到线上网站」！');
     }
 
     function openNewWorkEditor() {
@@ -2721,9 +3323,32 @@
       if (card) card.classList.remove('open');
     }
 
-    function editWork(id) {
-      const item = siteData.items.find(i => i.id === id);
-      if (!item) return;
+    async function editWork(id) {
+      const rawItem = siteData.items.find(i => i.id === id);
+      if (!rawItem) return;
+      let item = rawItem;
+      if (rawItem.isPrivate) {
+        if (!vaultDekKey) {
+          const ok = await adminUnlockVault(true);
+          if (!ok) return;
+        }
+        if (adminDecryptedWorkMap.has(rawItem.id)) {
+          item = adminDecryptedWorkMap.get(rawItem.id);
+        } else if (rawItem.encryptedPayload) {
+          try {
+            const dec = await decryptJsonPayload(rawItem.encryptedPayload, vaultDekKey);
+            item = { ...rawItem, ...dec, isPrivate: true };
+            adminDecryptedWorkMap.set(rawItem.id, item);
+          } catch (e) {
+            showStatus('解密作品失败，请检查私密密钥', 4000);
+            return;
+          }
+        }
+      }
+      const privCb = document.getElementById('w-private');
+      const privHint = document.getElementById('w-private-hint');
+      if (privCb) privCb.checked = Boolean(rawItem.isPrivate);
+      if (privHint) privHint.style.display = rawItem.isPrivate ? 'block' : 'none';
       const card = document.getElementById('work-editor-card');
       const titleEl = document.getElementById('work-form-title');
       const submitBtn = document.getElementById('btn-submit-work');
@@ -2791,6 +3416,10 @@
       renderTagBanks();
       document.getElementById('w-featured').checked = false;
       document.getElementById('w-watermark').checked = false;
+      const privCb = document.getElementById('w-private');
+      if (privCb) privCb.checked = false;
+      const privHint = document.getElementById('w-private-hint');
+      if (privHint) privHint.style.display = 'none';
       document.getElementById('w-watermark-color').value = 'white';
       document.getElementById('w-watermark-text').value = '© Coco Chen';
       toggleWatermarkOptions();
@@ -2835,8 +3464,12 @@
       document.getElementById('cover-zoom-val').textContent = z + '%';
       const img = document.getElementById('cover-preview-img');
       if (img) {
-        const src = resolvePreviewUrl(rawUrl);
-        if (img.getAttribute('src') !== src) img.src = src;
+        if (isEncryptedAssetUrl(rawUrl)) {
+          resolveAdminMediaUrlAsync(rawUrl).then(b => { if (b) img.src = b; }).catch(() => {});
+        } else {
+          const src = resolvePreviewUrl(rawUrl);
+          if (img.getAttribute('src') !== src) img.src = src;
+        }
         img.style.objectPosition = `${x}% ${y}%`;
         img.style.transformOrigin = `${x}% ${y}%`;
         img.style.transform = `scale(${(Number(z) / 100).toFixed(2)})`;
@@ -2892,8 +3525,12 @@
       const img = document.getElementById('banner-preview-img');
       const empty = document.getElementById('banner-preview-empty');
       if (rawUrl) {
-        const src = resolvePreviewUrl(rawUrl);
-        if (img.getAttribute('src') !== src) img.src = src;
+        if (isEncryptedAssetUrl(rawUrl)) {
+          resolveAdminMediaUrlAsync(rawUrl).then(b => { if (b) img.src = b; }).catch(() => {});
+        } else {
+          const src = resolvePreviewUrl(rawUrl);
+          if (img.getAttribute('src') !== src) img.src = src;
+        }
         img.style.display = 'block';
         img.style.objectPosition = `${x}% ${y}%`;
         img.style.transformOrigin = `${x}% ${y}%`;
