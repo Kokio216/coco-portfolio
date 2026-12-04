@@ -1077,18 +1077,17 @@
         </div>
 
         <div class="card">
-          <h2>首页快捷按钮链接（作品集合集 & 中英文简历 PDF）</h2>
-          <p class="hint">填入链接或直接上传中英文简历 PDF 后，点击右上角「保存到线上网站」即可生效。前台会根据访客语言自动匹配默认线路与对应语种简历，且支持在 Showreel 弹窗中手动切换视频源。</p>
-          <div class="grid-2">
-            <div class="field">
-              <label>Showreel 主视频链接（中文默认，如 Bilibili 链接或直链 MP4）</label>
-              <input id="link-showreel" type="text" placeholder="https://www.bilibili.com/video/BV..." oninput="siteData.showreelUrl = this.value.trim(); syncDirtyState();" />
-            </div>
-            <div class="field">
-              <label>Showreel 备用视频链接（英文默认，如 YouTube / Vimeo）</label>
-              <input id="link-showreel-backup" type="text" placeholder="https://youtu.be/... 或 https://vimeo.com/..." oninput="siteData.showreelBackupUrl = this.value.trim(); syncDirtyState();" />
-            </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <h2 style="margin:0;">Showreel 合集管理（支持多个，不限数量）</h2>
+            <button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.82rem;" onclick="addAdminShowreel()">+ 新增 Showreel</button>
           </div>
+          <p class="hint">可添加多个不同方向的合集（如综合合集、2D 动画、Live2D 等）。当数量 ≥ 2 时，前台点击 Showreel 会弹出简洁的选择列表；仅填 1 个时直接播放。每个合集均支持 B 站 / YouTube 双线路。</p>
+          <div id="admin-showreels-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>中英文简历 PDF</h2>
+          <p class="hint">分别上传或填写中英文简历 PDF，前台会自动跟随访客当前界面语言下载对应版本。</p>
           <div class="grid-2" style="margin-top:6px;">
             <div class="field">
               <label>简历 PDF（中文版，中文界面默认下载）</label>
@@ -1511,6 +1510,116 @@
 
 
     // ================= 后台私密加密库管理、模糊封面生成与加密上传 =================
+    function ensureShowreelsArray() {
+      if (!siteData) return [];
+      if (!Array.isArray(siteData.showreels)) {
+        const legacyPrimary = (siteData.showreelUrl || '').trim();
+        const legacyBackup = (siteData.showreelBackupUrl || '').trim();
+        siteData.showreels = (legacyPrimary || legacyBackup)
+          ? [{
+              id: 'sr_' + Date.now(),
+              title: { zh: '综合作品集合集', en: 'General Showreel' },
+              videoUrl: legacyPrimary,
+              backupVideoUrl: legacyBackup
+            }]
+          : [];
+      }
+      return siteData.showreels;
+    }
+
+    function syncShowreelsLegacyFields() {
+      if (!siteData) return;
+      const list = Array.isArray(siteData.showreels) ? siteData.showreels : [];
+      const first = list.find(r => (r.videoUrl || '').trim() || (r.backupVideoUrl || '').trim());
+      siteData.showreelUrl = first ? (first.videoUrl || '').trim() : '';
+      siteData.showreelBackupUrl = first ? (first.backupVideoUrl || '').trim() : '';
+      syncDirtyState();
+    }
+
+    function addAdminShowreel() {
+      const list = ensureShowreelsArray();
+      list.push({
+        id: 'sr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        title: { zh: '', en: '' },
+        videoUrl: '',
+        backupVideoUrl: ''
+      });
+      renderAdminShowreels();
+      syncShowreelsLegacyFields();
+    }
+
+    function removeAdminShowreel(idx) {
+      const list = ensureShowreelsArray();
+      if (!confirm('确定删除这个 Showreel 吗？')) return;
+      list.splice(idx, 1);
+      renderAdminShowreels();
+      syncShowreelsLegacyFields();
+    }
+
+    function moveAdminShowreel(idx, delta) {
+      const list = ensureShowreelsArray();
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      const [item] = list.splice(idx, 1);
+      list.splice(target, 0, item);
+      renderAdminShowreels();
+      syncShowreelsLegacyFields();
+    }
+
+    function updateAdminShowreelField(idx, field, val) {
+      const list = ensureShowreelsArray();
+      const r = list[idx];
+      if (!r) return;
+      if (field === 'titleZh') { r.title = r.title || {}; r.title.zh = val; }
+      else if (field === 'titleEn') { r.title = r.title || {}; r.title.en = val; }
+      else if (field === 'videoUrl') { r.videoUrl = val.trim(); }
+      else if (field === 'backupVideoUrl') { r.backupVideoUrl = val.trim(); }
+      syncShowreelsLegacyFields();
+    }
+
+    function renderAdminShowreels() {
+      const box = document.getElementById('admin-showreels-list');
+      if (!box || !siteData) return;
+      const list = ensureShowreelsArray();
+      if (list.length === 0) {
+        box.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:12px;border:1px dashed var(--border);border-radius:8px;">还没有添加 Showreel，点击右上角「+ 新增 Showreel」即可添加。</div>';
+        return;
+      }
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      box.innerHTML = list.map((r, idx) => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:rgba(255,255,255,0.02);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+            <span style="font-size:0.84rem;font-weight:700;color:var(--accent);">Showreel #${idx + 1}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-mini" onclick="moveAdminShowreel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="上移">↑</button>
+              <button type="button" class="btn btn-mini" onclick="moveAdminShowreel(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="下移">↓</button>
+              <button type="button" class="btn btn-mini btn-danger" onclick="removeAdminShowreel(${idx})">删除</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>合集名称（中文）</label>
+              <input type="text" value="${esc(r.title?.zh)}" placeholder="例如：综合合集 / 2D 动画 / Live2D" oninput="updateAdminShowreelField(${idx}, 'titleZh', this.value)" />
+            </div>
+            <div class="field">
+              <label>合集名称（英文）</label>
+              <input type="text" value="${esc(r.title?.en)}" placeholder="e.g. General Showreel / 2D Animation / Live2D" oninput="updateAdminShowreelField(${idx}, 'titleEn', this.value)" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label>主视频链接（中文默认，如 Bilibili / 直链 MP4）</label>
+              <input type="text" value="${esc(r.videoUrl)}" placeholder="https://www.bilibili.com/video/BV..." oninput="updateAdminShowreelField(${idx}, 'videoUrl', this.value)" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>备用视频链接（英文默认，如 YouTube / Vimeo）</label>
+              <input type="text" value="${esc(r.backupVideoUrl)}" placeholder="https://youtu.be/... 或 https://vimeo.com/..." oninput="updateAdminShowreelField(${idx}, 'backupVideoUrl', this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderAdminVaultPanel() {
       const badge = document.getElementById('admin-vault-status-badge');
       const body = document.getElementById('admin-vault-body');
@@ -3162,9 +3271,7 @@
       // 填充首页头像、快捷链接 & 刷新已有标签选择池
       document.getElementById('link-avatar').value = siteData.avatarUrl || '';
       renderAdminAvatarPreview();
-      document.getElementById('link-showreel').value = siteData.showreelUrl || '';
-      const srBackupEl = document.getElementById('link-showreel-backup');
-      if (srBackupEl) srBackupEl.value = siteData.showreelBackupUrl || '';
+      renderAdminShowreels();
       document.getElementById('link-resume').value = siteData.resumePdfUrl || '';
       const resumeEnEl = document.getElementById('link-resume-en');
       if (resumeEnEl) resumeEnEl.value = siteData.resumePdfUrlEn || '';

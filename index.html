@@ -400,6 +400,78 @@
       margin-top: 8px;
     }
 
+    .reel-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .reel-picker-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all var(--transition);
+    }
+
+    .reel-picker-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .reel-picker-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .reel-picker-play {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      padding-left: 2px;
+      flex-shrink: 0;
+    }
+
+    .reel-picker-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reel-picker-arrow {
+      color: var(--text-muted);
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: transform var(--transition), color var(--transition);
+    }
+
+    .reel-picker-item:hover .reel-picker-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
     /* 主容器 */
     .container {
       position: relative;
@@ -2765,6 +2837,17 @@
     </div>
   </div>
 
+  <!-- Showreel 多版本选择弹窗 -->
+  <div class="modal-backdrop" id="showreel-picker-modal" onclick="closeShowreelPickerModal()">
+    <div class="vault-modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
+        <h3 id="reel-picker-title" style="font-size:1.15rem;margin:0;display:flex;align-items:center;gap:8px;">▶ 选择作品集合集</h3>
+        <button type="button" class="modal-close" style="position:static;width:30px;height:30px;font-size:0.95rem;" onclick="closeShowreelPickerModal()" aria-label="关闭">✕</button>
+      </div>
+      <div id="reel-picker-list" class="reel-picker-list"></div>
+    </div>
+  </div>
+
   <!-- 私密作品解锁弹窗 -->
   <div class="modal-backdrop" id="vault-modal" onclick="closeVaultModal()">
     <div class="vault-modal-box" onclick="event.stopPropagation()">
@@ -2972,6 +3055,7 @@
     let AVATAR_URL = '';
     let SHOWREEL_URL = '';
     let SHOWREEL_BACKUP_URL = '';
+    let SHOWREELS = [];
     let RESUME_PDF_URL = '';
     let RESUME_PDF_URL_EN = '';
 
@@ -3007,6 +3091,8 @@
         btnShowreelText: '作品集合集',
         btnResumeText: '简历 PDF',
         showreelModalTitle: '作品集合集 · Showreel',
+        showreelPickerTitle: '▶ 选择作品集合集',
+        showreelSwitchOther: '← 切换其他合集',
         showreelModalDesc: '个人二维动画、骨骼绑定与游戏视觉开发精选合集。如当前线路加载缓慢，可在播放器下方切换视频源或新窗口打开。',
         tagPendingStatus: '待上传',
         avatarPlaceholderText: '头像占位',
@@ -3132,6 +3218,8 @@
         btnShowreelText: 'Showreel',
         btnResumeText: 'Resume PDF',
         showreelModalTitle: 'Showreel',
+        showreelPickerTitle: '▶ Select a Showreel',
+        showreelSwitchOther: '← Other Reels',
         showreelModalDesc: 'Selected highlights of 2D animation, Live2D/Spine rigging, and game visual development. Use the source bar below to switch video platforms anytime.',
         tagPendingStatus: 'Pending',
         avatarPlaceholderText: 'Avatar',
@@ -3697,13 +3785,77 @@
       return (RESUME_PDF_URL || RESUME_PDF_URL_EN || '').trim();
     }
 
-    function hasAnyShowreelUrl() {
-      return Boolean((SHOWREEL_URL || '').trim() || (SHOWREEL_BACKUP_URL || '').trim());
+    function getValidShowreels() {
+      if (Array.isArray(SHOWREELS) && SHOWREELS.length > 0) {
+        const list = SHOWREELS.filter(r => r && ((r.videoUrl || '').trim() || (r.backupVideoUrl || '').trim()));
+        if (list.length > 0) return list;
+      }
+      const p = (SHOWREEL_URL || '').trim();
+      const b = (SHOWREEL_BACKUP_URL || '').trim();
+      if (p || b) {
+        return [{
+          id: 'sr_default',
+          title: { zh: '作品集合集 · Showreel', en: 'Showreel' },
+          videoUrl: p,
+          backupVideoUrl: b
+        }];
+      }
+      return [];
     }
 
-    function openShowreelModal() {
-      const primary = (SHOWREEL_URL || '').trim();
-      const backup = (SHOWREEL_BACKUP_URL || '').trim();
+    function hasAnyShowreelUrl() {
+      return getValidShowreels().length > 0;
+    }
+
+    function openShowreelPickerModal() {
+      const reels = getValidShowreels();
+      if (reels.length === 0) return;
+      if (reels.length === 1) {
+        openShowreelModal(reels[0]);
+        return;
+      }
+      const t = i18n[currentLang];
+      const titleEl = document.getElementById('reel-picker-title');
+      const listEl = document.getElementById('reel-picker-list');
+      if (titleEl) titleEl.textContent = t.showreelPickerTitle;
+      if (listEl) {
+        listEl.innerHTML = reels.map((r, idx) => {
+          const name = getLocalizedText(r.title, t.showreelModalTitle);
+          return `
+            <button type="button" class="reel-picker-item" onclick="selectShowreelFromPicker(${idx})">
+              <span class="reel-picker-left">
+                <span class="reel-picker-play">▶</span>
+                <span class="reel-picker-name">${escapeHtml(name)}</span>
+              </span>
+              <span class="reel-picker-arrow">→</span>
+            </button>
+          `;
+        }).join('');
+      }
+      const modal = document.getElementById('showreel-picker-modal');
+      if (modal) modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeShowreelPickerModal() {
+      const modal = document.getElementById('showreel-picker-modal');
+      if (modal) modal.classList.remove('open');
+      if (!modalCurrentItem) document.body.style.overflow = '';
+    }
+
+    function selectShowreelFromPicker(idx) {
+      const reels = getValidShowreels();
+      const reel = reels[idx];
+      closeShowreelPickerModal();
+      if (reel) openShowreelModal(reel);
+    }
+
+    function openShowreelModal(reelObj) {
+      const reels = getValidShowreels();
+      const reel = reelObj || reels[0];
+      if (!reel) return;
+      const primary = (reel.videoUrl || '').trim();
+      const backup = (reel.backupVideoUrl || '').trim();
       if (!primary && !backup) return;
 
       const t = i18n[currentLang];
@@ -3720,6 +3872,7 @@
         id: '__showreel__',
         isShowreel: true,
         type: 'video',
+        title: reel.title || { zh: t.showreelModalTitle, en: 'Showreel' },
         videoUrl: primary,
         backupVideoUrl: backup
       };
@@ -3733,11 +3886,21 @@
 
       document.getElementById('modal-category').textContent = '';
       document.getElementById('modal-year').textContent = '';
-      document.getElementById('modal-title').textContent = t.showreelModalTitle;
+      document.getElementById('modal-title').textContent = getLocalizedText(modalCurrentItem.title, t.showreelModalTitle);
       document.getElementById('modal-desc').textContent = t.showreelModalDesc;
       document.getElementById('modal-tags').innerHTML = '';
       const shareBtn = document.getElementById('modal-share-btn');
-      if (shareBtn) shareBtn.style.display = 'none';
+      const shareTxt = document.getElementById('modal-share-text');
+      if (shareBtn && shareTxt) {
+        if (reels.length > 1) {
+          shareBtn.style.display = '';
+          shareBtn.classList.remove('copied');
+          shareBtn.onclick = () => { closeModal(false); openShowreelPickerModal(); };
+          shareTxt.textContent = t.showreelSwitchOther;
+        } else {
+          shareBtn.style.display = 'none';
+        }
+      }
 
       const modalEl = document.getElementById('media-modal');
       modalEl.classList.add('open');
@@ -3750,7 +3913,7 @@
     function handlePlaceholderClick(type) {
       const t = i18n[currentLang];
       if (type === 'showreel' && hasAnyShowreelUrl()) {
-        openShowreelModal();
+        openShowreelPickerModal();
         return;
       }
       if (type === 'resume') {
@@ -4653,8 +4816,10 @@
       const item = modalCurrentItem;
       const t = i18n[currentLang];
       if (item.isShowreel) {
-        document.getElementById('modal-title').textContent = t.showreelModalTitle;
+        document.getElementById('modal-title').textContent = getLocalizedText(item.title, t.showreelModalTitle);
         document.getElementById('modal-desc').textContent = t.showreelModalDesc;
+        const shareTxt = document.getElementById('modal-share-text');
+        if (shareTxt && getValidShowreels().length > 1) shareTxt.textContent = t.showreelSwitchOther;
         if (item.videoUrl && item.backupVideoUrl) {
           modalVideoUseBackup = (currentLang === 'en');
         }
@@ -4754,7 +4919,7 @@
 
       const shareBtn = document.getElementById('modal-share-btn');
       const shareTxt = document.getElementById('modal-share-text');
-      if (shareBtn) { shareBtn.style.display = ''; shareBtn.classList.remove('copied'); }
+      if (shareBtn) { shareBtn.style.display = ''; shareBtn.classList.remove('copied'); shareBtn.onclick = copyCurrentWorkLink; }
       if (shareTxt) shareTxt.textContent = t.modalShareBtn;
 
       const tagsArr = (item.tags && Array.isArray(item.tags[currentLang])) ? item.tags[currentLang] : [];
@@ -5056,8 +5221,10 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const pm = document.getElementById('showreel-picker-modal');
         const vm = document.getElementById('vault-modal');
-        if (vm && vm.classList.contains('open')) closeVaultModal();
+        if (pm && pm.classList.contains('open')) closeShowreelPickerModal();
+        else if (vm && vm.classList.contains('open')) closeVaultModal();
         else if (lightboxOpen) closeLightbox();
         else closeModal();
       } else if (modalGalleryImages.length > 1) {
@@ -5121,6 +5288,7 @@
         if (data.avatarUrl !== undefined) AVATAR_URL = data.avatarUrl;
         if (data.showreelUrl !== undefined) SHOWREEL_URL = data.showreelUrl;
         if (data.showreelBackupUrl !== undefined) SHOWREEL_BACKUP_URL = data.showreelBackupUrl;
+        if (Array.isArray(data.showreels)) SHOWREELS = data.showreels;
         if (data.resumePdfUrl !== undefined) RESUME_PDF_URL = data.resumePdfUrl;
         if (data.resumePdfUrlEn !== undefined) RESUME_PDF_URL_EN = data.resumePdfUrlEn;
         if (data.folders && Object.keys(data.folders).length > 0) folderSystem = data.folders;
