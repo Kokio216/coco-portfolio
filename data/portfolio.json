@@ -1784,5 +1784,15 @@
     "w_1795684358457",
     "w_1795684012983",
     "w_1795683909262"
-  ]
+  ],
+  "privateVault": {
+    "version": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iterations": 120000,
+    "salt": "puwf0s01Xi3zqyxO4rHTGA==",
+    "iv": "1kdFXdemQBIFQwb1",
+    "wrappedKey": "+M7ygttCdXy2mW0x5cNRlgKvvhTqdFPwRwpljSriqPPZ7auCWWeu6ghizcQdEgFE",
+    "verifyIv": "Ek/Ndos5yPKhbYwo",
+    "verifyCipher": "se1/aPKqi/HO79zk/CN6X/zit6lfvbQBLQpHETA17OA="
+  }
 }
