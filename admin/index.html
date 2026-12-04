@@ -1449,7 +1449,7 @@
         document.getElementById('manager-area').style.display = 'block';
         collapseAuthCard(true);
         try {
-          const savedAdminPass = sessionStorage.getItem('coco_admin_vault_pass');
+          const savedAdminPass = getStoredAdminVaultPass();
           if (savedAdminPass && siteData?.privateVault?.wrappedKey) {
             await unlockVaultWithPassword(siteData.privateVault, savedAdminPass);
             await refreshAdminDecryptedCache();
@@ -1546,7 +1546,17 @@
       } else {
         badge.textContent = '🔓 已解锁';
         badge.style.color = 'var(--accent)';
+        const curPass = getStoredAdminVaultPass();
+        const safePassAttr = curPass.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
         body.innerHTML = `
+          <div class="field" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border);">
+            <label>当前统一密钥（仅保存在本机浏览器，不会明文上传至 GitHub）</label>
+            <div class="upload-inline" style="max-width:520px;">
+              <input id="vault-current-pass-display" type="password" value="${safePassAttr}" readonly style="font-family:monospace;letter-spacing:0.05em;" />
+              <button type="button" class="btn" id="vault-pass-eye-btn" onclick="toggleCurrentVaultPassVisible()">👁 显示</button>
+              <button type="button" class="btn" onclick="copyCurrentVaultPass()">复制密钥</button>
+            </div>
+          </div>
           <div class="grid-2">
             <div class="field">
               <label>更换新密钥（秒级生效，无需重传图片）</label>
@@ -1565,13 +1575,56 @@
       }
     }
 
+    function getStoredAdminVaultPass() {
+      try {
+        return localStorage.getItem('coco_admin_vault_pass') || sessionStorage.getItem('coco_admin_vault_pass') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setStoredAdminVaultPass(pass) {
+      try {
+        if (pass) {
+          localStorage.setItem('coco_admin_vault_pass', pass);
+          sessionStorage.setItem('coco_admin_vault_pass', pass);
+        } else {
+          localStorage.removeItem('coco_admin_vault_pass');
+          sessionStorage.removeItem('coco_admin_vault_pass');
+        }
+      } catch (e) {}
+    }
+
+    function toggleCurrentVaultPassVisible() {
+      const inp = document.getElementById('vault-current-pass-display');
+      const btn = document.getElementById('vault-pass-eye-btn');
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '🙈 隐藏' : '👁 显示';
+    }
+
+    function copyCurrentVaultPass() {
+      const pass = getStoredAdminVaultPass();
+      if (!pass) { showStatus('未读取到当前密钥'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pass).then(() => {
+          showStatus('已复制当前统一密钥！', 3000);
+        }).catch(() => {
+          window.prompt('复制当前密钥：', pass);
+        });
+      } else {
+        window.prompt('复制当前密钥：', pass);
+      }
+    }
+
     async function adminSetupVaultPassword() {
       const p1 = (document.getElementById('vault-new-pass-1')?.value || '').trim();
       const p2 = (document.getElementById('vault-new-pass-2')?.value || '').trim();
       if (!p1 || p1.length < 4) { showStatus('请设置至少 4 位访问密钥'); return; }
       if (p1 !== p2) { showStatus('两次输入的密钥不一致'); return; }
       siteData.privateVault = await createVaultWithPassword(p1);
-      try { sessionStorage.setItem('coco_admin_vault_pass', p1); } catch (e) {}
+      setStoredAdminVaultPass(p1);
       renderAdminVaultPanel();
       renderWorksListOnly();
       syncDirtyState();
@@ -1590,7 +1643,7 @@
       if (!pass) return false;
       try {
         await unlockVaultWithPassword(siteData.privateVault, pass);
-        try { sessionStorage.setItem('coco_admin_vault_pass', pass); } catch (e) {}
+        setStoredAdminVaultPass(pass);
         await refreshAdminDecryptedCache();
         renderAdminVaultPanel();
         renderWorksListOnly();
@@ -1609,7 +1662,7 @@
       if (!p1 || p1.length < 4) { showStatus('新密钥至少 4 位'); return; }
       if (p1 !== p2) { showStatus('两次输入的新密钥不一致'); return; }
       siteData.privateVault = await rewrapVaultPassword(siteData.privateVault, p1);
-      try { sessionStorage.setItem('coco_admin_vault_pass', p1); } catch (e) {}
+      setStoredAdminVaultPass(p1);
       renderAdminVaultPanel();
       syncDirtyState();
       showStatus('统一密钥已更新！点右上角「保存到线上网站」即对前台生效。', 5000);
@@ -1619,7 +1672,7 @@
       vaultDekKey = null;
       adminDecryptedWorkMap.clear();
       clearDecryptedBlobCache();
-      try { sessionStorage.removeItem('coco_admin_vault_pass'); } catch (e) {}
+      setStoredAdminVaultPass('');
       renderAdminVaultPanel();
       renderWorksListOnly();
       showStatus('已重新锁定后台私密库');
@@ -1650,7 +1703,7 @@
         return false;
       }
       siteData.privateVault = await createVaultWithPassword(p);
-      try { sessionStorage.setItem('coco_admin_vault_pass', p); } catch (e) {}
+      setStoredAdminVaultPass(p);
       renderAdminVaultPanel();
       syncDirtyState();
       showStatus('已自动启用私密加密库！');
