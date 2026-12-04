@@ -2149,5 +2149,35 @@
     "wrappedKey": "+M7ygttCdXy2mW0x5cNRlgKvvhTqdFPwRwpljSriqPPZ7auCWWeu6ghizcQdEgFE",
     "verifyIv": "Ek/Ndos5yPKhbYwo",
     "verifyCipher": "se1/aPKqi/HO79zk/CN6X/zit6lfvbQBLQpHETA17OA="
-  }
+  },
+  "showreels": [
+    {
+      "id": "sr_1796375430728_dkv",
+      "title": {
+        "zh": "综合作品集",
+        "en": "General Showreel"
+      },
+      "videoUrl": "",
+      "backupVideoUrl": ""
+    },
+    {
+      "id": "sr_1796375458904_cqu",
+      "title": {
+        "zh": "2D动画作品集",
+        "en": "2D Animation Showreel"
+      },
+      "videoUrl": "",
+      "backupVideoUrl": ""
+    },
+    {
+      "id": "sr_1796375476573_64j",
+      "title": {
+        "zh": "Live2D作品集",
+        "en": "Live2D Showreel"
+      },
+      "videoUrl": "",
+      "backupVideoUrl": ""
+    }
+  ],
+  "showreelBackupUrl": ""
 }
