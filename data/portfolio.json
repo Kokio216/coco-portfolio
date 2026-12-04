@@ -357,7 +357,7 @@
       "month": "",
       "color": "#2bc0a9",
       "isPrivate": true,
-      "blurredCoverUrl": "",
+      "blurredCoverUrl": "./uploads/1796374128955_ka6q_blur_cover.jpg",
       "coverUrl": "",
       "imageUrl": "",
       "images": [],
@@ -373,16 +373,12 @@
         "en": ""
       },
       "tags": {
-        "zh": [
-          "逐帧"
-        ],
-        "en": [
-          "Frame-by-frame"
-        ]
+        "zh": [],
+        "en": []
       },
       "encryptedPayload": {
-        "iv": "qvu5uDupLEnfw0Wg",
-        "data": "GRe08prw9S3xGEboSvmpqzczY7RcDlJvz1TymuYQERMSMn0WTmvclbTArSdFd9CwQjmfZRGZQLsjEVDozzpbzu34CaTLiIocV1lzk2pI5Rgdc3uBsKgURoda+6+Dx19QOh+BOOkiWC93RyECdtXvYbso0PSf8liEUdjvkG03qyjOJspgXvZoYExTHAgOoWkiwSykahdvJEpCvPeTgqsBwT+3aGAFwmCQvUP7tgKXYmFkYF8vQy5JMgHbl4eESaO8jmKcHJFwp17BIoCGLlAypDf2dsRko+jf+5Gv9BUv23N3ACCVhxLi+eaXKxSt3DjOspGgETtLn5fFwRIX7S8UGbSmaRxIyWftzfCtTxT77JO/M8wKYAwQl3VJiRSbgMINuJ2PTz2qQjh8IAbiAngrrUYFgRo+YYCDHyMox4WAWllhK7wpszsASMNQEKICa+ZNrUSec2HS1AMilpnoWX33hnoWRgHbgeXOciYsGnNkXLRRahEsNxIGWvkI2m3niOKUCvufMGY2F2k+3DuqKanlMupb5qSsF8/aICM3cWKxVXSnHnrRFPpNm9oR0OaDZGVm7GFPQ++I9fEgX0ve7usX0IWoGgbRmbUCRF5eBzIn5OvKx/9fKEgV03DWRiW2ZxZK8Mw4jHB1NQ2Ilzudbpvb5aapCPTfPsllEKeKKCTnYNocUnJVhUKC9B8GwxhOYrcnS3sqeftdERMJrjwO2gsn39DRWHEx6/Sd"
+        "iv": "9El9rEqvsx/2U8i2",
+        "data": "z330b//PTDoAhSK7u3dxkZ4snDun+QzEwvTrCiGd+2DgX+pXny9/d5RYzu8X0e4VVR3Qj1vA+XU+1W/qhGSBN/eU6Yx6XbEWrwfOWlNCdlruIUiqfLEUhPpyWz9S0oYUcZH2KoCdfEcztkEGtFp017UH4Xz5+O82GElyVe2kY7GASfAtPeqLpzsMFGHsJvc4/as4VSIiB88lU55XdMeFF/Y1B3uFRkLzWNkdJOhRGG6A2FZlcgKIwrwlW47O6bJq+WpIx95CMITaQiDXu3YW08Z8Im4PSGiZkWoOEQ0pkT6ee7lME9zX6XvnsgnfITOTjxg+Ah0luJI+E25DXhO57RzyJf/fOsWNo6fG2B9wbP1yFvSG17tOdACLdN5q5VMkTe/VCy4RgDYDcrgu9W3D5NTSf6X2J5S7yA1Kf2eWhH2z78MtyZefXCu5FehexB0sCF0FSFWmyFIkgKTEhUrV5zuYzHNH3H+vCZgLRMDH8hkTvvSCPCtFU4Lng0t2/EPeUG4cSOxgvVpMIdwx5/kqRWPCzhYzDkUIZiC8lchBttMh2ETKRn7mv4EvINh50HLNo2pj7Z33J+dMkAXtVES+LuttZjZyr4kBKn91vJPBLC1VKhRfnazFbysDYVfGO6LtaxPhwbq/Td4n093sJeiQj0Vn0qnlRVVbPtrde9yZw7smOoFxdNS1M56zNvm6E5+pZUz49nyR3Vi6/tODIbBjpu+o0Ofy/XzEXePlpgxX3hrUk3I="
       }
     },
     {
