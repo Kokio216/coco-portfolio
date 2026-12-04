@@ -350,6 +350,38 @@
   },
   "items": [
     {
+      "id": "w_1796371668003",
+      "folder": "folder_1796367726259",
+      "type": "video",
+      "year": "2026",
+      "month": "04",
+      "color": "#2bc0a9",
+      "isPrivate": true,
+      "blurredCoverUrl": "",
+      "coverUrl": "",
+      "imageUrl": "",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "title": {
+        "zh": "私密作品",
+        "en": "Private Work"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [],
+        "en": []
+      },
+      "encryptedPayload": {
+        "iv": "PWycWPhsd8ov+JFQ",
+        "data": "vvnz5oPlndE0344ysWKH8aE34GcYJQvAnrWaiLceRkBCOz7It86z7wUmYSvTAZ6KMW7crKkBmdTd4nH0xaevMy68KBNZLFBuqggIk0ImPhxzXoV+TnnmqUDd8c8mtud4rLgGnouasBbSZG3XcXGkZNiGaO/hk+XsT4Qv4jjdYJrau1V+8Q0HZgkfUsjxSJ8Af7aQNI+LJODPMPENtreNr3KyCgfVZ20WnAnocx+diEGSpLgg/ri+P5IkjTV62DFu4/pjnG1Gwts3prEofju7yabZfPa8tvPkWpO1GN6ZnJiUMvWYv3Xfg8035joXDPYwiieiTC4a55yScuZW0xnTy2jUlp6f9kWVk9p7qFP+t6jXzVz6u+uZKSlL6jUmE8e2GYfZalV+t6t14iABMPBYxqN9AYpkZDnbD2y1jFLdUTDScxcznjiMoS4NCScweyZFhZy2kXJlW491Bxevwa6bgMqrIgE9bwlvl1eAgECtv5bUYSg6u90NIpwqHpHBH1fcm8cxOFYvu4Q3AfXmPftNOPUT1HTymgkt/ZSwHYnI805AyBJ/RY7cvoYg7Lid8ANzxQWbi8Z3TfeLaxruAXxA54R6uGlgpqSmNX7YcxO4zQ=="
+      }
+    },
+    {
       "id": "w_1796087925743",
       "folder": "folder_1796087335996",
       "type": "image",
@@ -1804,6 +1836,14 @@
           "en": "Game"
         }
       ]
+    },
+    {
+      "id": "tg_1796371792818",
+      "name": {
+        "zh": "参与制作",
+        "en": "Practitioner Works"
+      },
+      "tags": []
     }
   ],
   "featuredShowcaseOrder": [
