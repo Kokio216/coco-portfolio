@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coco's Portfolio · 作品管理后台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2224%22%20fill%3D%22%23202227%22%20stroke%3D%22%232bc0a9%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%2033%2036%20C%2017%2029%2010%2056%2025%2062%20C%2035%2065%2041%2046%2043%2039%20C%2040%2055%2047%2063%2056%2040%20C%2054%2072%2042%2088%2037%2081%20C%2032%2074%2056%2056%2082%2034%22%20fill%3D%22none%22%20stroke%3D%22%23f3f4f6%22%20stroke-width%3D%225.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M%2062.1%2036.6%20L%2062.7%2038.3%20L%2063.4%2039.9%20L%2064.1%2041.4%20L%2064.8%2043.0%20L%2065.6%2044.5%20L%2066.3%2046.0%20L%2067.1%2047.5%20L%2067.9%2048.9%20L%2068.7%2050.4%20L%2069.6%2051.8%20L%2070.5%2053.2%20L%2071.4%2054.5%20L%2072.3%2055.9%20L%2073.3%2057.2%20L%2074.4%2058.5%20L%2075.4%2059.7%20L%2076.5%2061.0%20L%2077.7%2062.2%20L%2078.8%2063.3%20L%2080.0%2064.5%20L%2081.2%2065.6%20L%2082.5%2066.7%20L%2083.8%2067.7%20L%2085.2%2068.7%20L%2086.8%2067.3%20L%2086.2%2065.8%20L%2085.5%2064.3%20L%2084.8%2062.8%20L%2084.1%2061.4%20L%2083.4%2059.9%20L%2082.7%2058.5%20L%2081.9%2057.1%20L%2081.1%2055.7%20L%2080.3%2054.3%20L%2079.4%2052.9%20L%2078.5%2051.5%20L%2077.6%2050.2%20L%2076.7%2048.9%20L%2075.7%2047.6%20L%2074.7%2046.3%20L%2073.6%2045.0%20L%2072.5%2043.7%20L%2071.4%2042.5%20L%2070.2%2041.2%20L%2069.0%2040.0%20L%2067.8%2038.8%20L%2066.5%2037.6%20L%2065.2%2036.5%20L%2063.9%2035.4%20Z%22%20fill%3D%22%232bc0a9%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -638,6 +639,34 @@
       border-color: var(--accent);
       color: var(--text);
     }
+    .batch-progress-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 18px;
+      background: rgba(43, 192, 169, 0.08);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .batch-progress-box.show { display: flex; }
+    .batch-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .batch-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .batch-modal-list.locked {
+      opacity: 0.55;
+      pointer-events: none;
+    }
     .admin-subcat-pill.active {
       background: rgba(43, 192, 169, 0.16);
       border-color: var(--accent);
@@ -652,7 +681,7 @@
     <div class="top-actions">
       <span id="unsaved-pill" class="dirty-pill">● 有未保存修改</span>
       <a class="btn" href="../index.html" target="_blank">查看前台网页 ↗</a>
-      <button class="btn" onclick="loadFromGitHub()">重新读取线上数据</button>
+      <button class="btn" id="btn-reload-github" onclick="loadFromGitHub()">重新读取线上数据</button>
       <button class="btn btn-primary" id="btn-save-github" onclick="saveToGitHub()">保存到线上网站</button>
     </div>
   </header>
@@ -936,6 +965,7 @@
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
               <h2 style="margin:0;">已有作品列表</h2>
               <button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.82rem;" onclick="openNewWorkEditor()">+ 新增作品</button>
+              <button type="button" class="btn" style="padding:6px 12px;font-size:0.82rem;" onclick="openBatchPrivateModal()">🔒 批量上锁/解锁</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <input id="admin-work-search" type="text" placeholder="搜索作品标题、目录或标签..." style="width:220px;padding:6px 11px;font-size:0.82rem;" oninput="renderWorksListOnly()" />
@@ -1118,7 +1148,7 @@
         <div class="card" id="admin-vault-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
             <h2 style="margin:0;">🔒 私密作品统一密钥管理（AES-256 加密）</h2>
-            <span id="admin-vault-status-badge" class="badge">未启用</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="admin-vault-status-badge" class="badge">未启用</span><button type="button" class="btn btn-primary" style="padding:5px 12px;font-size:0.8rem;" onclick="openBatchPrivateModal()">🔒 批量管理私密作品</button></div>
           </div>
           <p class="hint">采用两层信封加密：随时修改统一密钥只需 1 秒更新配置，无需重新上传任何加密图片。设置或修改后记得点右上角「保存到线上网站」。</p>
           <div id="admin-vault-body"></div>
@@ -1129,27 +1159,35 @@
 
   <div class="status-bar" id="status-bar"></div>
 
-  <!-- 批量打标弹窗 -->
+  <!-- 批量打标 / Banner / 私密上锁共用弹窗 -->
   <div id="batch-tag-modal" class="batch-modal-backdrop" onclick="closeBatchTagModal(event)">
     <div class="batch-modal-box" onclick="event.stopPropagation()">
       <div class="batch-modal-head">
         <div>
           <div style="font-weight:700;font-size:1rem;" id="batch-modal-title">批量打标</div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">勾选需要添加该标签的作品，取消勾选则会从对应作品移除</div>
+          <div id="batch-modal-subtitle" style="font-size:0.78rem;color:var(--muted);margin-top:2px;">勾选需要添加该标签的作品，取消勾选则会从对应作品移除</div>
         </div>
-        <button type="button" class="btn" style="padding:4px 10px;" onclick="closeBatchTagModal()">✕</button>
+        <button type="button" class="btn" id="batch-close-btn" style="padding:4px 10px;" onclick="closeBatchTagModal()">✕</button>
       </div>
       <div class="batch-modal-toolbar">
         <input id="batch-work-search" type="text" placeholder="搜索作品名称或目录..." style="flex:1;min-width:160px;padding:6px 10px;font-size:0.82rem;" oninput="renderBatchTagWorkList()" />
-        <button type="button" class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="batchSelectAllVisible(true)">全选当前</button>
-        <button type="button" class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="batchSelectAllVisible(false)">取消全选</button>
+        <button type="button" class="btn" id="batch-select-all-btn" style="padding:5px 10px;font-size:0.78rem;" onclick="batchSelectAllVisible(true)">全选当前</button>
+        <button type="button" class="btn" id="batch-unselect-all-btn" style="padding:5px 10px;font-size:0.78rem;" onclick="batchSelectAllVisible(false)">取消全选</button>
+      </div>
+      <div id="batch-progress-box" class="batch-progress-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.82rem;font-weight:600;color:var(--accent);">
+          <span id="batch-progress-text">正在处理...</span>
+          <span id="batch-progress-pct">0%</span>
+        </div>
+        <div class="batch-progress-track"><div id="batch-progress-fill" class="batch-progress-fill"></div></div>
+        <div style="font-size:0.74rem;color:var(--muted);">处理期间已自动锁定保存按钮，请勿关闭页面，逐件完成后会自动解锁。</div>
       </div>
       <div id="batch-work-list" class="batch-modal-list"></div>
       <div class="batch-modal-foot">
         <span id="batch-selected-count" style="font-size:0.82rem;color:var(--muted);">已选 0 个作品</span>
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn" onclick="closeBatchTagModal()">取消</button>
-          <button type="button" class="btn btn-primary" onclick="applyBatchTagSelection()">确认应用到作品</button>
+          <button type="button" class="btn" id="batch-cancel-btn" onclick="closeBatchTagModal()">取消</button>
+          <button type="button" class="btn btn-primary" id="batch-apply-btn" onclick="applyBatchTagSelection()">确认应用到作品</button>
         </div>
       </div>
     </div>
@@ -1469,13 +1507,16 @@
       updateDirtyUI();
     }
 
+    let isBatchPrivateRunning = false;
+
     window.addEventListener('beforeunload', (e) => {
-      if (!hasUnsavedChanges) return;
+      if (!hasUnsavedChanges && !isBatchPrivateRunning) return;
       e.preventDefault();
       e.returnValue = '';
     });
 
     async function loadFromGitHub() {
+      if (isBatchPrivateRunning) { showStatus('正在批量加密/解密作品，请等待完成后再操作'); return; }
       if (hasUnsavedChanges && !confirm('当前有尚未保存到线上的修改，重新读取将会覆盖这些修改，确定继续吗？')) {
         return;
       }
@@ -1536,6 +1577,7 @@
     }
 
     async function saveToGitHub() {
+      if (isBatchPrivateRunning) { showStatus('正在批量加密/解密作品，请等待全部完成后再保存到线上！', 4000); return; }
       const { owner, repo, token } = getAuth();
       if (!siteData || !owner || !repo || !token) {
         showStatus('请先连接 GitHub 仓库');
@@ -2345,54 +2387,51 @@
         return;
       }
 
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        try {
-          const prepared = await prepareFileForUpload(file);
-          const isPrivMode = Boolean(document.getElementById('w-private')?.checked);
-          let upB64 = prepared.base64Data;
-          let baseFileName = prepared.finalName;
-          let localMultiBlobUrl = '';
-          if (isPrivMode) {
-            const ready = await ensureAdminVaultReady();
-            if (!ready) break;
+      setUploadBusy(1);
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          try {
+            const prepared = await prepareFileForUpload(file);
+            const isPrivMode = Boolean(document.getElementById('w-private')?.checked);
+            let upB64 = prepared.base64Data;
+            let baseFileName = prepared.finalName;
             const rawBytes = base64ToBytes(prepared.base64Data);
             const mimeType = prepared.compressed ? 'image/jpeg' : (file.type || 'image/jpeg');
-            localMultiBlobUrl = URL.createObjectURL(new Blob([rawBytes], { type: mimeType }));
-            const encBytes = await encryptBinaryBuffer(rawBytes.buffer, mimeType, vaultDekKey);
-            upB64 = bytesToBase64(encBytes);
-            baseFileName = `enc_${i}.enc`;
+            const localMultiBlobUrl = URL.createObjectURL(new Blob([rawBytes], { type: mimeType }));
+            if (isPrivMode) {
+              const ready = await ensureAdminVaultReady();
+              if (!ready) break;
+              const encBytes = await encryptBinaryBuffer(rawBytes.buffer, mimeType, vaultDekKey);
+              upB64 = bytesToBase64(encBytes);
+              baseFileName = `enc_${i}.enc`;
+            }
+            const safeName = `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}_${baseFileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const path = `uploads/${safeName}`;
+            showStatus(isPrivMode ? `正在加密并上传第 ${i + 1} / ${files.length} 张 ...` : `正在上传第 ${i + 1} / ${files.length} 张：${prepared.finalName} ...`, 20000);
+            await githubPutWithRetry(
+              `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+              token,
+              { message: `Upload gallery image ${safeName}`, content: upB64 }
+            );
+            const rel = `./${path}`;
+            decryptedBlobUrlCache.set(rel, localMultiBlobUrl);
+            localUploadedBytesCache.set(rel, { buffer: rawBytes.buffer, mimeType });
+            formGalleryImages.push(rel);
+            if (!document.getElementById('w-cover').value.trim()) {
+              document.getElementById('w-cover').value = rel;
+              updateCoverCropPreview();
+              updateBannerCropPreview();
+            }
+            renderFormGallery();
+          } catch (err) {
+            showStatus('上传出错：' + err.message, 5000);
           }
-          const safeName = `${Date.now()}_${i}_${baseFileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          const path = `uploads/${safeName}`;
-          showStatus(isPrivMode ? `正在加密并上传第 ${i + 1} / ${files.length} 张 ...` : `正在上传第 ${i + 1} / ${files.length} 张：${prepared.finalName} ...`, 20000);
-          const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-            method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: `Upload gallery image ${safeName}`,
-              content: upB64
-            })
-          });
-          if (!res.ok) throw new Error(`上传 ${file.name} 失败`);
-          const rel = `./${path}`;
-          if (localMultiBlobUrl) decryptedBlobUrlCache.set(rel, localMultiBlobUrl);
-          formGalleryImages.push(rel);
-          if (!document.getElementById('w-cover').value.trim()) {
-            document.getElementById('w-cover').value = rel;
-            updateCoverCropPreview();
-            updateBannerCropPreview();
-          }
-          renderFormGallery();
-        } catch (err) {
-          showStatus('上传出错：' + err.message, 5000);
         }
+      } finally {
+        setUploadBusy(-1);
+        inputEl.value = '';
       }
-      inputEl.value = '';
       showStatus(`已完成 ${files.length} 张图片上传！记得点「添加到作品列表」并保存到线上。`, 4500);
     }
 
@@ -2411,6 +2450,7 @@
         return;
       }
 
+      let pdfBusyStarted = false;
       try {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
         showStatus(`正在解析 PDF：${file.name} ...`, 20000);
@@ -2423,12 +2463,19 @@
           return;
         }
 
+        const isPrivMode = Boolean(document.getElementById('w-private')?.checked);
+        if (isPrivMode) {
+          const ready = await ensureAdminVaultReady();
+          if (!ready) return;
+        }
+        setUploadBusy(1);
+        pdfBusyStarted = true;
         const baseStamp = Date.now();
         const safeBase = file.name.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 24) || 'pdf';
         let uploadedCount = 0;
 
         for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-          showStatus(`正在拆分并上传第 ${pageNum} / ${totalPages} 页 ...`, 30000);
+          showStatus(isPrivMode ? `正在拆分并加密上传第 ${pageNum} / ${totalPages} 页 ...` : `正在拆分并上传第 ${pageNum} / ${totalPages} 页 ...`, 30000);
           const page = await pdfDoc.getPage(pageNum);
           const baseVp = page.getViewport({ scale: 1 });
           const maxEdge = Math.max(baseVp.width, baseVp.height);
@@ -2444,27 +2491,28 @@
 
           await page.render({ canvasContext: ctx, viewport }).promise;
           const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-          const base64Data = dataUrl.split(',')[1];
+          const rawBytes = base64ToBytes(dataUrl.split(',')[1]);
+          const localPageBlobUrl = URL.createObjectURL(new Blob([rawBytes], { type: 'image/jpeg' }));
 
+          let upContent = dataUrl.split(',')[1];
           const pageTag = String(pageNum).padStart(2, '0');
-          const fileName = `${baseStamp}_${safeBase}_p${pageTag}.jpg`;
+          let fileName = `${baseStamp}_${safeBase}_p${pageTag}.jpg`;
+          if (isPrivMode) {
+            const encBytes = await encryptBinaryBuffer(rawBytes.buffer, 'image/jpeg', vaultDekKey);
+            upContent = bytesToBase64(encBytes);
+            fileName = `${baseStamp}_enc_p${pageTag}.enc`;
+          }
           const path = `uploads/${fileName}`;
 
-          const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-            method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: `Upload PDF page ${pageNum}/${totalPages} (${fileName})`,
-              content: base64Data
-            })
-          });
-          if (!res.ok) throw new Error(`第 ${pageNum} 页上传失败`);
+          await githubPutWithRetry(
+            `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+            token,
+            { message: `Upload PDF page ${pageNum}/${totalPages} (${fileName})`, content: upContent }
+          );
 
           const rel = `./${path}`;
+          decryptedBlobUrlCache.set(rel, localPageBlobUrl);
+          localUploadedBytesCache.set(rel, { buffer: rawBytes.buffer, mimeType: 'image/jpeg' });
           formGalleryImages.push(rel);
           if (!document.getElementById('w-cover').value.trim()) {
             document.getElementById('w-cover').value = rel;
@@ -2479,6 +2527,7 @@
       } catch (err) {
         showStatus('PDF 拆图出错：' + err.message, 6000);
       } finally {
+        if (pdfBusyStarted) setUploadBusy(-1);
         inputEl.value = '';
       }
     }
@@ -3037,9 +3086,12 @@
     let batchTagTarget = null;
     let batchSelectedIds = new Set();
 
-    function itemHasTagPair(item, zh, en) {
-      const zhs = (item.tags && item.tags.zh) || [];
-      const ens = (item.tags && item.tags.en) || [];
+    function itemHasTagPair(rawItem, zh, en) {
+      const item = (rawItem && rawItem.isPrivate && adminDecryptedWorkMap.has(rawItem.id))
+        ? adminDecryptedWorkMap.get(rawItem.id)
+        : rawItem;
+      const zhs = (item?.tags && item.tags.zh) || [];
+      const ens = (item?.tags && item.tags.en) || [];
       return (zh && zhs.includes(zh)) || (en && ens.includes(en));
     }
 
@@ -3047,19 +3099,58 @@
       return (siteData.items || []).filter(item => itemHasTagPair(item, zh, en)).length;
     }
 
+    function setBatchModalBusyUI(busy, text = '', pct = 0) {
+      isBatchPrivateRunning = Boolean(busy);
+      const pBox = document.getElementById('batch-progress-box');
+      const pTxt = document.getElementById('batch-progress-text');
+      const pPct = document.getElementById('batch-progress-pct');
+      const pFill = document.getElementById('batch-progress-fill');
+      const listEl = document.getElementById('batch-work-list');
+      if (pBox) pBox.classList.toggle('show', busy);
+      if (pTxt && text) pTxt.textContent = text;
+      if (pPct) pPct.textContent = `${Math.round(pct)}%`;
+      if (pFill) pFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      if (listEl) listEl.classList.toggle('locked', busy);
+
+      ['batch-close-btn', 'batch-cancel-btn', 'batch-apply-btn', 'batch-select-all-btn', 'batch-unselect-all-btn', 'batch-work-search', 'btn-reload-github'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+      });
+      const saveBtn = document.getElementById('btn-save-github');
+      if (saveBtn) {
+        if (busy) {
+          if (!saveBtn.dataset.origText) saveBtn.dataset.origText = saveBtn.textContent;
+          saveBtn.disabled = true;
+          saveBtn.textContent = '批量加解密中…';
+        } else {
+          saveBtn.disabled = false;
+          if (saveBtn.dataset.origText) {
+            saveBtn.textContent = saveBtn.dataset.origText;
+            delete saveBtn.dataset.origText;
+          }
+        }
+      }
+    }
+
     function openBatchBannerModal() {
-      if (!siteData) return;
+      if (!siteData || isBatchPrivateRunning) return;
       batchModalMode = 'banner';
       batchTagTarget = null;
       batchSelectedIds = new Set(Array.isArray(siteData.featuredWorkIds) ? siteData.featuredWorkIds : []);
       document.getElementById('batch-modal-title').textContent = '批量选择顶部 Banner 轮播作品';
+      const sub = document.getElementById('batch-modal-subtitle');
+      if (sub) sub.textContent = '勾选需要放入作品集顶部 Banner 轮播的作品，取消勾选则会移除';
+      const applyBtn = document.getElementById('batch-apply-btn');
+      if (applyBtn) applyBtn.textContent = '确认应用到 Banner';
       const searchEl = document.getElementById('batch-work-search');
       if (searchEl) searchEl.value = '';
+      setBatchModalBusyUI(false);
       renderBatchTagWorkList();
       document.getElementById('batch-tag-modal').classList.add('open');
     }
 
     function openBatchTagModal(gIdx, tIdx) {
+      if (isBatchPrivateRunning) return;
       const g = siteData.tagGroups[gIdx];
       const tagObj = g && g.tags && g.tags[tIdx];
       if (!tagObj) return;
@@ -3072,22 +3163,58 @@
       );
       document.getElementById('batch-modal-title').textContent =
         `批量打标：${batchTagTarget.zh}${batchTagTarget.en && batchTagTarget.en !== batchTagTarget.zh ? ' / ' + batchTagTarget.en : ''}`;
+      const sub = document.getElementById('batch-modal-subtitle');
+      if (sub) sub.textContent = '勾选需要添加该标签的作品，取消勾选则会从对应作品移除';
+      const applyBtn = document.getElementById('batch-apply-btn');
+      if (applyBtn) applyBtn.textContent = '确认应用到作品';
       const searchEl = document.getElementById('batch-work-search');
       if (searchEl) searchEl.value = '';
+      setBatchModalBusyUI(false);
+      renderBatchTagWorkList();
+      document.getElementById('batch-tag-modal').classList.add('open');
+    }
+
+    async function openBatchPrivateModal() {
+      if (!siteData || isBatchPrivateRunning) return;
+      const ready = await ensureAdminVaultReady();
+      if (!ready) return;
+      await refreshAdminDecryptedCache();
+      batchModalMode = 'private';
+      batchTagTarget = null;
+      batchSelectedIds = new Set(
+        (siteData.items || []).filter(item => Boolean(item.isPrivate)).map(item => item.id)
+      );
+      document.getElementById('batch-modal-title').textContent = '🔒 批量管理私密作品（上锁 / 取消上锁）';
+      const sub = document.getElementById('batch-modal-subtitle');
+      if (sub) sub.textContent = '勾选的作品将自动 AES-256 加密并生成模糊封面；取消勾选的私密作品将自动解密还原为公开作品';
+      const applyBtn = document.getElementById('batch-apply-btn');
+      if (applyBtn) applyBtn.textContent = '开始批量处理';
+      const searchEl = document.getElementById('batch-work-search');
+      if (searchEl) searchEl.value = '';
+      setBatchModalBusyUI(false);
       renderBatchTagWorkList();
       document.getElementById('batch-tag-modal').classList.add('open');
     }
 
     function closeBatchTagModal(e) {
+      if (isBatchPrivateRunning) return;
       if (e && e.target !== e.currentTarget) return;
       document.getElementById('batch-tag-modal').classList.remove('open');
       batchTagTarget = null;
     }
 
+    function getBatchDisplayItem(rawItem) {
+      if (rawItem && rawItem.isPrivate && adminDecryptedWorkMap.has(rawItem.id)) {
+        return adminDecryptedWorkMap.get(rawItem.id);
+      }
+      return rawItem;
+    }
+
     function getBatchVisibleItems() {
       const q = (document.getElementById('batch-work-search')?.value || '').trim().toLowerCase();
-      return (siteData.items || []).filter(item => {
+      return (siteData.items || []).filter(raw => {
         if (!q) return true;
+        const item = getBatchDisplayItem(raw);
         const folderName = siteData.folders[item.folder]?.name?.zh || '';
         const hay = `${item.title?.zh || ''} ${item.title?.en || ''} ${folderName} ${item.year || ''}`.toLowerCase();
         return hay.includes(q);
@@ -3095,12 +3222,14 @@
     }
 
     function toggleBatchWorkItem(workId) {
+      if (isBatchPrivateRunning) return;
       if (batchSelectedIds.has(workId)) batchSelectedIds.delete(workId);
       else batchSelectedIds.add(workId);
       renderBatchTagWorkList();
     }
 
     function batchSelectAllVisible(select) {
+      if (isBatchPrivateRunning) return;
       getBatchVisibleItems().forEach(item => {
         if (select) batchSelectedIds.add(item.id);
         else batchSelectedIds.delete(item.id);
@@ -3113,30 +3242,257 @@
       const countEl = document.getElementById('batch-selected-count');
       if (!listEl) return;
       const visible = getBatchVisibleItems();
-      if (countEl) countEl.textContent = `已选 ${batchSelectedIds.size} 个作品`;
+      if (countEl) {
+        if (batchModalMode === 'private') {
+          let toLock = 0, toUnlock = 0;
+          (siteData.items || []).forEach(it => {
+            const wantPriv = batchSelectedIds.has(it.id);
+            if (wantPriv && !it.isPrivate) toLock++;
+            if (!wantPriv && it.isPrivate) toUnlock++;
+          });
+          const diffParts = [];
+          if (toLock > 0) diffParts.push(`新上锁 +${toLock}`);
+          if (toUnlock > 0) diffParts.push(`取消上锁 -${toUnlock}`);
+          countEl.textContent = diffParts.length > 0
+            ? `已勾选 ${batchSelectedIds.size} 件（${diffParts.join('，')}）`
+            : `已勾选 ${batchSelectedIds.size} 件（无变更）`;
+        } else {
+          countEl.textContent = `已选 ${batchSelectedIds.size} 个作品`;
+        }
+      }
       if (visible.length === 0) {
         listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.84rem;">没有匹配的作品</div>';
         return;
       }
-      listEl.innerHTML = visible.map(item => {
-        const checked = batchSelectedIds.has(item.id);
-        const thumb = item.coverUrl || item.imageUrl;
+      listEl.innerHTML = visible.map(raw => {
+        const item = getBatchDisplayItem(raw);
+        const checked = batchSelectedIds.has(raw.id);
+        const isPriv = Boolean(raw.isPrivate);
+        const thumb = (isPriv && !adminDecryptedWorkMap.has(raw.id))
+          ? (raw.blurredCoverUrl || '')
+          : (item.coverUrl || item.imageUrl || '');
+        const thumbHTML = thumb
+          ? (isEncryptedAssetUrl(thumb)
+              ? `<img data-enc-src="${thumb}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />`
+              : `<img src="${resolvePreviewUrl(thumb)}" />`)
+          : (isPriv ? '🔒' : '');
         const folderName = siteData.folders[item.folder]?.name?.zh || item.folder;
         return `
-          <label class="batch-work-item ${checked ? 'checked' : ''}" onclick="event.preventDefault(); toggleBatchWorkItem('${item.id}')">
+          <label class="batch-work-item ${checked ? 'checked' : ''}" onclick="event.preventDefault(); toggleBatchWorkItem('${raw.id}')">
             <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1" />
-            <div class="thumb-mini" style="width:48px;height:32px;">${thumb ? `<img src="../${thumb.replace(/^\.\//, '')}" />` : ''}</div>
+            <div class="thumb-mini" style="width:48px;height:32px;">${thumbHTML}</div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title?.zh || item.title?.en || '未命名作品'}</div>
+              <div style="font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${isPriv ? '🔒 ' : ''}${item.title?.zh || item.title?.en || '未命名作品'}
+              </div>
               <div style="font-size:0.75rem;color:var(--muted);">${folderName} · ${item.year || ''}${item.month ? '.' + String(item.month).padStart(2, '0') : ''}</div>
             </div>
           </label>
         `;
       }).join('');
+      hydrateAdminEncryptedImages(listEl);
     }
 
-    function applyBatchTagSelection() {
-      if (!siteData) return;
+    async function encryptItemForBatch(rawItem) {
+      let effectiveCover = rawItem.coverUrl || rawItem.imageUrl || '';
+      let finalImages = Array.isArray(rawItem.images) ? rawItem.images.slice() : [];
+      let blurredCoverUrl = rawItem.blurredCoverUrl || '';
+      const urlMap = new Map();
+
+      if (effectiveCover) {
+        try {
+          const blurBytes = await generateBlurredCoverBytes(effectiveCover);
+          if (blurBytes) blurredCoverUrl = await uploadRawBytesToGitHub(blurBytes, 'blur_cover.jpg');
+        } catch (e) {}
+      }
+
+      const toEnc = async (u) => {
+        if (!u || isEncryptedAssetUrl(u) || !u.startsWith('./uploads/')) return u;
+        if (urlMap.has(u)) return urlMap.get(u);
+        const encU = await convertPublicUrlToEncrypted(u);
+        urlMap.set(u, encU);
+        return encU;
+      };
+
+      effectiveCover = await toEnc(effectiveCover);
+      const encList = [];
+      for (const u of finalImages) encList.push(await toEnc(u));
+      finalImages = encList;
+
+      const tagsZh = Array.isArray(rawItem.tags?.zh) ? rawItem.tags.zh : [];
+      const tagsEn = Array.isArray(rawItem.tags?.en) ? rawItem.tags.en : [];
+      const secretData = {
+        duration: rawItem.duration,
+        coverUrl: effectiveCover,
+        coverPosition: rawItem.coverPosition || '50% 50%',
+        coverZoom: rawItem.coverZoom || 1,
+        watermark: Boolean(rawItem.watermark),
+        watermarkColor: rawItem.watermarkColor || 'white',
+        watermarkText: rawItem.watermarkText || '© Coco Chen',
+        imageUrl: rawItem.type === 'image' ? effectiveCover : '',
+        images: finalImages,
+        videoUrl: rawItem.videoUrl || '',
+        backupVideoUrl: rawItem.backupVideoUrl || '',
+        gameUrl: rawItem.gameUrl || '',
+        bannerPosition: rawItem.bannerPosition || '50% 50%',
+        bannerZoom: rawItem.bannerZoom || 1,
+        title: rawItem.title || { zh: '', en: '' },
+        desc: rawItem.desc || { zh: '', en: '' },
+        tags: { zh: tagsZh, en: tagsEn }
+      };
+
+      const encryptedPayload = await encryptJsonPayload(secretData, vaultDekKey);
+      const isFeaturedTag = tagsZh.some(t => ['精选作品', '精选'].includes(t)) ||
+        tagsEn.some(t => ['featured', 'featured works'].includes(t.toLowerCase()));
+
+      const lockedObj = {
+        id: rawItem.id,
+        folder: rawItem.folder,
+        type: rawItem.type,
+        year: rawItem.year || '',
+        month: rawItem.month || '',
+        color: rawItem.color || '#2bc0a9',
+        isPrivate: true,
+        blurredCoverUrl,
+        coverUrl: '',
+        imageUrl: '',
+        images: [],
+        videoUrl: '',
+        backupVideoUrl: '',
+        gameUrl: '',
+        title: { zh: '私密作品', en: 'Private Work' },
+        desc: { zh: '', en: '' },
+        tags: {
+          zh: isFeaturedTag ? ['精选作品'] : [],
+          en: isFeaturedTag ? ['Featured'] : []
+        },
+        encryptedPayload
+      };
+
+      const idx = siteData.items.findIndex(i => i.id === rawItem.id);
+      if (idx >= 0) siteData.items[idx] = lockedObj;
+      adminDecryptedWorkMap.set(rawItem.id, { ...lockedObj, ...secretData, isPrivate: true });
+      siteData.featuredWorkIds = (siteData.featuredWorkIds || []).filter(id => id !== rawItem.id);
+    }
+
+    async function decryptItemForBatch(rawItem) {
+      let dec = adminDecryptedWorkMap.get(rawItem.id);
+      if (!dec && rawItem.encryptedPayload) {
+        const plain = await decryptJsonPayload(rawItem.encryptedPayload, vaultDekKey);
+        dec = { ...rawItem, ...plain, isPrivate: true };
+      }
+      if (!dec) throw new Error('无法解密该作品数据');
+
+      const urlMap = new Map();
+      const toPub = async (u) => {
+        if (!u || !isEncryptedAssetUrl(u)) return u;
+        if (urlMap.has(u)) return urlMap.get(u);
+        const pub = await convertEncryptedUrlToPublic(u);
+        urlMap.set(u, pub);
+        return pub;
+      };
+
+      const pubCover = await toPub(dec.coverUrl || dec.imageUrl || '');
+      const pubImgs = [];
+      for (const u of (Array.isArray(dec.images) ? dec.images : [])) {
+        pubImgs.push(await toPub(u));
+      }
+
+      const publicObj = {
+        id: rawItem.id,
+        folder: rawItem.folder,
+        type: rawItem.type,
+        duration: dec.duration,
+        year: rawItem.year || '',
+        month: rawItem.month || '',
+        color: rawItem.color || '#2bc0a9',
+        coverUrl: pubCover,
+        coverPosition: dec.coverPosition || '50% 50%',
+        coverZoom: dec.coverZoom || 1,
+        watermark: Boolean(dec.watermark),
+        watermarkColor: dec.watermarkColor || 'white',
+        watermarkText: dec.watermarkText || '© Coco Chen',
+        imageUrl: rawItem.type === 'image' ? pubCover : '',
+        images: pubImgs,
+        videoUrl: dec.videoUrl || '',
+        backupVideoUrl: dec.backupVideoUrl || '',
+        gameUrl: dec.gameUrl || '',
+        bannerPosition: dec.bannerPosition || '50% 50%',
+        bannerZoom: dec.bannerZoom || 1,
+        title: dec.title || { zh: '', en: '' },
+        desc: dec.desc || { zh: '', en: '' },
+        tags: dec.tags || { zh: [], en: [] }
+      };
+
+      const idx = siteData.items.findIndex(i => i.id === rawItem.id);
+      if (idx >= 0) siteData.items[idx] = publicObj;
+      adminDecryptedWorkMap.delete(rawItem.id);
+    }
+
+    async function applyBatchPrivateSelection() {
+      const toLock = (siteData.items || []).filter(i => !i.isPrivate && batchSelectedIds.has(i.id));
+      const toUnlock = (siteData.items || []).filter(i => i.isPrivate && !batchSelectedIds.has(i.id));
+      const total = toLock.length + toUnlock.length;
+      if (total === 0) {
+        closeBatchTagModal();
+        showStatus('私密状态没有变更');
+        return;
+      }
+
+      const ready = await ensureAdminVaultReady();
+      if (!ready) return;
+
+      const failed = [];
+      let done = 0;
+      setBatchModalBusyUI(true, `准备批量处理 ${total} 件作品...`, 2);
+
+      try {
+        for (const item of toLock) {
+          const name = item.title?.zh || item.title?.en || item.id;
+          setBatchModalBusyUI(true, `正在加密 (${done + 1}/${total})：${name}...`, (done / total) * 100);
+          try {
+            await encryptItemForBatch(item);
+          } catch (err) {
+            failed.push(`加密失败「${name}」：${err.message}`);
+          }
+          done++;
+          setBatchModalBusyUI(true, `已完成 ${done}/${total}`, (done / total) * 100);
+          await new Promise(r => setTimeout(r, 200));
+        }
+
+        for (const item of toUnlock) {
+          const disp = getBatchDisplayItem(item);
+          const name = disp.title?.zh || disp.title?.en || item.id;
+          setBatchModalBusyUI(true, `正在解密转公开 (${done + 1}/${total})：${name}...`, (done / total) * 100);
+          try {
+            await decryptItemForBatch(item);
+          } catch (err) {
+            failed.push(`解密失败「${name}」：${err.message}`);
+          }
+          done++;
+          setBatchModalBusyUI(true, `已完成 ${done}/${total}`, (done / total) * 100);
+          await new Promise(r => setTimeout(r, 200));
+        }
+      } finally {
+        setBatchModalBusyUI(false);
+      }
+
+      closeBatchTagModal();
+      renderAll();
+      if (failed.length > 0) {
+        alert(`批量处理完成，但有 ${failed.length} 件作品未成功（已保持原状）：\n` + failed.join('\n'));
+        showStatus(`批量处理完成（成功 ${total - failed.length} 件，跳过 ${failed.length} 件），请点右上角「保存到线上网站」`, 6500);
+      } else {
+        showStatus(`批量私密更新完成（新上锁 ${toLock.length} 件，取消上锁 ${toUnlock.length} 件），请点右上角「保存到线上网站」！`, 6000);
+      }
+    }
+
+    async function applyBatchTagSelection() {
+      if (!siteData || isBatchPrivateRunning) return;
+      if (batchModalMode === 'private') {
+        await applyBatchPrivateSelection();
+        return;
+      }
       if (batchModalMode === 'banner') {
         const prev = Array.isArray(siteData.featuredWorkIds) ? siteData.featuredWorkIds : [];
         // Preserve existing order for kept items, append newly selected items
@@ -3155,22 +3511,48 @@
       const { zh, en } = batchTagTarget;
       let addedCount = 0;
       let removedCount = 0;
-      (siteData.items || []).forEach(item => {
-        if (!item.tags) item.tags = { zh: [], en: [] };
-        if (!Array.isArray(item.tags.zh)) item.tags.zh = [];
-        if (!Array.isArray(item.tags.en)) item.tags.en = [];
+      for (const item of (siteData.items || [])) {
         const shouldHave = batchSelectedIds.has(item.id);
         const hasNow = itemHasTagPair(item, zh, en);
-        if (shouldHave && !hasNow) {
-          if (zh && !item.tags.zh.includes(zh)) item.tags.zh.push(zh);
-          if (en && !item.tags.en.includes(en)) item.tags.en.push(en);
-          addedCount++;
-        } else if (!shouldHave && hasNow) {
-          item.tags.zh = item.tags.zh.filter(x => x !== zh && x !== en);
-          item.tags.en = item.tags.en.filter(x => x !== en && x !== zh);
-          removedCount++;
+        if (shouldHave === hasNow) continue;
+
+        if (item.isPrivate) {
+          if (!vaultDekKey) continue;
+          const dec = adminDecryptedWorkMap.get(item.id);
+          if (!dec) continue;
+          if (!dec.tags) dec.tags = { zh: [], en: [] };
+          if (!Array.isArray(dec.tags.zh)) dec.tags.zh = [];
+          if (!Array.isArray(dec.tags.en)) dec.tags.en = [];
+          if (shouldHave) {
+            if (zh && !dec.tags.zh.includes(zh)) dec.tags.zh.push(zh);
+            if (en && !dec.tags.en.includes(en)) dec.tags.en.push(en);
+            addedCount++;
+          } else {
+            dec.tags.zh = dec.tags.zh.filter(x => x !== zh && x !== en);
+            dec.tags.en = dec.tags.en.filter(x => x !== en && x !== zh);
+            removedCount++;
+          }
+          const isFeaturedTag = dec.tags.zh.some(t => ['精选作品', '精选'].includes(t)) ||
+            dec.tags.en.some(t => ['featured', 'featured works'].includes(t.toLowerCase()));
+          item.tags = { zh: isFeaturedTag ? ['精选作品'] : [], en: isFeaturedTag ? ['Featured'] : [] };
+          const { id: _id, folder: _f, type: _ty, year: _y, month: _m, color: _c, isPrivate: _p, blurredCoverUrl: _b, encryptedPayload: _ep, ...secretFields } = dec;
+          item.encryptedPayload = await encryptJsonPayload(secretFields, vaultDekKey);
+          adminDecryptedWorkMap.set(item.id, dec);
+        } else {
+          if (!item.tags) item.tags = { zh: [], en: [] };
+          if (!Array.isArray(item.tags.zh)) item.tags.zh = [];
+          if (!Array.isArray(item.tags.en)) item.tags.en = [];
+          if (shouldHave) {
+            if (zh && !item.tags.zh.includes(zh)) item.tags.zh.push(zh);
+            if (en && !item.tags.en.includes(en)) item.tags.en.push(en);
+            addedCount++;
+          } else {
+            item.tags.zh = item.tags.zh.filter(x => x !== zh && x !== en);
+            item.tags.en = item.tags.en.filter(x => x !== en && x !== zh);
+            removedCount++;
+          }
         }
-      });
+      }
       closeBatchTagModal();
       renderTagGroupsManager();
       renderTagBanks();
@@ -3794,6 +4176,7 @@
       siteData.items = siteData.items.filter(i => i.id !== id);
       siteData.featuredWorkIds = (siteData.featuredWorkIds || []).filter(fid => fid !== id);
       siteData.featuredShowcaseOrder = (siteData.featuredShowcaseOrder || []).filter(fid => fid !== id);
+      adminDecryptedWorkMap.delete(id);
       if (document.getElementById('w-edit-id').value === id) {
         resetWorkForm();
         closeWorkEditor();

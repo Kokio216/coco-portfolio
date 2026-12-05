@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coco's Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2224%22%20fill%3D%22%23202227%22%20stroke%3D%22%232bc0a9%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%2033%2036%20C%2017%2029%2010%2056%2025%2062%20C%2035%2065%2041%2046%2043%2039%20C%2040%2055%2047%2063%2056%2040%20C%2054%2072%2042%2088%2037%2081%20C%2032%2074%2056%2056%2082%2034%22%20fill%3D%22none%22%20stroke%3D%22%23f3f4f6%22%20stroke-width%3D%225.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M%2062.1%2036.6%20L%2062.7%2038.3%20L%2063.4%2039.9%20L%2064.1%2041.4%20L%2064.8%2043.0%20L%2065.6%2044.5%20L%2066.3%2046.0%20L%2067.1%2047.5%20L%2067.9%2048.9%20L%2068.7%2050.4%20L%2069.6%2051.8%20L%2070.5%2053.2%20L%2071.4%2054.5%20L%2072.3%2055.9%20L%2073.3%2057.2%20L%2074.4%2058.5%20L%2075.4%2059.7%20L%2076.5%2061.0%20L%2077.7%2062.2%20L%2078.8%2063.3%20L%2080.0%2064.5%20L%2081.2%2065.6%20L%2082.5%2066.7%20L%2083.8%2067.7%20L%2085.2%2068.7%20L%2086.8%2067.3%20L%2086.2%2065.8%20L%2085.5%2064.3%20L%2084.8%2062.8%20L%2084.1%2061.4%20L%2083.4%2059.9%20L%2082.7%2058.5%20L%2081.9%2057.1%20L%2081.1%2055.7%20L%2080.3%2054.3%20L%2079.4%2052.9%20L%2078.5%2051.5%20L%2077.6%2050.2%20L%2076.7%2048.9%20L%2075.7%2047.6%20L%2074.7%2046.3%20L%2073.6%2045.0%20L%2072.5%2043.7%20L%2071.4%2042.5%20L%2070.2%2041.2%20L%2069.0%2040.0%20L%2067.8%2038.8%20L%2066.5%2037.6%20L%2065.2%2036.5%20L%2063.9%2035.4%20Z%22%20fill%3D%22%232bc0a9%22%2F%3E%3C%2Fsvg%3E" />
+  <meta name="theme-color" content="#16171a" />
+  <meta name="description" content="Coco Chen — 2D Animation, Live2D / Spine Rigging & Game Art Portfolio (Emily Carr University of Art + Design, Class of 2028)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Coco's Portfolio · 2D Animation &amp; Game Art" />
+  <meta property="og:description" content="2D Animation, Live2D / Spine Rigging &amp; Game Art Portfolio by Coco Chen (ECUAD Class of 2028)." />
+  <meta property="og:url" content="https://cocochenyixuan.com/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2904,34 +2911,6 @@
       );
     }
 
-    async function createVaultWithPassword(password) {
-      const rawDek = crypto.getRandomValues(new Uint8Array(32));
-      const dekKey = await crypto.subtle.importKey('raw', rawDek, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const iterations = 120000;
-      const kek = await deriveKekFromPassword(password, salt, iterations);
-      const wrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDek);
-
-      const verifyIv = crypto.getRandomValues(new Uint8Array(12));
-      const verifyBuf = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv: verifyIv },
-        dekKey,
-        new TextEncoder().encode(VAULT_VERIFY_PLAINTEXT)
-      );
-
-      vaultDekKey = dekKey;
-      return {
-        version: 1,
-        kdf: 'PBKDF2-SHA256',
-        iterations,
-        salt: bytesToBase64(salt),
-        iv: bytesToBase64(iv),
-        wrappedKey: bytesToBase64(new Uint8Array(wrappedBuf)),
-        verifyIv: bytesToBase64(verifyIv),
-        verifyCipher: bytesToBase64(new Uint8Array(verifyBuf))
-      };
-    }
 
     async function unlockVaultWithPassword(vaultObj, password) {
       if (!vaultObj || !vaultObj.wrappedKey || !vaultObj.salt || !vaultObj.iv) {
@@ -2960,35 +2939,7 @@
       return dekKey;
     }
 
-    async function rewrapVaultPassword(vaultObj, newPassword) {
-      if (!vaultDekKey) throw new Error('VAULT_LOCKED');
-      const rawDekBuf = await crypto.subtle.exportKey('raw', vaultDekKey);
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const iterations = Number(vaultObj?.iterations) || 120000;
-      const kek = await deriveKekFromPassword(newPassword, salt, iterations);
-      const wrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDekBuf);
-      return {
-        ...vaultObj,
-        version: 1,
-        kdf: 'PBKDF2-SHA256',
-        iterations,
-        salt: bytesToBase64(salt),
-        iv: bytesToBase64(iv),
-        wrappedKey: bytesToBase64(new Uint8Array(wrappedBuf))
-      };
-    }
 
-    async function encryptJsonPayload(obj, dekKey = vaultDekKey) {
-      if (!dekKey) throw new Error('VAULT_LOCKED');
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
-      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, plainBytes);
-      return {
-        iv: bytesToBase64(iv),
-        data: bytesToBase64(new Uint8Array(cipherBuf))
-      };
-    }
 
     async function decryptJsonPayload(payload, dekKey = vaultDekKey) {
       if (!dekKey || !payload || !payload.iv || !payload.data) throw new Error('VAULT_LOCKED');
@@ -3000,20 +2951,6 @@
       return JSON.parse(new TextDecoder().decode(plainBuf));
     }
 
-    async function encryptBinaryBuffer(arrayBuffer, mimeType = 'image/jpeg', dekKey = vaultDekKey) {
-      if (!dekKey) throw new Error('VAULT_LOCKED');
-      const mimeBytes = new TextEncoder().encode(String(mimeType || 'image/jpeg').slice(0, 64));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dekKey, arrayBuffer);
-      const cipherBytes = new Uint8Array(cipherBuf);
-      const out = new Uint8Array(4 + 1 + mimeBytes.length + 12 + cipherBytes.length);
-      out.set(VAULT_MAGIC, 0);
-      out[4] = mimeBytes.length;
-      out.set(mimeBytes, 5);
-      out.set(iv, 5 + mimeBytes.length);
-      out.set(cipherBytes, 5 + mimeBytes.length + 12);
-      return out;
-    }
 
     async function decryptBinaryBuffer(arrayBuffer, dekKey = vaultDekKey) {
       if (!dekKey) throw new Error('VAULT_LOCKED');
@@ -4191,7 +4128,8 @@
         });
         sel.innerHTML = html;
       } else {
-        portfolioItems.forEach(item => {
+        portfolioItems.forEach(rawItem => {
+          const item = getEffectiveWorkItem(rawItem);
           const list = (item.tags && item.tags[currentLang]) || [];
           list.forEach(tag => {
             const clean = String(tag || '').trim();
