@@ -350,6 +350,51 @@
   },
   "items": [
     {
+      "id": "w_1796472637777",
+      "folder": "wt-scene",
+      "type": "image",
+      "year": "2026",
+      "month": "",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796472528661_0___1.jpg",
+      "coverPosition": "50% 50%",
+      "coverZoom": 1,
+      "watermark": true,
+      "watermarkColor": "white",
+      "watermarkText": "© Coco Chen",
+      "imageUrl": "./uploads/1796472528661_0___1.jpg",
+      "images": [
+        "./uploads/1796472528661_0___1.jpg",
+        "./uploads/1796472531123_1___2.jpg",
+        "./uploads/1796472533211_2___3.jpg",
+        "./uploads/1796472535125_3___4.jpg",
+        "./uploads/1796472537105_4___5.jpg"
+      ],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "不同难度下1-5关的站台设计",
+        "en": "Platform Designs of Level 1-5 in different difficulties"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "场景",
+          "游戏"
+        ],
+        "en": [
+          "Layout",
+          "Game"
+        ]
+      }
+    },
+    {
       "id": "w_1796374034795",
       "folder": "folder_1796364509216",
       "type": "video",
