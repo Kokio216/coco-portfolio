@@ -777,11 +777,11 @@
             </div>
             <div class="field" id="video-url-field" style="display:none;">
               <label>主视频链接（默认线路，如 Bilibili 链接或直链 MP4）</label>
-              <input id="w-video" type="text" placeholder="https://www.bilibili.com/video/BV..." />
+              <input id="w-video" type="text" placeholder="https://www.bilibili.com/video/BV..." onchange="autoDetectVideoDuration(false)" />
             </div>
             <div class="field" id="video-backup-field" style="display:none;">
               <label>备用视频链接（可选，如 YouTube / Vimeo 海外线路；不填则默认统一用主链接）</label>
-              <input id="w-video-backup" type="text" placeholder="https://youtu.be/... 或 https://vimeo.com/..." />
+              <input id="w-video-backup" type="text" placeholder="https://youtu.be/... 或 https://vimeo.com/..." onchange="autoDetectVideoDuration(false)" />
             </div>
             <div class="field" id="game-url-field" style="display:none;">
               <label>小游戏试玩链接（例如 ./games/empty-space/index.html 或 itch.io 链接）</label>
@@ -841,8 +841,11 @@
 
           <div class="grid-3">
             <div class="field" id="duration-field" style="display:none;">
-              <label>视频时长（例如 01:15）</label>
-              <input id="w-duration" type="text" placeholder="01:00" />
+              <label>视频时长（可选，直链/Vimeo 自动读取；留空则仅显示「视频」）</label>
+              <div class="upload-inline">
+                <input id="w-duration" type="text" placeholder="留空或自动读取，如 01:15" />
+                <button type="button" class="btn btn-mini" style="white-space:nowrap;" onclick="autoDetectVideoDuration(true)">自动读取</button>
+              </div>
             </div>
             <div class="field">
               <label>标签（中文，用英文逗号分隔，或点下方已有标签）</label>
@@ -1988,7 +1991,12 @@
             img.src = blobUrl;
             img.removeAttribute('data-enc-src');
           }
-        }).catch(() => {});
+        }).catch(() => {
+          const parent = img.parentElement;
+          if (parent && parent.classList.contains('thumb-mini')) {
+            parent.textContent = '🔒';
+          }
+        });
       });
     }
 
@@ -1999,7 +2007,9 @@
       const mimeType = res.headers.get('content-type') || 'image/jpeg';
       const buf = await res.arrayBuffer();
       const encBytes = await encryptBinaryBuffer(buf, mimeType, vaultDekKey);
-      return await uploadRawBytesToGitHub(encBytes, 'private.enc');
+      const uploadedRel = await uploadRawBytesToGitHub(encBytes, 'private.enc');
+      decryptedBlobUrlCache.set(uploadedRel, URL.createObjectURL(new Blob([buf], { type: mimeType })));
+      return uploadedRel;
     }
 
     async function convertEncryptedUrlToPublic(url) {
@@ -2092,11 +2102,13 @@
         const shouldEncrypt = (targetInputId === 'w-cover') && Boolean(document.getElementById('w-private')?.checked);
         let uploadBase64 = prepared.base64Data;
         let finalSafeBase = prepared.finalName;
+        let localPlainBlobUrl = '';
         if (shouldEncrypt) {
           const ready = await ensureAdminVaultReady();
           if (!ready) return;
           const rawBytes = base64ToBytes(prepared.base64Data);
           const mimeType = prepared.compressed ? 'image/jpeg' : (file.type || 'image/jpeg');
+          localPlainBlobUrl = URL.createObjectURL(new Blob([rawBytes], { type: mimeType }));
           const encBytes = await encryptBinaryBuffer(rawBytes.buffer, mimeType, vaultDekKey);
           uploadBase64 = bytesToBase64(encBytes);
           finalSafeBase = 'enc_cover.enc';
@@ -2119,6 +2131,7 @@
         });
         if (!res.ok) throw new Error('上传失败，请检查密钥权限或文件大小');
         const relativePath = `./${path}`;
+        if (localPlainBlobUrl) decryptedBlobUrlCache.set(relativePath, localPlainBlobUrl);
         document.getElementById(targetInputId).value = relativePath;
         if (isResume && siteData) {
           if (isResume === 'en') siteData.resumePdfUrlEn = relativePath;
@@ -2182,6 +2195,82 @@
 
     let formGalleryImages = [];
 
+    function formatDurationSeconds(sec) {
+      const total = Math.round(Number(sec));
+      if (!Number.isFinite(total) || total <= 0) return '';
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function probeDirectVideoDuration(url) {
+      return new Promise((resolve) => {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { v.removeAttribute('src'); v.load(); } catch (e) {}
+          resolve(val);
+        };
+        const timer = setTimeout(() => done(null), 7000);
+        v.onloadedmetadata = () => done(Number.isFinite(v.duration) && v.duration > 0 ? v.duration : null);
+        v.onerror = () => done(null);
+        v.src = resolvePreviewUrl(url);
+      });
+    }
+
+    async function tryReadDurationFromUrl(url) {
+      const u = String(url || '').trim();
+      if (!u) return null;
+      // 1. Vimeo oEmbed（官方允许跨域并直接返回秒数）
+      if (/vimeo\.com/i.test(u)) {
+        try {
+          const res = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(u)}`);
+          if (res.ok) {
+            const j = await res.json();
+            if (j && Number(j.duration) > 0) return formatDurationSeconds(j.duration);
+          }
+        } catch (e) {}
+      }
+      // 2. 直链视频文件（MP4 / WebM / MOV / OGG 或站内相对路径）
+      if (/\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(u) || u.startsWith('./') || u.startsWith('/')) {
+        const sec = await probeDirectVideoDuration(u);
+        if (sec) return formatDurationSeconds(sec);
+      }
+      return null;
+    }
+
+    async function autoDetectVideoDuration(manual = false) {
+      const durInput = document.getElementById('w-duration');
+      if (!durInput) return;
+      if (!manual && durInput.value.trim()) return;
+      const urls = [
+        (document.getElementById('w-video')?.value || '').trim(),
+        (document.getElementById('w-video-backup')?.value || '').trim()
+      ].filter(Boolean);
+      if (urls.length === 0) {
+        if (manual) showStatus('请先填入视频链接');
+        return;
+      }
+      if (manual) showStatus('正在尝试自动读取视频时长...', 6000);
+      for (const u of urls) {
+        const found = await tryReadDurationFromUrl(u);
+        if (found) {
+          durInput.value = found;
+          showStatus(`已自动读取视频时长：${found}`, 3500);
+          return;
+        }
+      }
+      if (manual) {
+        showStatus('B站 / YouTube 限制浏览器跨域读取时长，可直接留空（前台仅显示「视频」）或手动填写。', 5500);
+      }
+    }
+
     function toggleMediaInputs() {
       const val = document.getElementById('w-type').value;
       const isVideo = val === 'video';
@@ -2209,9 +2298,23 @@
         const file = files[i];
         try {
           const prepared = await prepareFileForUpload(file);
-          const safeName = `${Date.now()}_${i}_${prepared.finalName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const isPrivMode = Boolean(document.getElementById('w-private')?.checked);
+          let upB64 = prepared.base64Data;
+          let baseFileName = prepared.finalName;
+          let localMultiBlobUrl = '';
+          if (isPrivMode) {
+            const ready = await ensureAdminVaultReady();
+            if (!ready) break;
+            const rawBytes = base64ToBytes(prepared.base64Data);
+            const mimeType = prepared.compressed ? 'image/jpeg' : (file.type || 'image/jpeg');
+            localMultiBlobUrl = URL.createObjectURL(new Blob([rawBytes], { type: mimeType }));
+            const encBytes = await encryptBinaryBuffer(rawBytes.buffer, mimeType, vaultDekKey);
+            upB64 = bytesToBase64(encBytes);
+            baseFileName = `enc_${i}.enc`;
+          }
+          const safeName = `${Date.now()}_${i}_${baseFileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
           const path = `uploads/${safeName}`;
-          showStatus(`正在上传第 ${i + 1} / ${files.length} 张：${prepared.finalName} ...`, 20000);
+          showStatus(isPrivMode ? `正在加密并上传第 ${i + 1} / ${files.length} 张 ...` : `正在上传第 ${i + 1} / ${files.length} 张：${prepared.finalName} ...`, 20000);
           const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
             method: 'PUT',
             headers: {
@@ -2221,11 +2324,12 @@
             },
             body: JSON.stringify({
               message: `Upload gallery image ${safeName}`,
-              content: prepared.base64Data
+              content: upB64
             })
           });
           if (!res.ok) throw new Error(`上传 ${file.name} 失败`);
           const rel = `./${path}`;
+          if (localMultiBlobUrl) decryptedBlobUrlCache.set(rel, localMultiBlobUrl);
           formGalleryImages.push(rel);
           if (!document.getElementById('w-cover').value.trim()) {
             document.getElementById('w-cover').value = rel;
@@ -3410,7 +3514,7 @@
           }
 
           const secretData = {
-            duration: type === 'video' ? (document.getElementById('w-duration').value.trim() || '00:30') : undefined,
+            duration: type === 'video' ? document.getElementById('w-duration').value.trim() : undefined,
             coverUrl: effectiveCover,
             coverPosition: `${document.getElementById('w-cover-x').value}% ${document.getElementById('w-cover-y').value}%`,
             coverZoom: Number((Number(document.getElementById('w-cover-zoom').value) / 100).toFixed(2)),
@@ -3492,7 +3596,7 @@
             id: editId || ('w_' + Date.now()),
             folder: document.getElementById('w-folder').value,
             type,
-            duration: type === 'video' ? (document.getElementById('w-duration').value.trim() || '00:30') : undefined,
+            duration: type === 'video' ? document.getElementById('w-duration').value.trim() : undefined,
             year: document.getElementById('w-year').value.trim() || '2026',
             month: monthVal || '',
             color: '#2bc0a9',
