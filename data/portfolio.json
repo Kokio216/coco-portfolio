@@ -2189,11 +2189,16 @@
     "version": 1,
     "kdf": "PBKDF2-SHA256",
     "iterations": 120000,
-    "salt": "puwf0s01Xi3zqyxO4rHTGA==",
-    "iv": "1kdFXdemQBIFQwb1",
-    "wrappedKey": "+M7ygttCdXy2mW0x5cNRlgKvvhTqdFPwRwpljSriqPPZ7auCWWeu6ghizcQdEgFE",
-    "verifyIv": "Ek/Ndos5yPKhbYwo",
-    "verifyCipher": "se1/aPKqi/HO79zk/CN6X/zit6lfvbQBLQpHETA17OA="
+    "salt": "B4BXtl7pJ72Q+TRgsWSwuw==",
+    "iv": "BFW1RFZ3PjjM1jJf",
+    "wrappedKey": "VykPt3LWfyjvxzc5MFj/db9dCWu69P6FdZ9EMuujqEpV22kGTbYhT76CU+hk4I7q",
+    "verifyIv": "JXcn6hr2m6aEvwaL",
+    "verifyCipher": "LZNXSTskOd8X9qumf9sQ1gWYCIGhdYNpa0xOhgIeONs=",
+    "adminSalt": "IFA9O9Z7thWbLlyIN7wDNg==",
+    "adminIv": "fh0cK3jsWgtlTlix",
+    "adminWrappedKey": "6w5q3mwO9cPledU3xZQ1YtUx/lhJ6fqRnEpao2jgqR32jUCEBmxNvKWoraFLwC3d",
+    "adminPassIv": "OCMJWjJy0y7edT+w",
+    "adminPassCipher": "AebJMJqcMYoqN8nbiLIMZI46liW7RY2Kp7oigBM="
   },
   "showreels": [
     {
