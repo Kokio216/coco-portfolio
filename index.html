@@ -4289,17 +4289,25 @@
       return results;
     }
 
+    function getNonEmptySubfolderCount(folderId) {
+      const folder = folderSystem[folderId];
+      if (!folder || !Array.isArray(folder.children)) return 0;
+      return folder.children.filter(cid => folderSystem[cid] && getItemsInFolderTree(cid).length > 0).length;
+    }
+
     function updateHomeMetricCounts() {
       const pairs = [
-        ['metric-anim-collab', 'anim-collab'],
-        ['metric-anim-personal', 'anim-personal'],
-        ['metric-game', 'game']
+        ['metric-anim-collab', 'anim-collab', 'subfolders'],
+        ['metric-anim-personal', 'anim-personal', 'works'],
+        ['metric-game', 'game', 'subfolders']
       ];
       let visibleCount = 0;
-      pairs.forEach(([elId, folderId]) => {
+      pairs.forEach(([elId, folderId, mode]) => {
         const numEl = document.getElementById(elId);
         if (!numEl) return;
-        const cnt = getItemsInFolderTree(folderId).length;
+        const cnt = mode === 'subfolders'
+          ? getNonEmptySubfolderCount(folderId)
+          : getItemsInFolderTree(folderId).length;
         numEl.textContent = cnt;
         const chip = numEl.closest('.exp-metric-chip');
         if (chip) chip.style.display = cnt > 0 ? '' : 'none';
