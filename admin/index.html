@@ -1263,6 +1263,58 @@
       };
     }
 
+    async function attachAdminTokenEnvelope(vaultObj, plainPass, token) {
+      if (!vaultObj || !vaultDekKey || !token) return vaultObj;
+      const rawDekBuf = await crypto.subtle.exportKey('raw', vaultDekKey);
+      const adminSalt = crypto.getRandomValues(new Uint8Array(16));
+      const adminIv = crypto.getRandomValues(new Uint8Array(12));
+      const adminKek = await deriveKekFromPassword(token, adminSalt, 100000);
+      const adminWrappedBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: adminIv }, adminKek, rawDekBuf);
+
+      let adminPassIv = vaultObj.adminPassIv || '';
+      let adminPassCipher = vaultObj.adminPassCipher || '';
+      if (plainPass) {
+        const pIv = crypto.getRandomValues(new Uint8Array(12));
+        const pBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: pIv }, adminKek, new TextEncoder().encode(plainPass));
+        adminPassIv = bytesToBase64(pIv);
+        adminPassCipher = bytesToBase64(new Uint8Array(pBuf));
+      }
+      return {
+        ...vaultObj,
+        adminSalt: bytesToBase64(adminSalt),
+        adminIv: bytesToBase64(adminIv),
+        adminWrappedKey: bytesToBase64(new Uint8Array(adminWrappedBuf)),
+        adminPassIv,
+        adminPassCipher
+      };
+    }
+
+    async function unlockVaultWithAdminToken(vaultObj, token) {
+      if (!vaultObj || !vaultObj.adminWrappedKey || !vaultObj.adminSalt || !vaultObj.adminIv || !token) {
+        return null;
+      }
+      const adminKek = await deriveKekFromPassword(token, base64ToBytes(vaultObj.adminSalt), 100000);
+      const rawDekBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: base64ToBytes(vaultObj.adminIv) },
+        adminKek,
+        base64ToBytes(vaultObj.adminWrappedKey)
+      );
+      const dekKey = await crypto.subtle.importKey('raw', rawDekBuf, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+      vaultDekKey = dekKey;
+      let recoveredPass = '';
+      if (vaultObj.adminPassCipher && vaultObj.adminPassIv) {
+        try {
+          const pBuf = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: base64ToBytes(vaultObj.adminPassIv) },
+            adminKek,
+            base64ToBytes(vaultObj.adminPassCipher)
+          );
+          recoveredPass = new TextDecoder().decode(pBuf);
+        } catch (e) {}
+      }
+      return { dekKey, recoveredPass };
+    }
+
     async function encryptJsonPayload(obj, dekKey = vaultDekKey) {
       if (!dekKey) throw new Error('VAULT_LOCKED');
       const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -1448,10 +1500,27 @@
         document.getElementById('manager-area').style.display = 'block';
         collapseAuthCard(true);
         try {
-          const savedAdminPass = getStoredAdminVaultPass();
-          if (savedAdminPass && siteData?.privateVault?.wrappedKey) {
-            await unlockVaultWithPassword(siteData.privateVault, savedAdminPass);
-            await refreshAdminDecryptedCache();
+          if (siteData?.privateVault?.wrappedKey) {
+            let unlockedOk = false;
+            if (siteData.privateVault.adminWrappedKey && token) {
+              try {
+                const resAdm = await unlockVaultWithAdminToken(siteData.privateVault, token);
+                if (resAdm && resAdm.dekKey) {
+                  unlockedOk = true;
+                  if (resAdm.recoveredPass) setStoredAdminVaultPass(resAdm.recoveredPass);
+                }
+              } catch (e) {}
+            }
+            if (!unlockedOk) {
+              const savedAdminPass = getStoredAdminVaultPass();
+              if (savedAdminPass) {
+                await unlockVaultWithPassword(siteData.privateVault, savedAdminPass);
+                unlockedOk = true;
+              }
+            }
+            if (unlockedOk) {
+              await refreshAdminDecryptedCache();
+            }
           }
         } catch (e) {}
         renderAll();
@@ -1654,7 +1723,7 @@
             </div>
           </div>
           <div class="field" style="max-width:520px;margin-bottom:0;">
-            <label>直接修改统一密钥（秒级生效，无需重传任何加密图片）</label>
+            <label>修改统一总密钥（改完后自动对所有已有及新增的私密作品生效，无需重传图片）</label>
             <div class="upload-inline">
               <input id="vault-rotate-pass-1" type="text" placeholder="输入新密钥（至少 4 位）" onkeydown="if(event.key==='Enter'){adminRotateVaultPassword();}" />
               <button type="button" class="btn btn-primary" onclick="adminRotateVaultPassword()">更换密钥</button>
@@ -1662,23 +1731,23 @@
           </div>
         `;
       } else {
-        badge.textContent = '已启用（新设备需同步）';
-        badge.style.color = 'var(--accent)';
+        badge.textContent = '● 需同步一次原密钥';
+        badge.style.color = '#f59e0b';
         body.innerHTML = `
-          <div class="field" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border);max-width:520px;">
-            <label>检测到换了新设备或清过浏览器缓存：填入原密钥即可同步并自动记住（以后不再询问）</label>
+          <div class="field" style="margin-bottom:10px;max-width:540px;">
+            <label>只需输入一次当前密钥（同步后会自动绑定你的 GitHub 令牌，以后任何设备直接打开后台即可秒改全部作品的总密钥，永不再问）</label>
             <div class="upload-inline">
-              <input id="vault-unlock-pass" type="text" placeholder="输入原密钥以同步已有私密作品..." onkeydown="if(event.key==='Enter'){adminUnlockVault();}" />
-              <button type="button" class="btn btn-primary" onclick="adminUnlockVault()">同步原密钥</button>
+              <input id="vault-unlock-pass" type="text" placeholder="输入当前密钥..." onkeydown="if(event.key==='Enter'){adminUnlockVault();}" />
+              <button type="button" class="btn btn-primary" onclick="adminUnlockVault()">同步并永久记住</button>
             </div>
           </div>
-          <div class="field" style="max-width:520px;margin-bottom:0;">
-            <label>或直接设置全新密钥（忘记原密钥时使用；仅影响新加密的作品，旧加密作品需重新上传）</label>
-            <div class="upload-inline">
-              <input id="vault-new-pass-1" type="text" placeholder="输入全新密钥（至少 4 位）" onkeydown="if(event.key==='Enter'){adminResetVaultPassword();}" />
-              <button type="button" class="btn" onclick="adminResetVaultPassword()">重置为新密钥</button>
+          <details style="margin-top:8px;font-size:0.8rem;color:var(--muted);">
+            <summary style="cursor:pointer;">实在忘了原密钥？点此强制重建新密钥</summary>
+            <div class="upload-inline" style="max-width:520px;margin-top:8px;">
+              <input id="vault-new-pass-1" type="text" placeholder="输入全新密钥（至少 4 位）" />
+              <button type="button" class="btn btn-danger" onclick="adminResetVaultPassword()">强制重建</button>
             </div>
-          </div>
+          </details>
         `;
       }
     }
@@ -1729,12 +1798,14 @@
     async function adminSetupVaultPassword() {
       const p1 = (document.getElementById('vault-new-pass-1')?.value || '').trim();
       if (!p1 || p1.length < 4) { showStatus('请设置至少 4 位访问密钥'); return; }
+      const { token } = getAuth();
       siteData.privateVault = await createVaultWithPassword(p1);
+      if (token) siteData.privateVault = await attachAdminTokenEnvelope(siteData.privateVault, p1, token);
       setStoredAdminVaultPass(p1);
       renderAdminVaultPanel();
       renderWorksListOnly();
       syncDirtyState();
-      showStatus('私密密钥已启用！记得点右上角「保存到线上网站」。', 5000);
+      showStatus('私密总密钥已启用！记得点右上角「保存到线上网站」。', 5000);
     }
 
     async function adminResetVaultPassword() {
@@ -1744,12 +1815,14 @@
       if (privCount > 0 && !confirm(`当前已有 ${privCount} 件旧加密作品，直接重置新密钥后旧加密作品将无法用新密钥解开。确定要重置吗？`)) {
         return;
       }
+      const { token } = getAuth();
       siteData.privateVault = await createVaultWithPassword(p1);
+      if (token) siteData.privateVault = await attachAdminTokenEnvelope(siteData.privateVault, p1, token);
       setStoredAdminVaultPass(p1);
       renderAdminVaultPanel();
       renderWorksListOnly();
       syncDirtyState();
-      showStatus('已重置为新密钥！记得点右上角「保存到线上网站」。', 5000);
+      showStatus('已重建为新密钥！记得点右上角「保存到线上网站」。', 5000);
     }
 
     async function adminUnlockVault(promptFallback = false) {
@@ -1764,11 +1837,16 @@
       if (!pass) return false;
       try {
         await unlockVaultWithPassword(siteData.privateVault, pass);
+        const { token } = getAuth();
+        if (token && !siteData.privateVault.adminWrappedKey) {
+          siteData.privateVault = await attachAdminTokenEnvelope(siteData.privateVault, pass, token);
+          syncDirtyState();
+        }
         setStoredAdminVaultPass(pass);
         await refreshAdminDecryptedCache();
         renderAdminVaultPanel();
         renderWorksListOnly();
-        showStatus('后台私密库已解锁！');
+        showStatus('同步成功！现在可以直接修改总密钥（点右上角保存后以后自动免输入）。', 5000);
         return true;
       } catch (e) {
         showStatus('密钥不正确，请重试', 4000);
@@ -1780,11 +1858,13 @@
       if (!vaultDekKey || !siteData?.privateVault) { showStatus('请先同步原密钥'); return; }
       const p1 = (document.getElementById('vault-rotate-pass-1')?.value || '').trim();
       if (!p1 || p1.length < 4) { showStatus('新密钥至少 4 位'); return; }
+      const { token } = getAuth();
       siteData.privateVault = await rewrapVaultPassword(siteData.privateVault, p1);
+      if (token) siteData.privateVault = await attachAdminTokenEnvelope(siteData.privateVault, p1, token);
       setStoredAdminVaultPass(p1);
       renderAdminVaultPanel();
       syncDirtyState();
-      showStatus('统一密钥已更新！点右上角「保存到线上网站」即对前台生效。', 5000);
+      showStatus('总密钥已更新并同步至全部私密作品！点右上角「保存到线上网站」生效。', 5000);
     }
 
     const adminDecryptedWorkMap = new Map();
