@@ -1919,24 +1919,69 @@
       }
     }
 
+    const localUploadedBytesCache = new Map();
+    let activeUploadCount = 0;
+
+    function setUploadBusy(delta) {
+      activeUploadCount = Math.max(0, activeUploadCount + delta);
+      const btn = document.getElementById('btn-submit-work');
+      if (!btn) return;
+      if (activeUploadCount > 0) {
+        if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '图片上传中，请稍候...';
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.origText) {
+          btn.textContent = btn.dataset.origText;
+          delete btn.dataset.origText;
+        }
+      }
+    }
+
+    async function githubPutWithRetry(url, token, bodyObj, maxRetries = 3) {
+      let lastStatus = 0;
+      let lastMsg = '';
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(bodyObj)
+          });
+          if (res.ok) return res;
+          lastStatus = res.status;
+          try { const j = await res.json(); lastMsg = j.message || ''; } catch (e) {}
+          if ([409, 429, 500, 502, 503, 504].includes(res.status) && attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 650 * attempt));
+            continue;
+          }
+          throw new Error(`HTTP ${res.status}${lastMsg ? ' - ' + lastMsg : ''}`);
+        } catch (err) {
+          if (attempt < maxRetries && !String(err.message || '').startsWith('HTTP 40')) {
+            await new Promise(r => setTimeout(r, 650 * attempt));
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw new Error(`HTTP ${lastStatus}${lastMsg ? ' - ' + lastMsg : ''}`);
+    }
+
     async function uploadRawBytesToGitHub(uint8Bytes, filename) {
       const { owner, repo, token } = getAuth();
       if (!owner || !repo || !token) throw new Error('请先连接 GitHub 仓库');
       const safeName = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
       const path = `uploads/${safeName}`;
-      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: `Upload ${safeName}`,
-          content: bytesToBase64(uint8Bytes)
-        })
-      });
-      if (!res.ok) throw new Error(`上传 ${filename} 失败（HTTP ${res.status}）`);
+      await githubPutWithRetry(
+        `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+        token,
+        { message: `Upload ${safeName}`, content: bytesToBase64(uint8Bytes) }
+      );
       return `./${path}`;
     }
 
@@ -1968,6 +2013,7 @@
 
     async function resolveAdminMediaUrlAsync(url) {
       if (!url) return '';
+      if (decryptedBlobUrlCache.has(url)) return decryptedBlobUrlCache.get(url);
       const resolved = resolvePreviewUrl(url);
       if (!isEncryptedAssetUrl(url)) return resolved;
       if (!vaultDekKey) return '';
@@ -2002,10 +2048,18 @@
 
     async function convertPublicUrlToEncrypted(url) {
       if (!url || isEncryptedAssetUrl(url) || !url.startsWith('./uploads/')) return url;
-      const res = await fetch(resolvePreviewUrl(url), { cache: 'no-store' });
-      if (!res.ok) return url;
-      const mimeType = res.headers.get('content-type') || 'image/jpeg';
-      const buf = await res.arrayBuffer();
+      let buf = null;
+      let mimeType = 'image/jpeg';
+      if (localUploadedBytesCache.has(url)) {
+        const cached = localUploadedBytesCache.get(url);
+        buf = cached.buffer;
+        mimeType = cached.mimeType;
+      } else {
+        const res = await fetch(resolvePreviewUrl(url), { cache: 'no-store' });
+        if (!res.ok) return url;
+        mimeType = res.headers.get('content-type') || 'image/jpeg';
+        buf = await res.arrayBuffer();
+      }
       const encBytes = await encryptBinaryBuffer(buf, mimeType, vaultDekKey);
       const uploadedRel = await uploadRawBytesToGitHub(encBytes, 'private.enc');
       decryptedBlobUrlCache.set(uploadedRel, URL.createObjectURL(new Blob([buf], { type: mimeType })));
@@ -2097,41 +2151,37 @@
         return;
       }
 
+      setUploadBusy(1);
       try {
         const prepared = await prepareFileForUpload(file);
         const shouldEncrypt = (targetInputId === 'w-cover') && Boolean(document.getElementById('w-private')?.checked);
         let uploadBase64 = prepared.base64Data;
         let finalSafeBase = prepared.finalName;
-        let localPlainBlobUrl = '';
+        const rawBytes = base64ToBytes(prepared.base64Data);
+        const mimeType = prepared.compressed ? 'image/jpeg' : (file.type || 'image/jpeg');
+        const isImg = mimeType.startsWith('image/');
+        const localPlainBlobUrl = isImg ? URL.createObjectURL(new Blob([rawBytes], { type: mimeType })) : '';
         if (shouldEncrypt) {
           const ready = await ensureAdminVaultReady();
           if (!ready) return;
-          const rawBytes = base64ToBytes(prepared.base64Data);
-          const mimeType = prepared.compressed ? 'image/jpeg' : (file.type || 'image/jpeg');
-          localPlainBlobUrl = URL.createObjectURL(new Blob([rawBytes], { type: mimeType }));
           const encBytes = await encryptBinaryBuffer(rawBytes.buffer, mimeType, vaultDekKey);
           uploadBase64 = bytesToBase64(encBytes);
           finalSafeBase = 'enc_cover.enc';
         }
-        const safeName = `${Date.now()}_${finalSafeBase.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const safeName = `${Date.now()}_${Math.random().toString(36).slice(2, 5)}_${finalSafeBase.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const path = `uploads/${safeName}`;
         showStatus(shouldEncrypt ? `正在加密并上传封面 ...` : `正在上传 ${prepared.finalName} ...`, 15000);
 
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: `Upload ${safeName}`,
-            content: uploadBase64
-          })
-        });
-        if (!res.ok) throw new Error('上传失败，请检查密钥权限或文件大小');
+        await githubPutWithRetry(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+          token,
+          { message: `Upload ${safeName}`, content: uploadBase64 }
+        );
         const relativePath = `./${path}`;
-        if (localPlainBlobUrl) decryptedBlobUrlCache.set(relativePath, localPlainBlobUrl);
+        if (localPlainBlobUrl) {
+          decryptedBlobUrlCache.set(relativePath, localPlainBlobUrl);
+          localUploadedBytesCache.set(relativePath, { buffer: rawBytes.buffer, mimeType });
+        }
         document.getElementById(targetInputId).value = relativePath;
         if (isResume && siteData) {
           if (isResume === 'en') siteData.resumePdfUrlEn = relativePath;
@@ -2150,6 +2200,7 @@
       } catch (err) {
         showStatus('上传出错：' + err.message, 6000);
       } finally {
+        setUploadBusy(-1);
         inputEl.value = '';
       }
     }
@@ -3811,7 +3862,7 @@
         if (isEncryptedAssetUrl(rawUrl)) {
           resolveAdminMediaUrlAsync(rawUrl).then(b => { if (b) img.src = b; }).catch(() => {});
         } else {
-          const src = resolvePreviewUrl(rawUrl);
+          const src = decryptedBlobUrlCache.get(rawUrl) || resolvePreviewUrl(rawUrl);
           if (img.getAttribute('src') !== src) img.src = src;
         }
         img.style.objectPosition = `${x}% ${y}%`;
@@ -3872,7 +3923,7 @@
         if (isEncryptedAssetUrl(rawUrl)) {
           resolveAdminMediaUrlAsync(rawUrl).then(b => { if (b) img.src = b; }).catch(() => {});
         } else {
-          const src = resolvePreviewUrl(rawUrl);
+          const src = decryptedBlobUrlCache.get(rawUrl) || resolvePreviewUrl(rawUrl);
           if (img.getAttribute('src') !== src) img.src = src;
         }
         img.style.display = 'block';
