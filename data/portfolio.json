@@ -38,8 +38,8 @@
         "en": "Animation Works"
       },
       "desc": {
-        "zh": "涵盖个人动画项目、参与的动画项目、动画练习及 Live2d和Spine",
-        "en": "Personal shorts, commercial collaborations, animation studies, and Live2D/Spine rigging"
+        "zh": "",
+        "en": ""
       },
       "children": [
         "anim-personal",
@@ -58,8 +58,8 @@
         "en": "Personal Animation Projects"
       },
       "desc": {
-        "zh": "独立负责剧本分镜、原画设定与后期合成的个人原创动画短片",
-        "en": "Original animated shorts independently directed, animated, and composited"
+        "zh": "",
+        "en": ""
       },
       "children": []
     },
@@ -72,8 +72,8 @@
         "en": "Collaborative Animation Projects"
       },
       "desc": {
-        "zh": "参与商业宣传片、番剧或团队合作项目的一原、二原与动检片段",
-        "en": "Key animation and in-between cuts contributed to commercial PVs and team productions"
+        "zh": "",
+        "en": ""
       },
       "children": [
         "folder_1796364509216",
@@ -89,8 +89,8 @@
         "en": "Animation Studies"
       },
       "desc": {
-        "zh": "日常角色演技、打斗作画、流体特效与物理运动规律练习",
-        "en": "Character acting, action choreography, fluid FX, and motion studies"
+        "zh": "角色演绎、特效与运动规律练习",
+        "en": "Character acting, FX, and motion studies"
       },
       "children": []
     },
@@ -103,8 +103,8 @@
         "en": "Live2D & Spine"
       },
       "desc": {
-        "zh": "角色立绘高精度模型绑定、九轴转身、面部捕捉与 Spine 战斗待机演出",
-        "en": "High-precision character rigging, multi-angle head turns, and skeletal combat animations"
+        "zh": "",
+        "en": ""
       },
       "children": []
     },
@@ -117,8 +117,8 @@
         "en": "Game Projects"
       },
       "desc": {
-        "zh": "原创及参与开发的游戏美术设定与动态资产档案",
-        "en": "Game art development, concept sheets, and interactive visual assets"
+        "zh": "原创及参与开发的游戏美术设定与资产档案",
+        "en": "Game art development, concept sheets, and assets"
       },
       "children": [
         "game-wishing-tower",
@@ -165,8 +165,8 @@
         "en": "Animatics"
       },
       "desc": {
-        "zh": "动态分镜作品，非完成动画",
-        "en": "Animatics, not polished animation"
+        "zh": "",
+        "en": ""
       },
       "children": []
     },
@@ -193,8 +193,8 @@
         "en": "Original Personal Works"
       },
       "desc": {
-        "zh": "原创",
-        "en": "original"
+        "zh": "",
+        "en": ""
       },
       "children": [
         "folder_1795686300540",
