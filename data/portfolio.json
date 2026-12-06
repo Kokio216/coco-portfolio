@@ -319,6 +319,48 @@
   },
   "items": [
     {
+      "id": "w_1796538968342",
+      "folder": "anim-practice",
+      "type": "video",
+      "duration": "00:36",
+      "year": "2026",
+      "month": "12",
+      "color": "#2bc0a9",
+      "coverUrl": "./uploads/1796538957834_mlv_bodymech.png",
+      "coverPosition": "50% 50%",
+      "coverZoom": 1,
+      "watermark": false,
+      "watermarkColor": "white",
+      "watermarkText": "© Coco Chen",
+      "imageUrl": "",
+      "images": [],
+      "videoUrl": "【【oc动画剧场】我吹牛时be like:】 https://www.bilibili.com/video/BV1E9CKzkEF6/?share_source=copy_web&vd_source=81e8cd9734249f387776dd8eec11d383",
+      "backupVideoUrl": "https://youtu.be/tCSFZyMhwbw",
+      "gameUrl": "",
+      "bannerPosition": "50% 50%",
+      "bannerZoom": 1,
+      "title": {
+        "zh": "角色演绎和大幅度动作练习",
+        "en": "Character acting and body mechanics"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [
+          "动画",
+          "逐帧",
+          "OC"
+        ],
+        "en": [
+          "Animation",
+          "Frame-by-frame",
+          "OC"
+        ]
+      }
+    },
+    {
       "id": "w_1796528544190",
       "folder": "game-wishing-tower",
       "type": "image",
