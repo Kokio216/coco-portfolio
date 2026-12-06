@@ -137,39 +137,6 @@
         "zh": "核心游戏项目《许愿塔》—— 包含场景、角色及更多设定分类",
         "en": "Core indie game project \"Wishing Tower\" — Environments, Characters, and expandable lore"
       },
-      "children": [
-        "wt-scene",
-        "wt-char",
-        "folder_1796528712084",
-        "folder_1796528791294"
-      ]
-    },
-    "wt-scene": {
-      "id": "wt-scene",
-      "depth": 3,
-      "parent": "game-wishing-tower",
-      "name": {
-        "zh": "场景",
-        "en": "Environments"
-      },
-      "desc": {
-        "zh": "《许愿塔》各层级空间氛围图、建筑结构设计与横版关卡背景资产",
-        "en": "Level atmosphere illustrations, architectural layouts, and background assets"
-      },
-      "children": []
-    },
-    "wt-char": {
-      "id": "wt-char",
-      "depth": 3,
-      "parent": "game-wishing-tower",
-      "name": {
-        "zh": "角色",
-        "en": "Characters"
-      },
-      "desc": {
-        "zh": "《许愿塔》主角团、NPC 与首领立绘设定、三视图及表情差分",
-        "en": "Main cast, NPCs, and boss concept sheets, turnarounds, and expression sets"
-      },
       "children": []
     },
     "personal": {
@@ -348,34 +315,6 @@
         "en": "2026 Thesis film directed by Madeline Tsai"
       },
       "children": []
-    },
-    "folder_1796528712084": {
-      "id": "folder_1796528712084",
-      "depth": 3,
-      "parent": "game-wishing-tower",
-      "name": {
-        "zh": "UI",
-        "en": "UI"
-      },
-      "desc": {
-        "zh": "",
-        "en": ""
-      },
-      "children": []
-    },
-    "folder_1796528791294": {
-      "id": "folder_1796528791294",
-      "depth": 3,
-      "parent": "game-wishing-tower",
-      "name": {
-        "zh": "素材绘制",
-        "en": "Drawn Assets"
-      },
-      "desc": {
-        "zh": "",
-        "en": ""
-      },
-      "children": []
     }
   },
   "items": [
@@ -387,7 +326,7 @@
       "month": "",
       "color": "#2bc0a9",
       "isPrivate": true,
-      "blurredCoverUrl": "./uploads/1796528537923_uheh_blur_cover.jpg",
+      "blurredCoverUrl": "./uploads/1796528896511_0yr6_blur_cover.jpg",
       "coverUrl": "",
       "imageUrl": "",
       "images": [],
@@ -407,8 +346,8 @@
         "en": []
       },
       "encryptedPayload": {
-        "iv": "D/LlKxj9crooIcke",
-        "data": "vXaA/CRdzWbSOLCztTtWIUadc7NVngJMxkc37PRb2WjNhm+9Dygg7joS/CAEx/gxmQquJarGvgYQDAmbvuXXAa7QL+Z8Qd8DVR2poBBcXzVd4fFHQ+whXsE+cHKTl8H7cwH6d7Nffhci6jXfxj+UOmw5LBEc6VIMeQCbqBe0QQTsa4pxbQiyv6h5KQnpbkEQs0zPJXKAxK6jJ0rbiIWUUL3ekeEQ6uvuYN6dAqT2Jsxqo76UsREqv+GkeCd5BHgYs8X5BWkBQ6DPNHb2vWQV4EuoE2rb+Kfpigkl+5lmVNRiGlRHdt1W1MfkxjHe/4ZLuM6/J4HrjbkWJbvvHdmi2vKOvy5q23tjkdtEPR+0XHdwWv2/TUbk81nBAXEppoWutmF8wEiLitMFYjoW/ETqF31e0yRnXvKu4CdImrV6FaIkYEZ6dp2AtsPVbhu4QYNwLbIXF5aYVIHvIqvVhLUcVeTX4I9c6Nj/8IOQNdt3LOv/YmldjSyY+MWYMSEtokAhrf7DCG4FPaB+NGWNC2WQWIvekU5sHIyuTJzD/Npn3E2YJjL7/JZk7rgOlmPkbHAawWT0H4rMrZU2hZ9r+nNpYu5MFxkPX2uHIzQkHoaFV5kN6VnmOOYYK1qOxwoe+C/KOhTNvXCyFGko4Njp0iAone1nZ2GyzxJ0zvrYz2IiEnIwe+cwboxNVAma379y"
+        "iv": "UQZlSyxzNsuMW+i0",
+        "data": "Z6/m4THccQjrfDt53zRtu1duEWZZ4oqBW3JZbu4yf1Ka9cKuMAAWUZREMUqDwNsSbbwEivEf/f6DvIpbhv9o8K3OU5dlzZsU5QwYj1xWr9FxbSaT7mMPaW5fN9+zvJ+GoVP4qfqr2t9IhWZKZ6JsX1j1RUJHRTmrmI5Js3ucEGAH6upjQoLMNlZCpfqnMHGTuQej7atKSQJSddkWOsM9dXIW253XkvO4OC5envBE0F6cO/GTvj8cRj2vGn/OAbyESJd6cq4d1G+Dd8EBgGYOPCCK1giPtpUouL5Uk1JhuKqly6JpQm9lexbJCTVo3arc4QAdONAB+opW8D0dvfyU7tyYXTGPO57kUQY8STAAr3iunkOIO0rlDdp0NyVqLIIXzunRIlmf188N0GeLZPofwZmrCXZmBQwR9eobzrG+xW1s0wJ3QBq9yT2IxR9eo5sh3g+8ifWCLCie50oJjAiacLf7+lV2kGBV5z1hB169U/lhDERR/lx6Aj45MCbCd/7WatVjgVkZz63lUtceFYEtDnjccbFhXpLFHFiV+LkRD9aHwYfxC05hFYSOxVbFdirkDjrg/sKg6b0nIytA4l3m6jvwWxwTzQUYV/hRQ4KGrpT5DAL0CP13bloaDqUNLpeajS5uT06YXAzMN4eKXShoFD8u5zx+FHtVhKIvNTruy74WeM+GR5VeZ4hP0cA="
       }
     },
     {
@@ -701,13 +640,13 @@
     },
     {
       "id": "w_1796472637777",
-      "folder": "wt-scene",
+      "folder": "game-wishing-tower",
       "type": "image",
       "year": "2026",
       "month": "",
       "color": "#2bc0a9",
       "isPrivate": true,
-      "blurredCoverUrl": "./uploads/1796474638845_07ob_blur_cover.jpg",
+      "blurredCoverUrl": "./uploads/1796528879373_67zf_blur_cover.jpg",
       "coverUrl": "",
       "imageUrl": "",
       "images": [],
@@ -727,8 +666,8 @@
         "en": []
       },
       "encryptedPayload": {
-        "iv": "uGL4KEE4soZlTjrk",
-        "data": "bm9NgR4UQe+qAtsNlM6oapUsh+7y51N7L1+qJgJ65Ux2JiJfcKPsHvK0rC1bqSr5TVGk16nHxh56GceWpAaYa6HkiqA4MHt5HNJDnPda4KKHU1u/B06pZ6qZK6jR1r1BuVwhy4O3r1igEPDXwPc9yomAxAo1f+QeqMoY3Yx4GwsUd+JTpVflj/QH8a2wY4aSHWIRZY5sM2syIL3uxwXL3xk4reqIZc9aVcxcs52bRYIRI+n0sqrT0GmABXwGL1D/q6kXlQ4a64vVuJPmZMHBYE1oiCxbNcYMehrz/fB5uWkIwsO2wKm9OaAIl3BzLbcsePCprJzBm9OOjshAb0eqL+4ybdgwHfk2vXDYhiCKtYNMtLfFx8KsanjRBPhmcBRDJtmhgtduvqTEg+W1PjYYer9GfY+PmL9cD1t+EUr0p1D7XOeXiZJi/aPuSsTKcXxvGdR/HiHyyBDtx0l1ffzO2/ON1z0yCi93VRz5ZLhP7kFXbfwuwFd5PCisho8hNK2J4l20ejJRbuGcnpaEC8KEGCl/52QqyrBfV3XRZrJIBn9gWEmPYjUMNSHCTB8Iq1fNnkbCWeECv2VHWMsDfstUFtKmkgWinOugtxcC6QEMEi186xVeSQWZXPu37npLEbAs1U7BEh0Hey2gKuE5YDRGPWzROXG9yZTaRZ3j2qE7oIq6nGo1ig2a/7VQ7OX4rCGmySFNAgx56w6tNxMti8FHfOss/tD6DgPZPDzUeqaHnwxgD1u3kpqrSAN43CihVZOShKO3+DXBpJIdXa4rpwJeBRf9zLqiZa8IsAjjAyGlXnel446Sksf3ivBZhy6VN80x+s3xjdmBoy4EcvPTANpxwMC/dlE6QoES3Cu9E+o0ppjKHnQtuWVhXbrQfrw2xh7sfX8kItjYaTzgfBzLe8uv0YsOCTuP9SBMM0soN1MFGqAZ0H0tU71myGtizG7FsD4qQlKjwcSJd+BGbNuXvtRLUf6ADHwqPVEtxwT4InD3FK8aXw=="
+        "iv": "FKGiJ4BzTLO3kJ4m",
+        "data": "FxszMIYQaeo/gOzTnGb3JjvHnFZocYqQTAUKXuqKVp8DeeHh3pI0XgT/krDWLigIujlEbEdEak0LjyvBA9ai9F/q6O8yu8iuWV2saWepjK0rfTTJmI5NU7f9RVcd5PhfsVbguwSVArgnQFwNaQSZ0TsX/yF4lswKxdp7T7DJQDgKnr+ZgRLBP6PDkR2A1S6Y4TRp12SYpyQOWU6D2l7bMY2Rqgh98ok2xJMTtqfgSocLISH2bDDgJNEeCwVwwL1HwpWR7X1tTiTbPMqnJ2ZS8IAIrvqV6yO+cgVnDii+10Y6S7H/6coYjZluAfTxpaJ09c1AGTOeXWY4GcFxcg9GqGQxtWLp/dFRGNDIRkmxLN1WBe26hBhUlPzjTFbpk6eA3o1oTRBZeFp/EKDI8kR3EiUmjarydQNCu+sPILPj+xqv6HTZjXF2e5ko4CwcfJjoxPvhjo4Hjhf6RutKwU8OucPNACjWICfWtXPUeCpV++7IFFght6mmsxZ0qQWZY/BfystNpjFQDkYtjpYRmvVbQ+IeGJV8Dx2n14S3fUXybIf6AtOIPAQOhmAdPaN2elSH9FmKfXWSokOSFAhPOjzcrfzXpjgHckFNOxoDMMy0PA3Qdsv5w4D0E7pEdkLMvyXMV2aWzzWOzVmI+7FInV+Q8F8TqWD757Mhe+50+gVbaXWVLmsQpYbyG+DY1/ZCwl5WsU5XL+ZvMK5nKoFyAL9VLpwBq/A5LskkL35wQcQB9SGaw1LVLPa/6eJdKg5rfwR/VXe9z34NURgw/dDSE00J2rzTwzGWxFxxeHQVHwj5z4MipdChWgLDxsqdqokLV+HkvndKvX+RJNodOlIzfFKZkWu8EQJylDPmtLTUT/ZuCJjrYhprhShLKNndyoujvomoq0CvPXcDWtqD8kKXpYJUxnGWAz1ph85+byxVIIoaisLy07+Ea16Z+KdKXvfwGSlAsvUhAxBN85PrC3tV3nJBSdggiSDz5Ekyj89gHy7AlYR0Xl6JEJkN7H1fnNWBIglfUJBhCBvh2S3HqSFAKV8ACa0srQN10WbagKY8Udc="
       }
     },
     {
