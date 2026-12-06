@@ -1116,10 +1116,12 @@
       },
       "tags": {
         "zh": [
-          "场景"
+          "场景",
+          "OC"
         ],
         "en": [
-          "Layout"
+          "Layout",
+          "OC"
         ]
       }
     },
@@ -1633,11 +1635,13 @@
       "tags": {
         "zh": [
           "动画",
-          "逐帧"
+          "逐帧",
+          "OC"
         ],
         "en": [
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "OC"
         ]
       }
     },
@@ -1749,12 +1753,14 @@
         "zh": [
           "动画",
           "逐帧",
-          "精选作品"
+          "精选作品",
+          "OC"
         ],
         "en": [
           "Animation",
           "Frame-by-frame",
-          "Featured"
+          "Featured",
+          "OC"
         ]
       }
     },
@@ -1825,11 +1831,13 @@
       "tags": {
         "zh": [
           "动画",
-          "逐帧"
+          "逐帧",
+          "OC"
         ],
         "en": [
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "OC"
         ]
       }
     },
@@ -1865,11 +1873,13 @@
       "tags": {
         "zh": [
           "动画",
-          "逐帧"
+          "逐帧",
+          "OC"
         ],
         "en": [
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "OC"
         ]
       }
     },
@@ -1906,12 +1916,14 @@
         "zh": [
           "动态分镜",
           "动画",
-          "逐帧"
+          "逐帧",
+          "OC"
         ],
         "en": [
           "Animatic",
           "Animation",
-          "Frame-by-frame"
+          "Frame-by-frame",
+          "OC"
         ]
       }
     },
@@ -1948,12 +1960,14 @@
         "zh": [
           "动画",
           "逐帧",
-          "精选作品"
+          "精选作品",
+          "OC"
         ],
         "en": [
           "Animation",
           "Frame-by-frame",
-          "Featured"
+          "Featured",
+          "OC"
         ]
       }
     },
@@ -1991,13 +2005,15 @@
           "绑定",
           "动画",
           "逐帧",
-          "精选作品"
+          "精选作品",
+          "OC"
         ],
         "en": [
           "Rigging",
           "Animation",
           "Frame-by-frame",
-          "Featured"
+          "Featured",
+          "OC"
         ]
       }
     },
@@ -2034,12 +2050,14 @@
         "zh": [
           "Spine",
           "骨骼绑定",
-          "动画"
+          "动画",
+          "OC"
         ],
         "en": [
           "Spine",
           "Rigging",
-          "Animation"
+          "Animation",
+          "OC"
         ]
       }
     },
@@ -2078,14 +2096,16 @@
           "角色设计",
           "动画",
           "绑定",
-          "精选作品"
+          "精选作品",
+          "OC"
         ],
         "en": [
           "Live2D",
           "Character Design",
           "Animation",
           "Rigging",
-          "Featured"
+          "Featured",
+          "OC"
         ]
       }
     }
