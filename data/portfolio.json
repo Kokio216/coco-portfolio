@@ -140,7 +140,8 @@
       "children": [
         "wt-scene",
         "wt-char",
-        "folder_1796528712084"
+        "folder_1796528712084",
+        "folder_1796528791294"
       ]
     },
     "wt-scene": {
@@ -355,6 +356,20 @@
       "name": {
         "zh": "UI",
         "en": "UI"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "children": []
+    },
+    "folder_1796528791294": {
+      "id": "folder_1796528791294",
+      "depth": 3,
+      "parent": "game-wishing-tower",
+      "name": {
+        "zh": "素材绘制",
+        "en": "Drawn Assets"
       },
       "desc": {
         "zh": "",
