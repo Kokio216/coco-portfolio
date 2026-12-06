@@ -139,7 +139,8 @@
       },
       "children": [
         "wt-scene",
-        "wt-char"
+        "wt-char",
+        "folder_1796528712084"
       ]
     },
     "wt-scene": {
@@ -344,6 +345,20 @@
       "desc": {
         "zh": "由Madeline Tsai执导的2026届动画毕设",
         "en": "2026 Thesis film directed by Madeline Tsai"
+      },
+      "children": []
+    },
+    "folder_1796528712084": {
+      "id": "folder_1796528712084",
+      "depth": 3,
+      "parent": "game-wishing-tower",
+      "name": {
+        "zh": "UI",
+        "en": "UI"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
       },
       "children": []
     }
