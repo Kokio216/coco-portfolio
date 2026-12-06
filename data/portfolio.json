@@ -1,5 +1,5 @@
 {
-  "showreelUrl": "",
+  "showreelUrl": "https://www.bilibili.com/video/BV1GGCuzMEi3/?share_source=copy_web&vd_source=81e8cd9734249f387776dd8eec11d383",
   "resumePdfUrl": "./uploads/1796375648333______.pdf",
   "featuredWorkIds": [
     "w_1796086680236",
@@ -2228,8 +2228,8 @@
         "zh": "综合作品集",
         "en": "General Showreel"
       },
-      "videoUrl": "",
-      "backupVideoUrl": ""
+      "videoUrl": "https://www.bilibili.com/video/BV1GGCuzMEi3/?share_source=copy_web&vd_source=81e8cd9734249f387776dd8eec11d383",
+      "backupVideoUrl": "https://youtu.be/o1SMmJ_lpu8"
     },
     {
       "id": "sr_1796375458904_cqu",
@@ -2250,6 +2250,6 @@
       "backupVideoUrl": ""
     }
   ],
-  "showreelBackupUrl": "",
+  "showreelBackupUrl": "https://youtu.be/o1SMmJ_lpu8",
   "resumePdfUrlEn": "./uploads/1796375651108_CocoChenResume.pdf"
 }
