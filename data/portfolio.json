@@ -350,6 +350,38 @@
   },
   "items": [
     {
+      "id": "w_1796528544190",
+      "folder": "game-wishing-tower",
+      "type": "image",
+      "year": "2026",
+      "month": "",
+      "color": "#2bc0a9",
+      "isPrivate": true,
+      "blurredCoverUrl": "./uploads/1796528537923_uheh_blur_cover.jpg",
+      "coverUrl": "",
+      "imageUrl": "",
+      "images": [],
+      "videoUrl": "",
+      "backupVideoUrl": "",
+      "gameUrl": "",
+      "title": {
+        "zh": "私密作品",
+        "en": "Private Work"
+      },
+      "desc": {
+        "zh": "",
+        "en": ""
+      },
+      "tags": {
+        "zh": [],
+        "en": []
+      },
+      "encryptedPayload": {
+        "iv": "D/LlKxj9crooIcke",
+        "data": "vXaA/CRdzWbSOLCztTtWIUadc7NVngJMxkc37PRb2WjNhm+9Dygg7joS/CAEx/gxmQquJarGvgYQDAmbvuXXAa7QL+Z8Qd8DVR2poBBcXzVd4fFHQ+whXsE+cHKTl8H7cwH6d7Nffhci6jXfxj+UOmw5LBEc6VIMeQCbqBe0QQTsa4pxbQiyv6h5KQnpbkEQs0zPJXKAxK6jJ0rbiIWUUL3ekeEQ6uvuYN6dAqT2Jsxqo76UsREqv+GkeCd5BHgYs8X5BWkBQ6DPNHb2vWQV4EuoE2rb+Kfpigkl+5lmVNRiGlRHdt1W1MfkxjHe/4ZLuM6/J4HrjbkWJbvvHdmi2vKOvy5q23tjkdtEPR+0XHdwWv2/TUbk81nBAXEppoWutmF8wEiLitMFYjoW/ETqF31e0yRnXvKu4CdImrV6FaIkYEZ6dp2AtsPVbhu4QYNwLbIXF5aYVIHvIqvVhLUcVeTX4I9c6Nj/8IOQNdt3LOv/YmldjSyY+MWYMSEtokAhrf7DCG4FPaB+NGWNC2WQWIvekU5sHIyuTJzD/Npn3E2YJjL7/JZk7rgOlmPkbHAawWT0H4rMrZU2hZ9r+nNpYu5MFxkPX2uHIzQkHoaFV5kN6VnmOOYYK1qOxwoe+C/KOhTNvXCyFGko4Njp0iAone1nZ2GyzxJ0zvrYz2IiEnIwe+cwboxNVAma379y"
+      }
+    },
+    {
       "id": "w_1796475302250",
       "folder": "folder_1796367726259",
       "type": "video",
