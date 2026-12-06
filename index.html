@@ -1614,6 +1614,20 @@
       font-weight: 600;
     }
 
+    .folder-desc-line {
+      display: none;
+      margin: 4px 0 0 2px;
+      padding: 2px 0 2px 11px;
+      border-left: 2.5px solid var(--accent);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .folder-desc-line.show {
+      display: block;
+    }
+
     .explorer-layout {
       display: block;
     }
@@ -2820,6 +2834,8 @@
         </div>
         <!-- 多级子目录胶囊 -->
         <div class="flat-subcat-rows" id="flat-subcat-rows" style="display:none;"></div>
+        <!-- 当前分类/文件夹简介（无简介或在全部作品视图时自动隐藏） -->
+        <p class="folder-desc-line" id="folder-desc-line"></p>
       </div>
 
       <div class="explorer-layout">
@@ -4540,6 +4556,19 @@
       } else {
         subRowsEl.style.display = 'none';
         subRowsEl.innerHTML = '';
+      }
+
+      const descEl = document.getElementById('folder-desc-line');
+      if (descEl) {
+        const curFolder = (!showAllWorks && currentFolderId !== 'root') ? folderSystem[currentFolderId] : null;
+        const descText = curFolder ? getLocalizedText(curFolder.desc).trim() : '';
+        if (descText) {
+          descEl.textContent = descText;
+          descEl.classList.add('show');
+        } else {
+          descEl.textContent = '';
+          descEl.classList.remove('show');
+        }
       }
     }
 
